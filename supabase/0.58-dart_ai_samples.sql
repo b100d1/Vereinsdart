@@ -1,6 +1,7 @@
 -- VereinsDart Pro 0.58 – Trainingsbeispiele für die Vereins-KI (Spitzenerkennung).
 -- Nur mit Einwilligung. Bilder liegen in einem privaten Bucket; jedes Mitglied sieht
 -- und löscht nur seinen eigenen Ordner. Auswertung nur durch Admins (Dashboard/Service-Key).
+-- Eingespielt am 30.11.2026 als Migration dart_ai_samples_058.
 
 -- Einwilligung (eine Zeile pro Mitglied; Widerruf setzt withdrawn_at)
 create table if not exists public.dart_ai_consent (
