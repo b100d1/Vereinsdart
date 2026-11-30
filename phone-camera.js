@@ -50,7 +50,7 @@
     <button type="button" class="btn-sm btn-primary" id="phone-camera-share" disabled>Livebild für TV freigeben</button>
     <button type="button" class="btn-sm btn-secondary" id="phone-camera-unshare" hidden>TV-Freigabe beenden</button>
     <p id="phone-camera-tv-code" hidden></p><small id="phone-camera-tv-status" role="status"></small></div>
-    <h4>Erkennung · 0.56 · Farbe & Schatten</h4>
+    <h4>Erkennung · 0.56 · Farbe, Schatten & Selbstlernen</h4>
     <label for="phone-camera-sensitivity">Empfindlichkeit</label>
     <select id="phone-camera-sensitivity"><option value="normal">Normal</option><option value="sensitive">Empfindlich · schwache Konturen</option><option value="robust">Robust · unruhiges Bild</option></select>
     <p>Nur bei leerem Board ändern. Danach wird das Referenzbild neu aufgenommen.</p>
@@ -61,7 +61,9 @@
     <p>Bei seitlicher Kamera vier Punkte auf dem Doppelring setzen: D20, D6, D3, D11. Alle Ringe müssen auf dem grünen Netz liegen. Die Entzerrung gilt für die Scheibenfläche; ein verdeckter Einstichpunkt bleibt unklar.</p></details>
     <h4>Kamera-Lernstand</h4>
     <p id="phone-camera-learning" role="status"></p>
-    <button type="button" class="btn-sm btn-secondary" id="phone-learning-refresh">Aktualisieren</button>`;
+    <button type="button" class="btn-sm btn-secondary" id="phone-learning-refresh">Aktualisieren</button>
+    <button type="button" class="btn-sm btn-secondary" id="phone-adapt-reset">Feinjustierung zurücksetzen</button>
+    <small>Lernt aus euren Korrekturen (Spitze antippen, Feld ändern, Dart ergänzen/entfernen). Nach dem Umhängen des Handys zurücksetzen.</small>`;
   optionsContent.prepend(tools);
   const tvControls=$('phone-camera-tv-controls');
   const localCamera=document.createElement('section');
@@ -181,6 +183,11 @@
   const modelKey='dartpro.phone-camera.local.v2';
   const legacyModelKey='dartpro.phone-camera.board1.v1';
   let model=core.newModel(), shared=null, sync='pending', reading=false;
+  // Self-tuning (tip offset + sensitivity) learned from this device's corrections,
+  // with an optional prior shared by all members (numbers only, never images).
+  const adaptKey='dartpro.phone-camera.adapt.v1';
+  let adapt=core.newAdapt(), sharedAdapt=null, adaptPushed=0, adaptDirty=false, visitEvents={missed:0,falsePositives:0};
+  try {const saved=JSON.parse(localStorage.getItem(adaptKey)||'null');if (core.validAdapt(saved)) adapt=saved;} catch (_) {}
   try {
     const saved=JSON.parse(localStorage.getItem(modelKey)||localStorage.getItem(legacyModelKey)||'null');
     if (saved?.weights?.length===5 && saved.weights.every(n=>Number.isFinite(n)&&Math.abs(n)<=5) &&
@@ -367,6 +374,7 @@
       const oldLabel=dart.label;
       dart.label=select.value;
       dart.checked=!!dart.label;
+      if (dart.learn) dart.learn.label=dart.label && dart.label!==dart.learn.auto ? dart.label : '';
       if(dart.label && dart.label!==oldLabel) caller.hit(dart.label,!!oldLabel);
       const position=dart.candidate?.ends[dart.candidate.labels.indexOf(dart.label || dart.suggestion)];
       dart.position=position;
@@ -391,7 +399,9 @@
       ? total ? total+' (letzter Stand, Verbindung unterbrochen)' : 'Gemeinsamer Lernstand gerade nicht erreichbar'
       : total || 'Gemeinsamer Lernstand wird geladen …';
     const target=$('phone-camera-learning');
-    const text=sharedStatus+' · Lokal: '+model.trained+' Richtungs-Korrekturen. Lernt die Wahl des Pfeilendes; kein trainiertes Bild-KI-Modell.';
+    const offset=core.adaptOffset(adapt,sharedAdapt),bias=core.adaptBias(adapt);
+    const tune='Feinjustierung: Spitze '+(offset.along>=0?'+':'')+offset.along.toFixed(1)+' px entlang, '+(offset.perp>=0?'+':'')+offset.perp.toFixed(1)+' px quer ('+offset.samples+' Korrekturen'+(sharedAdapt?.users>=3?', Startwert aus '+sharedAdapt.users+' Geräten':'')+') · Empfindlichkeit '+(bias>0?'robuster +'+bias:bias<0?'empfindlicher '+bias:'neutral')+' ('+adapt.misses+' übersehen, '+adapt.falses+' falsch erkannt)';
+    const text=sharedStatus+' · Lokal: '+model.trained+' Richtungs-Korrekturen. '+tune+'.';
     if (target.textContent!==text) target.textContent=text;
   }
 
@@ -542,6 +552,7 @@
       if(!dart||booking||failed||pause||removed||!calibration||stabilized.hidden)return;
       const position=calibration.unproject((event.clientX-rect.left)*overlay.width/rect.width,(event.clientY-rect.top)*overlay.height/rect.height);
       const label=core.field(...position);
+      if(dart.learn)dart.learn.truth=position;
       dart.position=position;dart.label=dart.suggestion=label;dart.checked=true;dart.manualPosition=true;dart.candidate=null;
       tipEdit=-1;panel.classList.remove('is-tip-edit');caller.hit(label,true);renderDarts();return;
     }
@@ -642,6 +653,7 @@
     if ($('phone-camera-add').disabled) return;
     currentOptions().open=false;
     darts.push({label:'',checked:false});
+    visitEvents.missed++;
     manualSync=true;pendingCandidate=null;
     renderDarts();
     dartSlots[darts.length-1].select.focus();
@@ -650,16 +662,20 @@
   $('phone-camera-drop').onclick=()=>{
     if ($('phone-camera-drop').disabled) return;
     currentOptions().open=false;
-    darts.pop();
+    const dropped=darts.pop();
+    if (dropped?.candidate || dropped?.learn) visitEvents.falsePositives++;
+    else if (dropped && !dropped.candidate && visitEvents.missed) visitEvents.missed--;
     caller.cancel();
     renderDarts();
     if (removed) book();
   };
 
   function addDart(change, candidate=core.component(change.mask)) {
-    const prediction=core.predict(candidate,model,shared);
-    const position=candidate && candidate.ends[prediction.tipIndex??candidate.labels.indexOf(prediction.suggestion)];
-    darts.push({...prediction,candidate,position,rawField:prediction.label||prediction.suggestion,rawUncertain:!prediction.label,contrast:change.contrast});
+    const offset=core.adaptOffset(adapt,sharedAdapt);
+    const prediction=core.predict(candidate,model,shared,offset);
+    const position=candidate && (prediction.position||candidate.ends[prediction.tipIndex??candidate.labels.indexOf(prediction.suggestion)]);
+    const learn=candidate&&Number.isInteger(prediction.tipIndex)?{candidate,tipIndex:prediction.tipIndex,offset,auto:prediction.label||prediction.suggestion}:null;
+    darts.push({...prediction,candidate,position,learn,rawField:prediction.label||prediction.suggestion,rawUncertain:!prediction.label,contrast:change.contrast});
     $('phone-camera-tip-dart').value=String(darts.length-1);
     if(prediction.label) caller.hit(prediction.label);
     renderDarts();
@@ -721,10 +737,10 @@
       referenceFrames=null;stableAnchor=null;stable=clearFrames=0;
       $('phone-camera-empty').hidden=true;
       setCalibrated(true);renderDarts();
-      diagnostic.textContent='Referenz bereit · Rauschen '+noise+' · Schwelle '+core.threshold(model,noise,sensitivity)+(empty.chroma?' · Farbe '+core.chromaThreshold(chromaNoise,sensitivity):'');
+      diagnostic.textContent='Referenz bereit · Rauschen '+noise+' · Schwelle '+core.threshold(model,noise,sensitivity,core.adaptBias(adapt))+(empty.chroma?' · Farbe '+core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt)):'');
       return;
     }
-    const threshold=core.threshold(model,noise,sensitivity);
+    const threshold=core.threshold(model,noise,sensitivity,core.adaptBias(adapt));
     const motion=previous ? core.difference(frame,previous,indices,threshold,false,true,true).area : 0;
     const drift=stableAnchor ? core.difference(frame,stableAnchor,indices,threshold,false,true,true).area : 0;
     previous=frame;
@@ -734,7 +750,7 @@
     } else {stable++;if (!stableAnchor) stableAnchor=frame;}
     diagnostic.textContent='Kamera 0.56 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
     // Colour separates flights from rings of equal brightness and marks shadows.
-    const color={threshold:core.chromaThreshold(chromaNoise,sensitivity)};
+    const color={threshold:core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt))};
     const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true,color);
     const change=core.difference(frame,acceptedFrame||empty,indices,threshold,true,true,true,color);
     drawDifference(frame,change.mask);
@@ -801,6 +817,7 @@
 
   async function refreshLearning() {
     if (reading || document.hidden) return;
+    pullAdapt();pushAdapt();
     reading=true;
     const refresh=$('phone-learning-refresh');
     refresh.disabled=true;
@@ -875,6 +892,39 @@
     if (!attempt.saved) throw Error('Buchung konnte nicht bestätigt werden.');
   }
 
+  function learnFromVisit(accepted) {
+    let samples=0;
+    for (const dart of accepted) {
+      const l=dart.learn;
+      if (!l) continue;
+      if (l.truth) samples+=core.adaptTip(adapt,l.candidate,l.tipIndex,l.truth)?1:0;
+      else if (l.label) samples+=core.adaptField(adapt,l.candidate,l.tipIndex,l.label,l.offset)?1:0;
+    }
+    core.adaptVisit(adapt,visitEvents);
+    visitEvents={missed:0,falsePositives:0};
+    try {localStorage.setItem(adaptKey,JSON.stringify(adapt));} catch (_) {}
+    if (samples) {adaptDirty=true;pushAdapt();}
+    renderLearning();
+  }
+  async function pullAdapt() {
+    try {
+      const {data,error}=await supabaseClient.rpc('dart_camera_adapt',{action:'get'});
+      if (error || !data || !Number.isFinite(data.along) || !Number.isFinite(data.perp) || !Number.isInteger(data.users)) return;
+      sharedAdapt={along:Math.max(-30,Math.min(30,data.along)),perp:Math.max(-12,Math.min(12,data.perp)),users:data.users};
+      renderLearning();
+    } catch (_) {}
+  }
+  async function pushAdapt() {
+    // Shares only this device's learned numbers. Silent when the server has no such function yet.
+    if (!adaptDirty || Date.now()-adaptPushed<60000 || adapt.along.length<3) return;
+    adaptPushed=Date.now();
+    const own=core.adaptOffset(adapt,null);
+    try {
+      const {error}=await supabaseClient.rpc('dart_camera_adapt',{action:'push',along:own.along,perp:own.perp,samples:adapt.along.length});
+      if (!error) {adaptDirty=false;pullAdapt();}
+    } catch (_) {}
+  }
+
   async function book() {
     if (!session || booking || failed || pause || tipEdit>=0 || !removed || !scoringReady() || !canBook() || window.dartSubmitting) return;
     if (revision!==currentRevision()) {pause=true;update();message('Spielstand geändert. Kamera neu kalibrieren.');return;}
@@ -887,6 +937,7 @@
       else await bookTournament(hits,score,accepted);
       for (const dart of accepted) core.learn(model,dart);
       try {localStorage.setItem(modelKey,JSON.stringify(model));} catch (_) {}
+      learnFromVisit(accepted);
       if (session===owner) lastVisit={fields:accepted.map(dart=>displayField(dart.label)),total:score};
       darts=[];
       revision=currentRevision();
@@ -1115,6 +1166,12 @@
   window.addEventListener('online',()=>{if(session)refreshLearning();});
   window.addEventListener('pagehide',stop);
   $('phone-learning-refresh').onclick=refreshLearning;
+  $('phone-adapt-reset').onclick=()=>{
+    if (!confirm('Gelernte Feinjustierung dieses Geräts löschen? Der gemeinsame Startwert bleibt.')) return;
+    adapt=core.newAdapt();visitEvents={missed:0,falsePositives:0};
+    try {localStorage.setItem(adaptKey,JSON.stringify(adapt));} catch (_) {}
+    renderLearning();
+  };
   renderLearning();
   setInterval(()=>{
     if (session) refreshLearning();

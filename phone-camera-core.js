@@ -100,8 +100,8 @@
   }
   // Chroma is unreliable on very dark pixels (sensor noise dominates the ratio).
   const CHROMA_MIN_LUM=40;
-  function chromaThreshold(chromaNoise=0, sensitivity='normal'){
-    const offset=sensitivity==='sensitive'?-3:sensitivity==='robust'?5:0;
+  function chromaThreshold(chromaNoise=0, sensitivity='normal', bias=0){
+    const offset=(sensitivity==='sensitive'?-3:sensitivity==='robust'?5:0)+bias;
     return Math.round(Math.max(12,Math.min(40,Math.max(18,chromaNoise*3+6)+offset)));
   }
 
@@ -263,7 +263,7 @@
 
   const prior = [-3, -0.5, 0.5, 0, 0];
 
-  function predict(candidate, model, shared) {
+  function predict(candidate, model, shared, offset=null) {
     if (!candidate) return {label:'', suggestion:'', certain:false};
     const {ends,labels,feature}=candidate;
     // Camera-axis weights and exposure stay local. The shared model uses only board-relative features.
@@ -273,16 +273,80 @@
       return sum+value*(prior[i]+learned);
     },0);
     const index=Number.isInteger(candidate.tipIndex)?candidate.tipIndex:(margin>=0?0:1);
-    const label=labels[index];
-    const same=labels[0]===labels[1];
-    const [x,y]=ends[index];
+    // The learned tip offset moves the detected end toward the true impact point.
+    const [x,y]=shiftTip(candidate,index,offset);
+    const label=field(x,y);
+    const shifted=x!==candidate.ends[index][0]||y!==candidate.ends[index][1];
+    const other=candidate.labels[1-index];
+    const same=label===other;
     const clearAt=(x,y)=>[[3,0],[-3,0],[0,3],[0,-3]].every(([dx,dy])=>field(x+dx,y+dy)===label);
-    const [u,v]=ends[1-index];
+    const [u,v]=candidate.ends[1-index];
     const insideOneField=same && [.2,.4,.6,.8,1].every(t=>clearAt(x+t*(u-x),y+t*(v-y)));
     const certain=label!=='MISS' && clearAt(x,y) && (Number.isInteger(candidate.tipIndex) || insideOneField ||
       ((model.trained>=5 || (shared?.samples??0)>=24) && Math.abs(margin)>1.65));
-    return {label:certain?label:'', suggestion:label, certain, tipIndex:index};
+    return {label:certain?label:'', suggestion:label, certain, tipIndex:index, position:[x,y], shifted};
   }
+
+  // ---- Self-tuning from player corrections (per device, optionally with a shared prior) ----
+  // Offsets are in rectified board pixels along the dart axis (tip -> tail) and across it.
+  const axisOf=(candidate,index)=>{
+    const [tx,ty]=candidate.ends[index],[ox,oy]=candidate.ends[1-index];
+    const l=Math.hypot(ox-tx,oy-ty)||1;
+    return {tip:[tx,ty],u:[(ox-tx)/l,(oy-ty)/l]};
+  };
+  function shiftTip(candidate,index,offset){
+    const {tip,u}=axisOf(candidate,index);
+    if (!offset || (!offset.along && !offset.perp)) return tip;
+    return [tip[0]+offset.along*u[0]-offset.perp*u[1], tip[1]+offset.along*u[1]+offset.perp*u[0]];
+  }
+  const ADAPT_KEEP=40, ALONG_MAX=30, PERP_MAX=12;
+  function newAdapt(){return {version:1,along:[],perp:[],bias:0,misses:0,falses:0,visits:0};}
+  function validAdapt(a){
+    const nums=v=>Array.isArray(v)&&v.length<=ADAPT_KEEP&&v.every(Number.isFinite);
+    return a?.version===1&&nums(a.along)&&nums(a.perp)&&Number.isFinite(a.bias)&&Math.abs(a.bias)<=6&&
+      ['misses','falses','visits'].every(k=>Number.isInteger(a[k])&&a[k]>=0);
+  }
+  const median=v=>{if(!v.length)return 0;const s=[...v].sort((a,b)=>a-b),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+  const push=(list,value,max)=>{if(!Number.isFinite(value)||Math.abs(value)>max)return false;list.push(Math.round(value*10)/10);if(list.length>ADAPT_KEEP)list.shift();return true;};
+  // Exact sample: the player tapped the impact point.
+  function adaptTip(adapt,candidate,index,truth){
+    if(!candidate||!Number.isInteger(index)||!truth)return false;
+    const {tip,u}=axisOf(candidate,index),dx=truth[0]-tip[0],dy=truth[1]-tip[1];
+    const along=dx*u[0]+dy*u[1],perp=-dx*u[1]+dy*u[0];
+    if(Math.abs(along)>ALONG_MAX||Math.abs(perp)>PERP_MAX)return false;
+    push(adapt.along,along,ALONG_MAX);push(adapt.perp,perp,PERP_MAX);return true;
+  }
+  // Interval sample: the player chose a different field. Take the smallest move along
+  // the axis (from the offset used for the guess) that lands inside that field.
+  function adaptField(adapt,candidate,index,label,used){
+    if(!candidate||!Number.isInteger(index)||!label||label==='MISS')return false;
+    const base=used||{along:0,perp:0},hits=[];
+    for(let s=-ALONG_MAX;s<=ALONG_MAX;s+=.5){
+      const [x,y]=shiftTip(candidate,index,{along:base.along+s,perp:base.perp});
+      if(field(x,y)===label)hits.push(s);
+    }
+    if(!hits.length||hits.some((s,i)=>i&&s-hits[i-1]>.51))return false; // one contiguous run only
+    const lo=hits[0],hi=hits[hits.length-1];
+    if(lo<=0&&hi>=0)return false; // already inside: nothing to learn
+    const step=Math.min(1.5,(hi-lo)/2),s=lo>0?lo+step:hi-step;
+    return push(adapt.along,base.along+s,ALONG_MAX);
+  }
+  // Effective offset: local median, shrunk toward the shared prior while samples are few.
+  function adaptOffset(adapt,sharedAdapt){
+    const n=adapt?.along.length||0,p=adapt?.perp.length||0;
+    const prior=sharedAdapt&&sharedAdapt.users>=3?sharedAdapt:{along:0,perp:0};
+    const w=n/(n+4),wp=p/(p+4);
+    const along=w*median(adapt?.along||[])+(1-w)*prior.along;
+    const perp=wp*median(adapt?.perp||[])+(1-wp)*prior.perp;
+    return {along:Math.round(along*10)/10,perp:Math.round(perp*10)/10,samples:n};
+  }
+  // Missed darts (added by hand) make detection more sensitive, removed false
+  // detections make it more robust. Old events fade over about 50 visits.
+  function adaptVisit(adapt,{missed=0,falsePositives=0}={}){
+    adapt.visits++;adapt.misses+=missed;adapt.falses+=falsePositives;
+    adapt.bias=Math.max(-5,Math.min(5,adapt.bias*.98-missed+falsePositives));
+  }
+  const adaptBias=adapt=>Math.round(adapt?.bias||0);
 
   function learn(model, dart) {
     const {candidate,label,contrast}=dart;
@@ -315,8 +379,8 @@
   function newModel() {return {weights:[0,0,0,0,0], samples:0, trained:0, contrast:47};}
   // Detection sensitivity comes from empty-board noise, not the contrast of
   // previously accepted darts (bright flights must not hide the next dark dart).
-  function threshold(model, noise=0, sensitivity='normal') {
-    const offset=sensitivity==='sensitive'?-5:sensitivity==='robust'?6:0;
+  function threshold(model, noise=0, sensitivity='normal', bias=0) {
+    const offset=(sensitivity==='sensitive'?-5:sensitivity==='robust'?6:0)+bias;
     return Math.round(Math.max(7,Math.min(30,Math.max(12,noise*3+4)+offset)));
   }
 
@@ -385,5 +449,5 @@
     }
     return darts.length===3;
   }
-  globalThis.dartPhoneCore={size, anchors, labels, calibration, grayscale, rectified, colorFrame, chromaThreshold, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
+  globalThis.dartPhoneCore={newAdapt, validAdapt, adaptTip, adaptField, adaptOffset, adaptVisit, adaptBias, shiftTip, size, anchors, labels, calibration, grayscale, rectified, colorFrame, chromaThreshold, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
 })();

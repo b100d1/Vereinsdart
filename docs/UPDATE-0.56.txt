@@ -1,4 +1,4 @@
-VereinsDart Pro 0.56 – Kamera: Farbe und Schatten
+VereinsDart Pro 0.56 – Kamera: Farbe, Schatten und Selbstlernen
 
 NEU
 • Farbvergleich: Die Handykamera vergleicht jetzt neben der Helligkeit auch den
@@ -19,11 +19,30 @@ NEU
 • Erkennungsbild (Optionen): Schatten erscheinen blau, Pfeile weiter gelb.
   Die Statuszeile zeigt die Schattenpixel an.
 
+SELBSTLERNENDE FEINJUSTIERUNG
+• Die Kamera lernt aus den Korrekturen der Spieler – nur aus gebuchten Aufnahmen:
+  – „Spitze im Bild korrigieren“ (Einstich antippen): genauer Versatz zwischen
+    erkannter Spitze und echtem Einstich, entlang des Pfeils und quer dazu.
+  – Feld in der Dartkachel ändern: die kleinste Verschiebung entlang des Pfeils,
+    die im gewählten Feld landet. Mehrdeutige oder unerreichbare Felder lehren nichts.
+  – „Dart ergänzen“ (Kamera hat übersehen) macht die Erkennung etwas empfindlicher,
+    „Letzten Dart entfernen“ bei einem erkannten Dart etwas robuster (±5, verblasst
+    über etwa 50 Aufnahmen).
+• Der Versatz ist der Median der letzten 40 Korrekturen, mit wenigen Korrekturen
+  vorsichtig gegen 0 (bzw. den gemeinsamen Startwert) gezogen. Ausreißer wirken kaum.
+• Für alle: Jedes angemeldete Gerät meldet nur seinen Versatz (zwei Zahlen + Anzahl),
+  keine Bilder. Der Server bildet den Median über alle Mitglieder; ab 3 Geräten startet
+  jedes neue Gerät mit diesem Wert, die eigenen Korrekturen übernehmen danach.
+  Dafür einmalig supabase/0.56-dart_camera_adapt.sql im Supabase-SQL-Editor ausführen.
+  Ohne die Migration lernt jedes Gerät für sich (kein Fehler).
+• Optionen → Kamera-Lernstand zeigt Versatz, Empfindlichkeit und Anzahl Korrekturen.
+  „Feinjustierung zurücksetzen“ nach dem Umhängen des Handys.
+
 GRENZEN
 Alle Tests sind synthetisch. Die Schwellen (Schattenfaktor 0,50–0,93, Farbschwelle)
 sind begründete Startwerte und müssen an echten Würfen geprüft werden. Bei sehr
 dunklen Feldern (Helligkeit unter 40) wird die Farbe nicht ausgewertet.
 
 PRÜFUNG
-node verification/camera-color.cjs (9 Fälle), node verification/phone-camera.cjs (37),
+node verification/camera-adapt.cjs (10 Fälle), node verification/camera-color.cjs (9 Fälle), node verification/phone-camera.cjs (37),
 camera-tracking.cjs (9), camera-tip-perspective.cjs, camera-canvas.cjs, training.cjs (14).

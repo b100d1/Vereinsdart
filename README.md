@@ -1,5 +1,5 @@
-## 0.56 – Kamera: Farbe und Schatten
-Siehe docs/UPDATE-0.56.txt. Die Handykamera erkennt gleich helle Farb-Flights und trennt Schatten vom Pfeil.
+## 0.56 – Kamera: Farbe, Schatten und Selbstlernen
+Siehe docs/UPDATE-0.56.txt. Die Handykamera erkennt gleich helle Farb-Flights, trennt Schatten vom Pfeil und lernt aus Korrekturen (Spitzenversatz, Empfindlichkeit), mit gemeinsamem Startwert für alle Mitglieder (Migration supabase/0.56-dart_camera_adapt.sql).
 
 ## 0.50 – Avatare, Level für alle, Korrekturen
 Siehe docs/UPDATE-0.50.txt.
