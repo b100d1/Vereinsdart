@@ -1,0 +1,11 @@
+VereinsDart Pro 0.59 – Vereins-KI auch im Training
+
+• Trainingsseite → „🛠 Weitere Übungen & Werkzeuge“ → „🤖 Vereins-KI · Trainingsbeispiele
+  spenden“: Einwilligung, Zähler und Löschen direkt auf der Trainingsseite, ohne vorher
+  die Kamera zu öffnen. Es ist derselbe Schalter wie in den Kamera-Optionen.
+• Kamera im Training (alle Modi mit Handykamera): gebuchte Würfe werden wie im Turnier
+  als Beispiele gespendet, wenn die Einwilligung an ist (war schon ab 0.58 so).
+• Kamera-Board-Check (S20, T19, D16): Jeder ausgewertete Testwurf wird jetzt ebenfalls
+  gespendet. Mit angetippter Spitze als genaues Beispiel („tap“); ohne Antippen nur,
+  wenn die Kamera das eingetragene Feld sicher richtig erkannt hat („confirmed“).
+Keine Datenbankänderung nötig.

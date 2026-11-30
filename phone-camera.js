@@ -50,7 +50,7 @@
     <button type="button" class="btn-sm btn-primary" id="phone-camera-share" disabled>Livebild für TV freigeben</button>
     <button type="button" class="btn-sm btn-secondary" id="phone-camera-unshare" hidden>TV-Freigabe beenden</button>
     <p id="phone-camera-tv-code" hidden></p><small id="phone-camera-tv-status" role="status"></small></div>
-    <h4>Erkennung · 0.58 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
+    <h4>Erkennung · 0.59 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
     <label for="phone-camera-sensitivity">Empfindlichkeit</label>
     <select id="phone-camera-sensitivity"><option value="normal">Normal</option><option value="sensitive">Empfindlich · schwache Konturen</option><option value="robust">Robust · unruhiges Bild</option></select>
     <p>Nur bei leerem Board ändern. Danach wird das Referenzbild neu aufgenommen.</p>
@@ -63,10 +63,10 @@
     <ul id="phone-camera-setup" class="phone-camera-setup"><li>Nach dem Einrichten des leeren Boards verfügbar.</li></ul>
     <h4>Vereins-KI · Trainingsbeispiele</h4>
     <p>Wir trainieren eine eigene KI, die Pfeilspitzen findet. Dafür braucht sie Beispiele aus echten Würfen.</p>
-    <label class="phone-ai-consent"><input type="checkbox" id="phone-ai-consent" disabled> Ich spende meine Würfe als Trainingsbeispiele.</label>
+    <label class="phone-ai-consent"><input type="checkbox" id="phone-ai-consent" data-ai-consent disabled> Ich spende meine Würfe als Trainingsbeispiele.</label>
     <small>Gespeichert wird pro Dart ein kleiner Bildausschnitt der Scheibe (vorher/nachher, 128 × 128 Pixel), die Position der Spitze und das Feld – keine Personen, keine Namen, kein Ton. Nur Vereins-Admins haben Zugriff, ausschließlich zum Training. Am besten lernt die KI, wenn du die Spitze im Bild antippst. Widerruf jederzeit, dabei werden deine Beispiele gelöscht.</small>
-    <p id="phone-ai-status" role="status"></p>
-    <button type="button" class="btn-sm btn-secondary" id="phone-ai-delete" disabled>Meine Beispiele löschen</button>
+    <p id="phone-ai-status" data-ai-status role="status"></p>
+    <button type="button" class="btn-sm btn-secondary" id="phone-ai-delete" data-ai-delete disabled>Meine Beispiele löschen</button>
     <h4>Kamera-Lernstand</h4>
     <p id="phone-camera-learning" role="status"></p>
     <button type="button" class="btn-sm btn-secondary" id="phone-learning-refresh">Aktualisieren</button>
@@ -136,6 +136,8 @@
     #phone-camera-sensitivity{width:100%;max-width:100%;background:#14202a;color:#f4f7f2;border:1px solid #718395;border-radius:8px;padding:8px}
     #phone-camera-diff{display:block;width:min(100%,384px);height:auto;margin:8px auto;background:#081117}
     #phone-camera-vision summary{padding:10px 0;cursor:pointer}
+    .phone-ai-training{margin:8px 0}.phone-ai-training summary{cursor:pointer;padding:6px 0}
+    .phone-ai-training p,.phone-ai-training small{display:block;margin:6px 0;font-size:13px}
     .phone-ai-consent{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px;color:#f4f7f2}
     .phone-ai-consent input{width:22px;height:22px;flex:none}
     .phone-camera-setup{margin:0 0 6px;padding-left:0;list-style:none;font-size:13px;color:#d6e2eb}
@@ -213,7 +215,7 @@
       const confirmed=!tapped && !dart.learn?.label && dart.certain && dart.label===sample.detectedField;
       if (!tapped && !confirmed) continue; // field changed without a tap: the true tip is unknown
       const meta=samples.record({kind:tapped?'tap':'confirmed',truth:tapped?calibration.project(...tapped):sample.detected,
-        detected:sample.detected,tail:sample.tail,field:dart.label,detectedField:sample.detectedField,box:sample.box,pxPerMm,version:'0.58'});
+        detected:sample.detected,tail:sample.tail,field:dart.label,detectedField:sample.detectedField,box:sample.box,pxPerMm,version:'0.59'});
       if (!meta) continue;
       try {if (await samples.upload(supabaseClient,await samples.jpeg(sample.pair),meta)) aiSent++;} catch (_) {}
     }
@@ -225,11 +227,13 @@
     renderAi();
   }
   function renderAi(){
-    const box=$('phone-ai-consent'), info=$('phone-ai-status');
-    if (!box) return;
-    box.disabled=!aiStatus||aiBusy;box.checked=!!aiStatus?.consent;
-    $('phone-ai-delete').disabled=!aiStatus||aiBusy||!aiStatus.samples&&!aiStatus.consent;
-    info.textContent=!aiStatus?'Nur für angemeldete Mitglieder mit Verbindung verfügbar.':
+    const text=aiText();
+    for (const box of document.querySelectorAll('[data-ai-consent]')) {box.disabled=!aiStatus||aiBusy;box.checked=!!aiStatus?.consent;}
+    for (const button of document.querySelectorAll('[data-ai-delete]')) button.disabled=!aiStatus||aiBusy||!aiStatus.samples&&!aiStatus.consent;
+    for (const info of document.querySelectorAll('[data-ai-status]')) if (info.textContent!==text) info.textContent=text;
+  }
+  function aiText(){
+    return !aiStatus?'Nur für angemeldete Mitglieder mit Verbindung verfügbar.':
       (aiStatus.consent?'Du spendest Trainingsbeispiele. ':'Du spendest keine Beispiele. ')+
       'Von dir: '+(aiStatus.samples+aiSent)+' · Verein gesamt: '+(aiStatus.total+aiSent)+'.';
   }
@@ -846,7 +850,7 @@
     if (motion>=motionLimit || drift>=motionLimit) {
       stable=0;stableAnchor=frame;pendingCandidate=null;
     } else {stable++;if (!stableAnchor) stableAnchor=frame;}
-    diagnostic.textContent='Kamera 0.58 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
+    diagnostic.textContent='Kamera 0.59 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
     // Colour separates flights from rings of equal brightness and marks shadows.
     const color={threshold:core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt))};
     const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true,color);
@@ -1183,6 +1187,12 @@
     result.textContent='Geworfen: '+actual.value+' · Kamera: '+(observed||'kein Treffer erkannt')+
       (dart?.rawUncertain?' (unsicher)':'')+' · '+(!observed?'Nicht erkannt':actual.value===observed?'Übereinstimmung':'Abweichung');
     results.append(result);reviewed=true;actual.disabled=true;
+    // The thrown field is known here: a good training example (tip tapped, or detected right).
+    if (dart?.sample) {
+      const thrown={...dart,label:actual.value,learn:dart.learn&&{...dart.learn,label:actual.value!==dart.learn.auto?actual.value:''}};
+      dart.sample=null;
+      sendSamples([thrown]);
+    }
     evaluate.textContent=step===2?'Board-Check beenden':'Pfeil entfernt · Nächster Testwurf';
   };
   for (const mode of [window.dartTrainingUI.camera,window.dartClassicBotCamera,window.dartGrowth.camera,checkMode]) {
@@ -1266,7 +1276,7 @@
   window.addEventListener('online',()=>{if(session)refreshLearning();});
   window.addEventListener('pagehide',stop);
   $('phone-learning-refresh').onclick=refreshLearning;
-  $('phone-ai-consent').onchange=async event=>{
+  async function onAiConsent(event){
     const on=event.target.checked;
     if (on && !confirm('Trainingsbeispiele spenden?\n\nPro Dart wird ein kleiner Bildausschnitt der Scheibe (vorher/nachher) mit Spitzenposition und Feld gespeichert. Nur Vereins-Admins sehen ihn, nur zum Training der Vereins-KI. Widerruf jederzeit unter Optionen; dabei werden deine Beispiele gelöscht.')) {event.target.checked=false;return;}
     if (!on && !confirm('Spende beenden und alle deine Trainingsbeispiele löschen?')) {event.target.checked=true;return;}
@@ -1274,13 +1284,28 @@
     try {if (on) await samples.setConsent(supabaseClient,true); else await samples.deleteOwn(supabaseClient);}
     catch (error) {alert('Konnte nicht gespeichert werden: '+error.message);}
     aiBusy=false;aiSent=0;await refreshAi();
-  };
-  $('phone-ai-delete').onclick=async ()=>{
+  }
+  async function onAiDelete(){
     if (!confirm('Alle deine Trainingsbeispiele löschen und die Spende beenden?')) return;
     aiBusy=true;renderAi();
     try {await samples.deleteOwn(supabaseClient);} catch (error) {alert('Löschen fehlgeschlagen: '+error.message);}
     aiBusy=false;aiSent=0;await refreshAi();
-  };
+  }
+  $('phone-ai-consent').onchange=onAiConsent;
+  $('phone-ai-delete').onclick=onAiDelete;
+  // Same switch on the training page, usable before the camera is opened.
+  const aiTraining=document.createElement('details');
+  aiTraining.className='phone-ai-training';
+  aiTraining.innerHTML=`<summary>🤖 Vereins-KI · Trainingsbeispiele spenden</summary>
+    <p>Mit der Handykamera im Training (auch beim Kamera-Board-Check) kannst du Würfe als Beispiele für unsere eigene Spitzenerkennung spenden.</p>
+    <label class="phone-ai-consent"><input type="checkbox" data-ai-consent disabled> Ich spende meine Würfe als Trainingsbeispiele.</label>
+    <small>Pro Dart ein kleiner Bildausschnitt der Scheibe (vorher/nachher, 128 × 128 Pixel), Spitzenposition und Feld – keine Personen, keine Namen. Nur Vereins-Admins, nur zum Training. Spitze im Bild antippen hilft am meisten. Widerruf jederzeit, dabei werden deine Beispiele gelöscht.</small>
+    <p data-ai-status role="status"></p>
+    <button type="button" class="btn-sm btn-secondary" data-ai-delete disabled>Meine Beispiele löschen</button>`;
+  aiTraining.querySelector('[data-ai-consent]').onchange=onAiConsent;
+  aiTraining.querySelector('[data-ai-delete]').onclick=onAiDelete;
+  aiTraining.addEventListener('toggle',()=>{if (aiTraining.open) refreshAi();});
+  $('tr-setup')?.append(aiTraining);
   $('phone-adapt-reset').onclick=()=>{
     if (!confirm('Gelernte Feinjustierung dieses Geräts löschen? Der gemeinsame Startwert bleibt.')) return;
     adapt=core.newAdapt();visitEvents={missed:0,falsePositives:0};

@@ -1,3 +1,6 @@
+## 0.59 – Vereins-KI auch im Training
+Siehe docs/UPDATE-0.59.txt.
+
 ## 0.58 – Vereins-KI: Trainingsbeispiele sammeln
 Siehe docs/UPDATE-0.58.txt. Migration supabase/0.58-dart_ai_samples.sql.
 
