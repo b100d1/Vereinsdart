@@ -2,6 +2,7 @@
 -- Jedes Gerät meldet nur drei Zahlen (Spitzenversatz entlang/quer, Anzahl Korrekturen),
 -- keine Bilder. Der Server bildet den Median über alle Mitglieder.
 -- Ohne diese Migration lernt jedes Gerät weiter für sich allein.
+-- Eingespielt am 30.11.2026 als Migration dart_camera_adapt_056.
 
 create table if not exists public.dart_camera_adapt (
   user_id    uuid primary key references auth.users(id) on delete cascade,
@@ -51,12 +52,12 @@ begin
 
   if action = 'get' then
     select jsonb_build_object(
-      'along', coalesce(percentile_cont(0.5) within group (order by along), 0),
-      'perp',  coalesce(percentile_cont(0.5) within group (order by perp), 0),
+      'along', coalesce(percentile_cont(0.5) within group (order by t.along), 0),
+      'perp',  coalesce(percentile_cont(0.5) within group (order by t.perp), 0),
       'users', count(*)::int)
       into result
-      from public.dart_camera_adapt
-     where updated_at > now() - interval '180 days';
+      from public.dart_camera_adapt t
+     where t.updated_at > now() - interval '180 days';
     return result;
   end if;
 
