@@ -1,3 +1,6 @@
+## 0.60 – Training mit Handykamera: alles sichtbar
+Siehe docs/UPDATE-0.60.txt.
+
 ## 0.59 – Vereins-KI auch im Training
 Siehe docs/UPDATE-0.59.txt.
 

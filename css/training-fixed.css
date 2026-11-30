@@ -53,3 +53,21 @@ body.tr-playing #tr-hub p{line-height:1.3}
 .tr-menu>summary::-webkit-details-marker{display:none}
 .tr-menu-panel{position:absolute;top:46px;left:0;z-index:5;min-width:220px;display:grid;gap:6px;padding:10px;background:#161d26;border:1px solid #3c4958;border-radius:12px;box-shadow:0 8px 24px #000a}
 .tr-menu-panel button{width:100%}
+/* 0.60: Handykamera im Training. Die Spielseite ist fest auf Bildschirmhöhe; der Kamerabereich
+   bekommt den freien Platz und scrollt in sich, Kopf (Spielstand) und Knöpfe unten bleiben sichtbar. */
+body.tr-playing #tr-arena.local-camera-on>.local-phone-camera{flex:1 1 auto!important;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0}
+body.tr-playing #tr-arena.local-camera-on #tr-input{flex:none!important}
+body.tr-playing #tr-arena.local-camera-on #tr-scene,
+body.tr-playing #tr-arena.local-camera-on #tr-visit{display:none!important}
+body.tr-playing #tr-arena.local-camera-on .tr-score b{font-size:24px!important}
+body.tr-playing #tr-arena.local-camera-on #tr-target{font-size:17px!important}
+body.tr-playing #tr-arena.local-camera-on #tr-detail{max-height:44px}
+body.tr-playing #tr-arena.local-camera-on #phone-camera{padding:6px;margin:0}
+body.tr-playing #tr-arena.local-camera-on #phone-camera.is-calibrated .phone-camera-preview{width:min(100%,540px,calc(32dvh * var(--camera-ratio,1.78)))}
+body.tr-playing #tr-arena.local-camera-on .phone-camera-preview video{max-height:32dvh}
+body.tr-playing #tr-arena.local-camera-on .phone-dart{min-height:58px}
+body.tr-playing #tr-arena.local-camera-on .phone-camera-points strong{font-size:32px}
+body.tr-playing #tr-arena.local-camera-on .phone-score-main{display:none}
+body.tr-playing #tr-arena.local-camera-on>.local-phone-camera>.btn-sm{min-height:36px}
+body.tr-playing #tr-arena.local-camera-on #phone-score-players{display:none}
+body.tr-playing #tr-arena.local-camera-on .local-camera-manual{display:none!important}
