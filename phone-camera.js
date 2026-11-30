@@ -50,7 +50,7 @@
     <button type="button" class="btn-sm btn-primary" id="phone-camera-share" disabled>Livebild für TV freigeben</button>
     <button type="button" class="btn-sm btn-secondary" id="phone-camera-unshare" hidden>TV-Freigabe beenden</button>
     <p id="phone-camera-tv-code" hidden></p><small id="phone-camera-tv-status" role="status"></small></div>
-    <h4>Erkennung · 0.57 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
+    <h4>Erkennung · 0.58 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
     <label for="phone-camera-sensitivity">Empfindlichkeit</label>
     <select id="phone-camera-sensitivity"><option value="normal">Normal</option><option value="sensitive">Empfindlich · schwache Konturen</option><option value="robust">Robust · unruhiges Bild</option></select>
     <p>Nur bei leerem Board ändern. Danach wird das Referenzbild neu aufgenommen.</p>
@@ -61,6 +61,12 @@
     <p>Bei seitlicher Kamera vier Punkte auf dem Doppelring setzen: D20, D6, D3, D11. Alle Ringe müssen auf dem grünen Netz liegen. Die Entzerrung gilt für die Scheibenfläche; ein verdeckter Einstichpunkt bleibt unklar.</p></details>
     <h4>Einrichtungs-Check</h4>
     <ul id="phone-camera-setup" class="phone-camera-setup"><li>Nach dem Einrichten des leeren Boards verfügbar.</li></ul>
+    <h4>Vereins-KI · Trainingsbeispiele</h4>
+    <p>Wir trainieren eine eigene KI, die Pfeilspitzen findet. Dafür braucht sie Beispiele aus echten Würfen.</p>
+    <label class="phone-ai-consent"><input type="checkbox" id="phone-ai-consent" disabled> Ich spende meine Würfe als Trainingsbeispiele.</label>
+    <small>Gespeichert wird pro Dart ein kleiner Bildausschnitt der Scheibe (vorher/nachher, 128 × 128 Pixel), die Position der Spitze und das Feld – keine Personen, keine Namen, kein Ton. Nur Vereins-Admins haben Zugriff, ausschließlich zum Training. Am besten lernt die KI, wenn du die Spitze im Bild antippst. Widerruf jederzeit, dabei werden deine Beispiele gelöscht.</small>
+    <p id="phone-ai-status" role="status"></p>
+    <button type="button" class="btn-sm btn-secondary" id="phone-ai-delete" disabled>Meine Beispiele löschen</button>
     <h4>Kamera-Lernstand</h4>
     <p id="phone-camera-learning" role="status"></p>
     <button type="button" class="btn-sm btn-secondary" id="phone-learning-refresh">Aktualisieren</button>
@@ -130,6 +136,8 @@
     #phone-camera-sensitivity{width:100%;max-width:100%;background:#14202a;color:#f4f7f2;border:1px solid #718395;border-radius:8px;padding:8px}
     #phone-camera-diff{display:block;width:min(100%,384px);height:auto;margin:8px auto;background:#081117}
     #phone-camera-vision summary{padding:10px 0;cursor:pointer}
+    .phone-ai-consent{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:14px;color:#f4f7f2}
+    .phone-ai-consent input{width:22px;height:22px;flex:none}
     .phone-camera-setup{margin:0 0 6px;padding-left:0;list-style:none;font-size:13px;color:#d6e2eb}
     .phone-camera-setup li{margin:3px 0;padding-left:1.4em;text-indent:-1.4em}
     .phone-camera-setup li[data-ok=true]::before{content:"✓ ";color:#b7ed65}
@@ -180,6 +188,52 @@
     const state=cameraLock;cameraLock=null;
     if (state && cameraTrack()) cameraSettings.unlock(cameraTrack(),state);
   }
+  // ---- Training samples for the club's tip model (opt-in) ----
+  const samples=window.dartTipSamples;
+  const beforeCanvas=document.createElement('canvas'), emptyCanvas=document.createElement('canvas');
+  let aiStatus=null, aiBusy=false, aiSent=0;
+  function snapshot(target,source=canvas){
+    if (!source.width) return;
+    if (target.width!==source.width||target.height!==source.height){target.width=source.width;target.height=source.height;}
+    target.getContext('2d').drawImage(source,0,0);
+  }
+  function takeSample(candidate,prediction,position){
+    if (!aiStatus?.consent || !samples || !candidate || !position || !Number.isInteger(prediction.tipIndex) || !beforeCanvas.width) return null;
+    const tip=calibration.project(...position), tail=calibration.project(...candidate.ends[1-prediction.tipIndex]);
+    const box=samples.cropBox([tip,tail],canvas.width,canvas.height);
+    return {box,pair:samples.pairCanvas(beforeCanvas,canvas,box),detected:tip,tail,detectedField:prediction.suggestion};
+  }
+  async function sendSamples(accepted){
+    if (!aiStatus?.consent || !samples) return;
+    const pxPerMm=cameraSettings?.boardGeometry(calibration.project,1).pxPerMm;
+    for (const dart of accepted) {
+      const sample=dart.sample;dart.sample=null;
+      if (!sample) continue;
+      const tapped=dart.learn?.truth;
+      const confirmed=!tapped && !dart.learn?.label && dart.certain && dart.label===sample.detectedField;
+      if (!tapped && !confirmed) continue; // field changed without a tap: the true tip is unknown
+      const meta=samples.record({kind:tapped?'tap':'confirmed',truth:tapped?calibration.project(...tapped):sample.detected,
+        detected:sample.detected,tail:sample.tail,field:dart.label,detectedField:sample.detectedField,box:sample.box,pxPerMm,version:'0.58'});
+      if (!meta) continue;
+      try {if (await samples.upload(supabaseClient,await samples.jpeg(sample.pair),meta)) aiSent++;} catch (_) {}
+    }
+    renderAi();
+  }
+  async function refreshAi(){
+    if (!samples) return;
+    try {aiStatus=await samples.status(supabaseClient);} catch (_) {aiStatus=null;}
+    renderAi();
+  }
+  function renderAi(){
+    const box=$('phone-ai-consent'), info=$('phone-ai-status');
+    if (!box) return;
+    box.disabled=!aiStatus||aiBusy;box.checked=!!aiStatus?.consent;
+    $('phone-ai-delete').disabled=!aiStatus||aiBusy||!aiStatus.samples&&!aiStatus.consent;
+    info.textContent=!aiStatus?'Nur für angemeldete Mitglieder mit Verbindung verfügbar.':
+      (aiStatus.consent?'Du spendest Trainingsbeispiele. ':'Du spendest keine Beispiele. ')+
+      'Von dir: '+(aiStatus.samples+aiSent)+' · Verein gesamt: '+(aiStatus.total+aiSent)+'.';
+  }
+
   function renderSetup(){
     const list=$('phone-camera-setup');
     if (!list || !calibration || !empty || !cameraSettings) return;
@@ -630,6 +684,7 @@
       const frame=capture();
       if(!frame){message('Leer bestätigt, aber die Kameraposition ist unklar. Bitte Scheibe wieder ins Bild bringen oder unter Optionen neu kalibrieren.');return;}
       empty=acceptedFrame=previous=frame;referenceFrames=null;stable=clearFrames=0;pendingCandidate=stableAnchor=null;occupied=removed=false;
+      snapshot(emptyCanvas);snapshot(beforeCanvas);
       $('phone-camera-empty').hidden=true;setCalibrated(true);renderDarts();renderSetup();
       update();message('Leere Scheibe manuell übernommen. Bereit für den nächsten Pfeil.');
     }
@@ -713,9 +768,11 @@
     const prediction=core.predict(candidate,model,shared,offset);
     const position=candidate && (prediction.position||candidate.ends[prediction.tipIndex??candidate.labels.indexOf(prediction.suggestion)]);
     const learn=candidate&&Number.isInteger(prediction.tipIndex)?{candidate,tipIndex:prediction.tipIndex,offset,auto:prediction.label||prediction.suggestion}:null;
+    const sample=takeSample(candidate,prediction,position);
+    snapshot(beforeCanvas);
     if (change.area) {shadowStats.sum+=(change.shadow||0)/change.area;shadowStats.n++;}
     if (shadowStats.n%3===0) renderSetup();
-    darts.push({...prediction,candidate,position,learn,rawField:prediction.label||prediction.suggestion,rawUncertain:!prediction.label,contrast:change.contrast});
+    darts.push({...prediction,candidate,position,learn,sample,rawField:prediction.label||prediction.suggestion,rawUncertain:!prediction.label,contrast:change.contrast});
     $('phone-camera-tip-dart').value=String(darts.length-1);
     if(prediction.label) caller.hit(prediction.label);
     renderDarts();
@@ -774,6 +831,7 @@
       if (referenceFrames.length<7) return;
       const ref=core.reference(referenceFrames,indices);
       empty=acceptedFrame=previous=ref.frame;noise=ref.noise;chromaNoise=ref.chromaNoise||0;
+      snapshot(emptyCanvas);snapshot(beforeCanvas);
       referenceFrames=null;stableAnchor=null;stable=clearFrames=0;
       $('phone-camera-empty').hidden=true;
       setCalibrated(true);renderDarts();renderSetup();
@@ -788,7 +846,7 @@
     if (motion>=motionLimit || drift>=motionLimit) {
       stable=0;stableAnchor=frame;pendingCandidate=null;
     } else {stable++;if (!stableAnchor) stableAnchor=frame;}
-    diagnostic.textContent='Kamera 0.57 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
+    diagnostic.textContent='Kamera 0.58 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
     // Colour separates flights from rings of equal brightness and marks shadows.
     const color={threshold:core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt))};
     const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true,color);
@@ -816,7 +874,7 @@
     }
     occupied=true;
     if (manualSync) {
-      acceptedFrame=frame;manualSync=false;
+      acceptedFrame=frame;manualSync=false;snapshot(beforeCanvas);
       pendingCandidate=stableAnchor=null;stable=0;
       diagnostic.textContent+=' · Manuellen Dart übernommen';
       return;
@@ -857,7 +915,7 @@
 
   async function refreshLearning() {
     if (reading || document.hidden) return;
-    pullAdapt();pushAdapt();
+    pullAdapt();pushAdapt();refreshAi();
     reading=true;
     const refresh=$('phone-learning-refresh');
     refresh.disabled=true;
@@ -978,12 +1036,14 @@
       for (const dart of accepted) core.learn(model,dart);
       try {localStorage.setItem(modelKey,JSON.stringify(model));} catch (_) {}
       learnFromVisit(accepted);
+      sendSamples(accepted);
       if (session===owner) lastVisit={fields:accepted.map(dart=>displayField(dart.label)),total:score};
       darts=[];
       revision=currentRevision();
       occupied=removed=false;
       stable=clearFrames=0;
       acceptedFrame=empty;
+      snapshot(beforeCanvas,emptyCanvas);
       previous=null;
       stableAnchor=pendingCandidate=null;manualSync=false;
       settling=Date.now()+650;
@@ -1206,6 +1266,21 @@
   window.addEventListener('online',()=>{if(session)refreshLearning();});
   window.addEventListener('pagehide',stop);
   $('phone-learning-refresh').onclick=refreshLearning;
+  $('phone-ai-consent').onchange=async event=>{
+    const on=event.target.checked;
+    if (on && !confirm('Trainingsbeispiele spenden?\n\nPro Dart wird ein kleiner Bildausschnitt der Scheibe (vorher/nachher) mit Spitzenposition und Feld gespeichert. Nur Vereins-Admins sehen ihn, nur zum Training der Vereins-KI. Widerruf jederzeit unter Optionen; dabei werden deine Beispiele gelöscht.')) {event.target.checked=false;return;}
+    if (!on && !confirm('Spende beenden und alle deine Trainingsbeispiele löschen?')) {event.target.checked=true;return;}
+    aiBusy=true;renderAi();
+    try {if (on) await samples.setConsent(supabaseClient,true); else await samples.deleteOwn(supabaseClient);}
+    catch (error) {alert('Konnte nicht gespeichert werden: '+error.message);}
+    aiBusy=false;aiSent=0;await refreshAi();
+  };
+  $('phone-ai-delete').onclick=async ()=>{
+    if (!confirm('Alle deine Trainingsbeispiele löschen und die Spende beenden?')) return;
+    aiBusy=true;renderAi();
+    try {await samples.deleteOwn(supabaseClient);} catch (error) {alert('Löschen fehlgeschlagen: '+error.message);}
+    aiBusy=false;aiSent=0;await refreshAi();
+  };
   $('phone-adapt-reset').onclick=()=>{
     if (!confirm('Gelernte Feinjustierung dieses Geräts löschen? Der gemeinsame Startwert bleibt.')) return;
     adapt=core.newAdapt();visitEvents={missed:0,falsePositives:0};

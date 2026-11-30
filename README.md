@@ -1,3 +1,6 @@
+## 0.58 – Vereins-KI: Trainingsbeispiele sammeln
+Siehe docs/UPDATE-0.58.txt. Migration supabase/0.58-dart_ai_samples.sql.
+
 ## 0.57 – Kamera: feste Belichtung und Einrichtungs-Check
 Siehe docs/UPDATE-0.57.txt.
 
