@@ -50,7 +50,7 @@
     <button type="button" class="btn-sm btn-primary" id="phone-camera-share" disabled>Livebild für TV freigeben</button>
     <button type="button" class="btn-sm btn-secondary" id="phone-camera-unshare" hidden>TV-Freigabe beenden</button>
     <p id="phone-camera-tv-code" hidden></p><small id="phone-camera-tv-status" role="status"></small></div>
-    <h4>Erkennung · 0.56 · Farbe, Schatten & Selbstlernen</h4>
+    <h4>Erkennung · 0.57 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
     <label for="phone-camera-sensitivity">Empfindlichkeit</label>
     <select id="phone-camera-sensitivity"><option value="normal">Normal</option><option value="sensitive">Empfindlich · schwache Konturen</option><option value="robust">Robust · unruhiges Bild</option></select>
     <p>Nur bei leerem Board ändern. Danach wird das Referenzbild neu aufgenommen.</p>
@@ -59,6 +59,8 @@
     <small>Gelb: Veränderung seit dem zuletzt erfassten Pfeil. Blau: Schatten, zählt nicht für Pfeilform und Spitze. Ein ruhiger Hintergrund und eine klare Pfeilform sind ideal.</small></details>
     <details><summary>Entzerrte Scheibe · Perspektive prüfen</summary><canvas id="phone-camera-rectified" width="384" height="384" style="width:100%;max-width:384px" aria-label="Perspektivisch entzerrte Scheibe"></canvas>
     <p>Bei seitlicher Kamera vier Punkte auf dem Doppelring setzen: D20, D6, D3, D11. Alle Ringe müssen auf dem grünen Netz liegen. Die Entzerrung gilt für die Scheibenfläche; ein verdeckter Einstichpunkt bleibt unklar.</p></details>
+    <h4>Einrichtungs-Check</h4>
+    <ul id="phone-camera-setup" class="phone-camera-setup"><li>Nach dem Einrichten des leeren Boards verfügbar.</li></ul>
     <h4>Kamera-Lernstand</h4>
     <p id="phone-camera-learning" role="status"></p>
     <button type="button" class="btn-sm btn-secondary" id="phone-learning-refresh">Aktualisieren</button>
@@ -128,6 +130,11 @@
     #phone-camera-sensitivity{width:100%;max-width:100%;background:#14202a;color:#f4f7f2;border:1px solid #718395;border-radius:8px;padding:8px}
     #phone-camera-diff{display:block;width:min(100%,384px);height:auto;margin:8px auto;background:#081117}
     #phone-camera-vision summary{padding:10px 0;cursor:pointer}
+    .phone-camera-setup{margin:0 0 6px;padding-left:0;list-style:none;font-size:13px;color:#d6e2eb}
+    .phone-camera-setup li{margin:3px 0;padding-left:1.4em;text-indent:-1.4em}
+    .phone-camera-setup li[data-ok=true]::before{content:"✓ ";color:#b7ed65}
+    .phone-camera-setup li[data-ok=false]::before{content:"⚠ ";color:#ffda8b}
+    .phone-camera-setup li[data-ok=null]::before{content:"ℹ ";color:#9fc3d8}
     #phone-camera-diagnostic{display:block;color:#b8c8cf;font-size:12px;overflow-wrap:anywhere;margin:5px 0}
     .phone-tv-control input{width:100%;min-width:0;min-height:44px;padding:6px;color:white;background:#14202a;border:1px solid #718395;border-radius:8px;font:inherit}
     #phone-camera-tv-code{font-weight:800;letter-spacing:.08em}
@@ -155,6 +162,34 @@
   const canvas=document.createElement('canvas');
   const context=canvas.getContext('2d',{willReadFrequently:true});
   const tracking=window.dartPhoneTracking;
+  const cameraSettings=window.dartCameraSettings;
+  let cameraLock=null, shadowStats={sum:0,n:0};
+  function cameraTrack(){return stream?.getVideoTracks?.()[0]||null;}
+  function holdCamera(){
+    if (cameraLock || !cameraTrack() || !cameraSettings) return;
+    cameraLock={locked:[],restore:[],pending:true};
+    cameraSettings.lock(cameraTrack()).then(state=>{
+      cameraLock=state;
+      // Frames taken while the camera switches modes must not enter the reference.
+      settling=Date.now()+900;
+      if (referenceFrames) referenceFrames=[];
+      renderSetup();
+    });
+  }
+  function releaseCamera(){
+    const state=cameraLock;cameraLock=null;
+    if (state && cameraTrack()) cameraSettings.unlock(cameraTrack(),state);
+  }
+  function renderSetup(){
+    const list=$('phone-camera-setup');
+    if (!list || !calibration || !empty || !cameraSettings) return;
+    const geometry=cameraSettings.boardGeometry(calibration.project,video.videoWidth/Math.max(1,canvas.width));
+    const light=cameraSettings.boardLight(empty,calibration.indices,core.size);
+    const items=cameraSettings.setupReport({...geometry,...light,noise,
+      shadowShare:shadowStats.n?shadowStats.sum/shadowStats.n:NaN,samples:shadowStats.n,
+      locked:cameraLock&&!cameraLock.pending?cameraLock.locked:null});
+    list.replaceChildren(...items.map(item=>{const li=document.createElement('li');li.dataset.ok=String(item.ok);li.textContent=item.text;return li;}));
+  }
   const analysisCanvas=document.createElement('canvas'),analysisContext=analysisCanvas.getContext('2d',{willReadFrequently:true});
   const trackingCanvas=document.createElement('canvas'), trackingContext=trackingCanvas.getContext('2d',{willReadFrequently:true});
   const stabilized=document.createElement('canvas'), stabilizedContext=stabilized.getContext('2d');
@@ -278,6 +313,7 @@
     if (!session) return;
     request++;
     caller.cancel();
+    releaseCamera();
     session=null;
     setCalibrated(false);
     tools.hidden=true;
@@ -497,6 +533,7 @@
     $('phone-camera-diagnostic').textContent='';
     referenceFrames=null;pendingCandidate=stableAnchor=null;manualSync=false;lastVideoTime=-1;lastVideoAt=0;
     points=[];sideMode=false;
+    releaseCamera();shadowStats={sum:0,n:0};
     calibration=null;clearTracking();
     empty=previous=acceptedFrame=null;
     darts=[];
@@ -593,7 +630,7 @@
       const frame=capture();
       if(!frame){message('Leer bestätigt, aber die Kameraposition ist unklar. Bitte Scheibe wieder ins Bild bringen oder unter Optionen neu kalibrieren.');return;}
       empty=acceptedFrame=previous=frame;referenceFrames=null;stable=clearFrames=0;pendingCandidate=stableAnchor=null;occupied=removed=false;
-      $('phone-camera-empty').hidden=true;setCalibrated(true);renderDarts();
+      $('phone-camera-empty').hidden=true;setCalibrated(true);renderDarts();renderSetup();
       update();message('Leere Scheibe manuell übernommen. Bereit für den nächsten Pfeil.');
     }
   };
@@ -609,6 +646,7 @@
     lastVideoAt=Date.now();
     $('phone-camera-empty').hidden=false;
     setCalibrated(false);
+    holdCamera();
     update();
     message('Stabilisierung aktiv. Leeres Board frei lassen · 7 ausgerichtete Referenzbilder …');
   }
@@ -675,6 +713,8 @@
     const prediction=core.predict(candidate,model,shared,offset);
     const position=candidate && (prediction.position||candidate.ends[prediction.tipIndex??candidate.labels.indexOf(prediction.suggestion)]);
     const learn=candidate&&Number.isInteger(prediction.tipIndex)?{candidate,tipIndex:prediction.tipIndex,offset,auto:prediction.label||prediction.suggestion}:null;
+    if (change.area) {shadowStats.sum+=(change.shadow||0)/change.area;shadowStats.n++;}
+    if (shadowStats.n%3===0) renderSetup();
     darts.push({...prediction,candidate,position,learn,rawField:prediction.label||prediction.suggestion,rawUncertain:!prediction.label,contrast:change.contrast});
     $('phone-camera-tip-dart').value=String(darts.length-1);
     if(prediction.label) caller.hit(prediction.label);
@@ -736,7 +776,7 @@
       empty=acceptedFrame=previous=ref.frame;noise=ref.noise;chromaNoise=ref.chromaNoise||0;
       referenceFrames=null;stableAnchor=null;stable=clearFrames=0;
       $('phone-camera-empty').hidden=true;
-      setCalibrated(true);renderDarts();
+      setCalibrated(true);renderDarts();renderSetup();
       diagnostic.textContent='Referenz bereit · Rauschen '+noise+' · Schwelle '+core.threshold(model,noise,sensitivity,core.adaptBias(adapt))+(empty.chroma?' · Farbe '+core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt)):'');
       return;
     }
@@ -748,7 +788,7 @@
     if (motion>=motionLimit || drift>=motionLimit) {
       stable=0;stableAnchor=frame;pendingCandidate=null;
     } else {stable++;if (!stableAnchor) stableAnchor=frame;}
-    diagnostic.textContent='Kamera 0.56 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
+    diagnostic.textContent='Kamera 0.57 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
     // Colour separates flights from rings of equal brightness and marks shadows.
     const color={threshold:core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt))};
     const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true,color);

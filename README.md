@@ -1,3 +1,6 @@
+## 0.57 – Kamera: feste Belichtung und Einrichtungs-Check
+Siehe docs/UPDATE-0.57.txt.
+
 ## 0.56 – Kamera: Farbe, Schatten und Selbstlernen
 Siehe docs/UPDATE-0.56.txt. Die Handykamera erkennt gleich helle Farb-Flights, trennt Schatten vom Pfeil und lernt aus Korrekturen (Spitzenversatz, Empfindlichkeit), mit gemeinsamem Startwert für alle Mitglieder (Migration supabase/0.56-dart_camera_adapt.sql).
 

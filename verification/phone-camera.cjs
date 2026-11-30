@@ -15,7 +15,7 @@ function harness(background=empty){
  const dom={},ctx={core,document:{hidden:false},clock:1000,Math,session:true,booking:false,failed:false,pause:false,
  empty:background,previous:background,acceptedFrame:background,revision:1,currentRevision:()=>1,settling:0,
  video:{readyState:4,videoWidth:960,videoHeight:540,currentTime:0},canvas:{width:960,height:540},calibration:{indices},
- model:core.newModel(),shared:null,adapt:core.newAdapt(),sharedAdapt:null,stable:0,clearFrames:0,baselineArea:0,occupied:false,removed:false,darts:[],
+ model:core.newModel(),shared:null,adapt:core.newAdapt(),sharedAdapt:null,shadowStats:{sum:0,n:0},renderSetup:()=>{},stable:0,clearFrames:0,baselineArea:0,occupied:false,removed:false,darts:[],
  referenceFrames:null,noise:0,chromaNoise:0,stableAnchor:null,pendingCandidate:null,manualSync:false,lastVideoTime:-1,lastVideoAt:0,sensitivity:'normal',
  tipEdit:-1,trackingState:{ok:false,reason:'test'},stabilized:{hidden:false},marks:{clearRect:()=>{}},overlay:{width:960,height:540},localMode:null,scoringReady:()=>true,capture:()=>ctx.frame,update:()=>{},message:t=>ctx.messageText=t,
  $:id=>dom[id]||(dom[id]={textContent:'',hidden:false}),drawDifference:()=>{},setCalibrated:()=>{},renderDarts:()=>{},
