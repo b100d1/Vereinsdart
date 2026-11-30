@@ -50,13 +50,13 @@
     <button type="button" class="btn-sm btn-primary" id="phone-camera-share" disabled>Livebild für TV freigeben</button>
     <button type="button" class="btn-sm btn-secondary" id="phone-camera-unshare" hidden>TV-Freigabe beenden</button>
     <p id="phone-camera-tv-code" hidden></p><small id="phone-camera-tv-status" role="status"></small></div>
-    <h4>Erkennung · 0.35 · Perspektive & Spitze</h4>
+    <h4>Erkennung · 0.56 · Farbe & Schatten</h4>
     <label for="phone-camera-sensitivity">Empfindlichkeit</label>
     <select id="phone-camera-sensitivity"><option value="normal">Normal</option><option value="sensitive">Empfindlich · schwache Konturen</option><option value="robust">Robust · unruhiges Bild</option></select>
     <p>Nur bei leerem Board ändern. Danach wird das Referenzbild neu aufgenommen.</p>
     <details id="phone-camera-vision"><summary>Erkennungsbild anzeigen</summary>
     <canvas id="phone-camera-diff" width="384" height="384" aria-label="Erkannte Bildänderungen, gelb markiert"></canvas>
-    <small>Gelb: Veränderung seit dem zuletzt erfassten Pfeil. Ein ruhiger Hintergrund und eine klare Pfeilform sind ideal.</small></details>
+    <small>Gelb: Veränderung seit dem zuletzt erfassten Pfeil. Blau: Schatten, zählt nicht für Pfeilform und Spitze. Ein ruhiger Hintergrund und eine klare Pfeilform sind ideal.</small></details>
     <details><summary>Entzerrte Scheibe · Perspektive prüfen</summary><canvas id="phone-camera-rectified" width="384" height="384" style="width:100%;max-width:384px" aria-label="Perspektivisch entzerrte Scheibe"></canvas>
     <p>Bei seitlicher Kamera vier Punkte auf dem Doppelring setzen: D20, D6, D3, D11. Alle Ringe müssen auf dem grünen Netz liegen. Die Entzerrung gilt für die Scheibenfläche; ein verdeckter Einstichpunkt bleibt unklar.</p></details>
     <h4>Kamera-Lernstand</h4>
@@ -189,7 +189,7 @@
 
   let session=null, stream=null, points=[], calibration=null, empty=null, previous=null, acceptedFrame=null;
   let darts=[], lastVisit=null, revision=null, stable=0, clearFrames=0, occupied=false, removed=false, settling=0;
-  let referenceFrames=null, noise=0, stableAnchor=null, pendingCandidate=null, manualSync=false;
+  let referenceFrames=null, noise=0, chromaNoise=0, stableAnchor=null, pendingCandidate=null, manualSync=false;
   let lastVideoTime=-1, lastVideoAt=0;
   let sensitivity='normal';
   try {const saved=localStorage.getItem('dartpro.phone-camera.sensitivity');if (['normal','sensitive','robust'].includes(saved)) sensitivity=saved;} catch (_) {}
@@ -621,10 +621,10 @@
     const ctx=$('phone-camera-diff').getContext('2d');
     const image=ctx.createImageData(core.size,core.size);
     for (let i=0;i<frame.length;i++) {
-      const changed=mask?.[i];
-      image.data[i*4]=changed?255:frame[i]*.55;
-      image.data[i*4+1]=changed?210:frame[i]*.55;
-      image.data[i*4+2]=changed?60:frame[i]*.55;
+      const changed=mask?.[i], shade=changed===2;
+      image.data[i*4]=shade?70:changed?255:frame[i]*.55;
+      image.data[i*4+1]=shade?150:changed?210:frame[i]*.55;
+      image.data[i*4+2]=shade?255:changed?60:frame[i]*.55;
       image.data[i*4+3]=255;
     }
     ctx.putImageData(image,0,0);
@@ -717,11 +717,11 @@
       diagnostic.textContent='Referenzbild '+referenceFrames.length+' / 7 · Noch nicht werfen';
       if (referenceFrames.length<7) return;
       const ref=core.reference(referenceFrames,indices);
-      empty=acceptedFrame=previous=ref.frame;noise=ref.noise;
+      empty=acceptedFrame=previous=ref.frame;noise=ref.noise;chromaNoise=ref.chromaNoise||0;
       referenceFrames=null;stableAnchor=null;stable=clearFrames=0;
       $('phone-camera-empty').hidden=true;
       setCalibrated(true);renderDarts();
-      diagnostic.textContent='Referenz bereit · Rauschen '+noise+' · Schwelle '+core.threshold(model,noise,sensitivity);
+      diagnostic.textContent='Referenz bereit · Rauschen '+noise+' · Schwelle '+core.threshold(model,noise,sensitivity)+(empty.chroma?' · Farbe '+core.chromaThreshold(chromaNoise,sensitivity):'');
       return;
     }
     const threshold=core.threshold(model,noise,sensitivity);
@@ -732,12 +732,14 @@
     if (motion>=motionLimit || drift>=motionLimit) {
       stable=0;stableAnchor=frame;pendingCandidate=null;
     } else {stable++;if (!stableAnchor) stableAnchor=frame;}
-    diagnostic.textContent='Kamera 0.35 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
-    const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true);
-    const change=core.difference(frame,acceptedFrame||empty,indices,threshold,true,true,true);
+    diagnostic.textContent='Kamera 0.56 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
+    // Colour separates flights from rings of equal brightness and marks shadows.
+    const color={threshold:core.chromaThreshold(chromaNoise,sensitivity)};
+    const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true,color);
+    const change=core.difference(frame,acceptedFrame||empty,indices,threshold,true,true,true,color);
     drawDifference(frame,change.mask);
     if (stable<3) {clearFrames=0;return;}
-    diagnostic.textContent+=' · Veränderung '+fromEmpty.area+' Pixel';
+    diagnostic.textContent+=' · Veränderung '+fromEmpty.area+' Pixel'+(fromEmpty.shadow?' (Schatten '+fromEmpty.shadow+')':'');
     if (fromEmpty.area<25) {
       pendingCandidate=null;manualSync=false;
       clearFrames++;
@@ -765,7 +767,7 @@
     }
     if (removed || darts.length>=3 || canBook() || (localMode?.boardCheck && (reviewed || darts.length))) return;
     if (change.area<25) {pendingCandidate=null;return;}
-    const prior=core.difference(acceptedFrame||empty,empty,indices,threshold,true,true,true);
+    const prior=core.difference(acceptedFrame||empty,empty,indices,threshold,true,true,true,color);
     const added=core.addition(change,fromEmpty,prior);
     if (!added.plausible) {
       pendingCandidate=null;

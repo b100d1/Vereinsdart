@@ -72,19 +72,40 @@
     return Uint8Array.from(indices, i => i < 0 ? 0 : (rgba[i]*77+rgba[i+1]*150+rgba[i+2]*29)>>8);
   }
 
+  // Chromaticity (r/(r+g+b), g/(r+g+b)) stays nearly constant under a shadow or an
+  // exposure change but changes for a coloured flight on a ring of equal brightness.
+  // It is stored beside the luminance frame as frame.chroma (two bytes per pixel).
+  const chromaOf=(r,g,b,out,k)=>{const s=r+g+b;if(s<1){out[k]=out[k+1]=85;return;}out[k]=Math.round(255*r/s);out[k+1]=Math.round(255*g/s);};
   function rectified(rgba,cal){
-    const result=new Uint8Array(size*size),{width:w,height:h,coordinates:p,indices}=cal;
-    const lum=i=>(rgba[i]*77+rgba[i+1]*150+rgba[i+2]*29)/256;
+    const result=new Uint8Array(size*size),chroma=new Uint8Array(size*size*2),{width:w,height:h,coordinates:p,indices}=cal;
     for(let i=0;i<result.length;i++){
       if(indices[i]<0)continue;
       const x=p[i*2],y=p[i*2+1],u=Math.floor(x),v=Math.floor(y);
       if(u<0||v<0||u>=w-1||v>=h-1)continue;
-      const a=x-u,b=y-v,j=(v*w+u)*4;
-      result[i]=(lum(j)*(1-a)+lum(j+4)*a)*(1-b)+(lum(j+w*4)*(1-a)+lum(j+w*4+4)*a)*b;
-    }return result;
+      const a=x-u,b=y-v,j=(v*w+u)*4,k=j+w*4;
+      const at=c=>(rgba[j+c]*(1-a)+rgba[j+4+c]*a)*(1-b)+(rgba[k+c]*(1-a)+rgba[k+4+c]*a)*b;
+      const R=at(0),G=at(1),B=at(2);
+      result[i]=(R*77+G*150+B*29)/256;
+      chromaOf(R,G,B,chroma,i*2);
+    }
+    result.chroma=chroma;
+    return result;
+  }
+  // Test/diagnostic helper: an unwarped size x size RGBA image as an analysis frame.
+  function colorFrame(rgba){
+    const result=new Uint8Array(size*size),chroma=new Uint8Array(size*size*2);
+    for(let i=0;i<result.length;i++){const j=i*4;result[i]=(rgba[j]*77+rgba[j+1]*150+rgba[j+2]*29)/256;chromaOf(rgba[j],rgba[j+1],rgba[j+2],chroma,i*2);}
+    result.chroma=chroma;
+    return result;
+  }
+  // Chroma is unreliable on very dark pixels (sensor noise dominates the ratio).
+  const CHROMA_MIN_LUM=40;
+  function chromaThreshold(chromaNoise=0, sensitivity='normal'){
+    const offset=sensitivity==='sensitive'?-3:sensitivity==='robust'?5:0;
+    return Math.round(Math.max(12,Math.min(40,Math.max(18,chromaNoise*3+6)+offset)));
   }
 
-  function difference(frame, reference, indices, threshold, withMask=false, denoise=false, registered=false) {
+  function difference(frame, reference, indices, threshold, withMask=false, denoise=false, registered=false, color=null) {
     const histogram = new Uint32Array(511);
     let n = 0;
     for (let i=0; i<frame.length; i+=7) {
@@ -94,49 +115,81 @@
     }
     let shift = -255, count = histogram[0];
     while (count < n/2 && shift < 255) count += histogram[255+(++shift)];
+    // Colour is used only when both frames carry chromaticity and a threshold is given.
+    const fc=color&&frame.chroma, rc=color&&reference.chroma, useColor=!!(fc&&rc&&color.threshold>0);
+    const cshift=[0,0];
+    if (useColor) {
+      // A white-balance change shifts every pixel's chromaticity alike: compensate by the median.
+      for (const c of [0,1]) {
+        const hist=new Uint32Array(511);let m=0;
+        for (let i=0;i<frame.length;i+=7) {
+          if (indices[i]<0||frame[i]<CHROMA_MIN_LUM||reference[i]<CHROMA_MIN_LUM) continue;
+          hist[255+fc[i*2+c]-rc[i*2+c]]++;m++;
+        }
+        if (m) {let s=-255,k=hist[0];while(k<m/2&&s<255)k+=hist[255+(++s)];cshift[c]=s;}
+      }
+    }
+    const ct=useColor?color.threshold:0;
+    // Registered frames can differ at a wire by a fraction of a pixel.
+    // Suppress only mutually explainable one-pixel edge shifts, not new
+    // foreground interiors. Never modify either stored reference frame.
+    const explained=(i,f,r,fv,rv,t,stride,offset,fs,rs)=>{
+      const x=i%size,y=Math.floor(i/size);
+      let rlo=rv,rhi=rlo,flo=fv,fhi=flo;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        if(x+dx<0||y+dy<0||x+dx>=size||y+dy>=size)continue;
+        const j=i+dy*size+dx;if(indices[j]<0)continue;
+        const rj=r[j*stride+offset],fj=f[j*stride+offset];
+        rlo=Math.min(rlo,rj);rhi=Math.max(rhi,rj);flo=Math.min(flo,fj);fhi=Math.max(fhi,fj);
+      }
+      const a=fv-fs,b=rv+rs;
+      return a>=rlo-t&&a<=rhi+t&&b>=flo-t&&b<=fhi+t;
+    };
     const mask = (withMask || denoise) ? new Uint8Array(frame.length) : null;
-    let area = 0, contrast = 0;
+    let area = 0, contrast = 0, shadow = 0;
     for (let i=0; i<frame.length; i++) {
       if (indices[i] < 0) continue;
       const delta = Math.abs(frame[i]-reference[i]-shift);
-      if (delta < threshold) continue;
-      // Registered frames can differ at a wire by a fraction of a pixel.
-      // Suppress only mutually explainable one-pixel edge shifts, not new
-      // foreground interiors. Never modify either stored reference frame.
-      if(registered){
-        const x=i%size,y=Math.floor(i/size);
-        let rlo=reference[i],rhi=rlo,flo=frame[i],fhi=flo;
-        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-          if(x+dx<0||y+dy<0||x+dx>=size||y+dy>=size)continue;
-          const j=i+dy*size+dx;if(indices[j]<0)continue;
-          rlo=Math.min(rlo,reference[j]);rhi=Math.max(rhi,reference[j]);
-          flo=Math.min(flo,frame[j]);fhi=Math.max(fhi,frame[j]);
-        }
-        const f=frame[i]-shift,r=reference[i]+shift;
-        if(f>=rlo-threshold&&f<=rhi+threshold&&r>=flo-threshold&&r<=fhi+threshold)continue;
+      let lumFg = delta >= threshold;
+      if (lumFg && registered && explained(i,frame,reference,frame[i],reference[i],threshold,1,0,shift,shift)) lumFg=false;
+      let chromaFg=false, cdelta=0;
+      if (useColor && frame[i]>=CHROMA_MIN_LUM && reference[i]>=CHROMA_MIN_LUM) {
+        for (const c of [0,1]) cdelta=Math.max(cdelta,Math.abs(fc[i*2+c]-rc[i*2+c]-cshift[c]));
+        chromaFg=cdelta>=ct;
+        if (chromaFg && registered) chromaFg=![0,1].every(c=>explained(i,fc,rc,fc[i*2+c],rc[i*2+c],ct,2,c,cshift[c],cshift[c]));
       }
-      if (mask) mask[i] = 1;
+      if (!lumFg && !chromaFg) continue;
+      // Shadow: darker by a moderate factor with the background's own colour.
+      // Darts are much darker (shafts, barrels) or change the colour (flights).
+      let isShadow=false;
+      if (useColor && lumFg && !chromaFg && cdelta<ct*.5) {
+        const ratio=(frame[i]-shift)/Math.max(1,reference[i]);
+        isShadow=ratio>=.5&&ratio<=.93&&reference[i]>=CHROMA_MIN_LUM*1.5;
+      }
+      if (mask) mask[i] = isShadow?2:1;
+      if (isShadow) shadow++;
       area++;
-      contrast += delta;
+      contrast += Math.max(delta, cdelta);
     }
     if (denoise && mask) {
       // Reject isolated sensor/compression noise; keep thin connected shafts.
       const raw=mask.slice();
-      area=contrast=0;
+      area=contrast=shadow=0;
       for (let i=0; i<raw.length; i++) {
         if (!raw[i]) continue;
         const x=i%size, y=Math.floor(i/size);
         let neighbours=0;
         for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) {
           if ((!dx && !dy) || x+dx<0 || x+dx>=size || y+dy<0 || y+dy>=size) continue;
-          neighbours+=raw[i+dy*size+dx]||0;
+          neighbours+=raw[i+dy*size+dx]?1:0;
         }
         if (neighbours<2) {mask[i]=0;continue;}
         area++;
+        if (raw[i]===2) shadow++;
         contrast+=Math.abs(frame[i]-reference[i]-shift);
       }
     }
-    return {mask:withMask?mask:null, area, contrast: area ? contrast/area : 0, shift};
+    return {mask:withMask?mask:null, area, contrast: area ? contrast/area : 0, shift, shadow};
   }
 
   function component(source) {
@@ -163,10 +216,16 @@
       }
       groups.push(queue);
     }
-    groups.sort((a,b)=>b.length-a.length);
-    const main=groups[0];
-    if (main.length < 23 || groups[1]?.length > main.length*0.47) return null;
-    const pixels=main.map(i=>[i%size,Math.floor(i/size)]);
+    // Shadow pixels (value 2) may join or accompany a dart but never define it:
+    // groups are ranked by their solid pixels, and a pure shadow is ignored.
+    const solidOf=g=>g.reduce((n,i)=>n+(source[i]===1?1:0),0);
+    const ranked=groups.map(g=>({g,solid:solidOf(g)})).filter(r=>r.solid>=23||r.solid===r.g.length).sort((a,b)=>b.solid-a.solid);
+    if (!ranked.length) return null;
+    const main=ranked[0].g;
+    if (ranked[0].solid < 23 || ranked[1]?.solid > ranked[0].solid*0.47) return null;
+    const solid=main.filter(i=>source[i]===1);
+    const fitted=solid.length>=Math.max(25,main.length*.15)?solid:main;
+    const pixels=fitted.map(i=>[i%size,Math.floor(i/size)]);
     const x=pixels.reduce((sum,p)=>sum+p[0],0)/pixels.length;
     const y=pixels.reduce((sum,p)=>sum+p[1],0)/pixels.length;
     let xx=0,xy=0,yy=0;
@@ -199,7 +258,7 @@
     const [a,b]=ends.map(([u,v])=>Math.hypot(u-center,v-center));
     const feature=[endMass/pixels.length,(a-b)/length,
       labelsAtEnds[1]==='MISS'?1:labelsAtEnds[0]==='MISS'?-1:0,ux,uy];
-    return {ends, labels:labelsAtEnds, feature, area:main.length, length, width, tipIndex:tipEvidence?narrow:null, endWidths};
+    return {ends, labels:labelsAtEnds, feature, area:pixels.length, shadow:main.length-solid.length, length, width, tipIndex:tipEvidence?narrow:null, endWidths};
   }
 
   const prior = [-3, -0.5, 0.5, 0, 0];
@@ -275,7 +334,24 @@
       for (const sample of frames) deviations.push(Math.abs(sample[i]-frame[i]));
     }
     deviations.sort((a,b)=>a-b);
-    return {frame,noise:deviations[Math.floor(deviations.length*.95)]||0};
+    let chromaNoise=0;
+    if (frames.every(f=>f.chroma&&f.chroma.length===frame.length*2)) {
+      const chroma=new Uint8Array(frame.length*2);
+      for (let i=0;i<chroma.length;i++) {
+        values.length=0;
+        for (const sample of frames) values.push(sample.chroma[i]);
+        values.sort((a,b)=>a-b);
+        chroma[i]=values[Math.floor(values.length/2)];
+      }
+      frame.chroma=chroma;
+      const cd=[];
+      for (let i=0;i<frame.length;i+=13) if (indices[i]>=0&&frame[i]>=CHROMA_MIN_LUM) {
+        for (const sample of frames) cd.push(Math.max(Math.abs(sample.chroma[i*2]-chroma[i*2]),Math.abs(sample.chroma[i*2+1]-chroma[i*2+1])));
+      }
+      cd.sort((a,b)=>a-b);
+      chromaNoise=cd[Math.floor(cd.length*.95)]||0;
+    }
+    return {frame,noise:deviations[Math.floor(deviations.length*.95)]||0,chromaNoise};
   }
 
   function addition(change, foreground, priorForeground) {
@@ -286,7 +362,7 @@
       const now=foreground.mask[i], before=priorForeground.mask[i];
       if (before && !now) {removed++;continue;}
       if (!now) continue;
-      mask[i]=1;
+      mask[i]=change.mask[i];
       if (before) replaced++; else added++;
     }
     return {mask,added,replaced,removed,
@@ -309,5 +385,5 @@
     }
     return darts.length===3;
   }
-  globalThis.dartPhoneCore={size, anchors, labels, calibration, grayscale, rectified, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
+  globalThis.dartPhoneCore={size, anchors, labels, calibration, grayscale, rectified, colorFrame, chromaThreshold, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
 })();

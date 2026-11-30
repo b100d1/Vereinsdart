@@ -1,3 +1,6 @@
+## 0.56 – Kamera: Farbe und Schatten
+Siehe docs/UPDATE-0.56.txt. Die Handykamera erkennt gleich helle Farb-Flights und trennt Schatten vom Pfeil.
+
 ## 0.50 – Avatare, Level für alle, Korrekturen
 Siehe docs/UPDATE-0.50.txt.
 

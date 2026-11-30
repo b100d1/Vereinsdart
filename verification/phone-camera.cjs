@@ -16,7 +16,7 @@ function harness(background=empty){
  empty:background,previous:background,acceptedFrame:background,revision:1,currentRevision:()=>1,settling:0,
  video:{readyState:4,videoWidth:960,videoHeight:540,currentTime:0},canvas:{width:960,height:540},calibration:{indices},
  model:core.newModel(),shared:null,stable:0,clearFrames:0,baselineArea:0,occupied:false,removed:false,darts:[],
- referenceFrames:null,noise:0,stableAnchor:null,pendingCandidate:null,manualSync:false,lastVideoTime:-1,lastVideoAt:0,sensitivity:'normal',
+ referenceFrames:null,noise:0,chromaNoise:0,stableAnchor:null,pendingCandidate:null,manualSync:false,lastVideoTime:-1,lastVideoAt:0,sensitivity:'normal',
  tipEdit:-1,trackingState:{ok:false,reason:'test'},stabilized:{hidden:false},marks:{clearRect:()=>{}},overlay:{width:960,height:540},localMode:null,scoringReady:()=>true,capture:()=>ctx.frame,update:()=>{},message:t=>ctx.messageText=t,
  $:id=>dom[id]||(dom[id]={textContent:'',hidden:false}),drawDifference:()=>{},setCalibrated:()=>{},renderDarts:()=>{},
  caller:{hit:()=>{}},book:()=>{if(ctx.removed&&ctx.canBook())ctx.booked=(ctx.booked||0)+1;}};
@@ -63,4 +63,16 @@ test('tip selection freezes detection and removal',()=>{const c=harness();c.tipE
 test('manual empty can finish stalled initial reference capture',()=>{const c=manualHarness();c.empty=null;c.referenceFrames=[];c.frame=empty;c.$('phone-camera-clear').onclick();assert.strictEqual(c.empty,empty);assert.equal(c.referenceFrames,null);});
 const pointHandler=source.slice(source.indexOf('  overlay.onclick='),source.indexOf("  $('phone-camera-back').onclick="));
 test('tap on tip uses inverse perspective and keeps selected dart only',()=>{const c=harness();c.panel={classList:{remove:()=>{}}};c.tipEdit=1;c.darts=[{label:'S1'},{label:'S3'}];c.calibration=core.calibration([[480,100],[650,270],[470,450],[290,260]],960,540);c.overlay.getBoundingClientRect=()=>({left:0,top:0,width:960,height:540});vm.runInContext(pointHandler,c);const [x,y]=c.calibration.project(192,70);c.overlay.onclick({clientX:x,clientY:y});assert.equal(c.darts[0].label,'S1');assert.equal(c.darts[1].label,core.field(192,70));assert.equal(c.darts[1].checked,true);assert.equal(c.darts[1].candidate,null);assert.equal(c.tipEdit,-1);});
+test('analyze records an equal-brightness coloured dart via colour difference',()=>{
+ const rgb=(fill,box)=>{const a=new Uint8ClampedArray(n*4);for(let i=0;i<n;i++){const x=i%384,y=i/384|0,c=box&&x>=170&&x<178&&y>=100&&y<190?box:fill;a[i*4]=c[0];a[i*4+1]=c[1];a[i*4+2]=c[2];a[i*4+3]=255;}return core.colorFrame(a);};
+ const board=rgb([30,130,60]),hit=rgb([30,130,60],[200,30,30]);
+ const lumOnly=harness(Uint8Array.from(board));lumOnly.feed(Uint8Array.from(hit),12,false);assert.equal(lumOnly.darts.length,0);
+ const c=harness(board);c.feed(hit,12,false);assert.equal(c.darts.length,1);
+});
+test('rectified frames carry chromaticity through a calibration',()=>{
+ const w=480,h=384,cal=core.calibration([[235,25],[420,170],[265,360],[30,180]],w,h),rgba=new Uint8ClampedArray(w*h*4);
+ for(let i=0;i<w*h;i++){rgba[i*4]=200;rgba[i*4+1]=30;rgba[i*4+2]=30;rgba[i*4+3]=255;}
+ const f=core.rectified(rgba,cal),i=192*384+192;
+ assert(f.chroma&&f.chroma.length===2*n);assert(Math.abs(f.chroma[i*2]-Math.round(255*200/260))<=1);
+});
 console.log(`${passed} camera regression tests passed. Synthetic fixtures; no physical-camera accuracy claim.`);

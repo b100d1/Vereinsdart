@@ -1,0 +1,29 @@
+VereinsDart Pro 0.56 – Kamera: Farbe und Schatten
+
+NEU
+• Farbvergleich: Die Handykamera vergleicht jetzt neben der Helligkeit auch den
+  Farbanteil jedes Bildpunkts. Ein Pfeil, der genauso hell ist wie das Feld darunter
+  (z. B. roter Flight auf grünem Ring: Helligkeit 81 zu 92, Schwelle 12), wurde
+  bisher übersehen und wird jetzt erkannt.
+• Weißabgleich: Eine gleichmäßige Farbverschiebung des ganzen Bildes (Handy-Weißabgleich,
+  Licht wechselt) wird wie die Helligkeit über den Median ausgeglichen.
+• Farbrauschen: Die Farbschwelle wird aus den sieben Referenzbildern des leeren Boards
+  gemessen (mindestens 18/255, Empfindlichkeit wirkt wie bei der Helligkeit).
+• Schatten: Ein Bereich, der um den Faktor 0,50–0,93 dunkler wird und seine Farbe
+  behält, gilt als Schatten. Schatten zählen für „Board leer / belegt“, aber nicht für
+  Pfeilform, Achse und Spitze:
+  – Ein getrennter Schattenfleck wurde bisher als Pfeil genommen, wenn er größer war
+    als der Pfeil, sonst wurde der Wurf als „unklar“ abgelehnt. Jetzt zählt der Pfeil.
+  – Ein Schatten, der an der Spitze am Pfeil hängt, verbiegt die Achse nicht mehr.
+  Sehr dunkle Teile (Schaft, Barrel) sind dunkler als ein Schatten und bleiben Pfeil.
+• Erkennungsbild (Optionen): Schatten erscheinen blau, Pfeile weiter gelb.
+  Die Statuszeile zeigt die Schattenpixel an.
+
+GRENZEN
+Alle Tests sind synthetisch. Die Schwellen (Schattenfaktor 0,50–0,93, Farbschwelle)
+sind begründete Startwerte und müssen an echten Würfen geprüft werden. Bei sehr
+dunklen Feldern (Helligkeit unter 40) wird die Farbe nicht ausgewertet.
+
+PRÜFUNG
+node verification/camera-color.cjs (9 Fälle), node verification/phone-camera.cjs (37),
+camera-tracking.cjs (9), camera-tip-perspective.cjs, camera-canvas.cjs, training.cjs (14).
