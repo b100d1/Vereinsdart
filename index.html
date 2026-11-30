@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>VereinsDart Pro</title>
+    
+    <!-- Supabase Live-Bibliothek laden -->
+    <script src="/vendor/supabase-2.116.0.js"></script>
+<script src="/tournament-core.js?v=021"></script>
+<script src="/bot-calibration.js?v=020"></script>
+<script src="/training-core.js?v=020"></script>
+
+    <link rel="stylesheet" href="/css/base.css?v=038b">
+<meta name="theme-color" content="#0d1117">
+
+
+
+
+
+<meta name="theme-color" content="#0d1117">
+
+
+
+<meta name="theme-color" content="#101915">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DartPro">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/pwa.css"><link rel="stylesheet" href="/css/tv-container.css?v=038b">
+
+<link rel="stylesheet" href="/tournament-update.css?v=021">
+<link rel="stylesheet" href="/training.css?v=020">
+<link rel="stylesheet" href="/css/training-fixed.css?v=048">
+<link rel="stylesheet" href="/club-layout.css?v=024">
+</head>
+<body>
+
+<div class="container">
+    <header class="brand-header">
+      <div class="brand-lockup"><svg class="brand-icon" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="1" y="1" width="50" height="50" rx="14" fill="#1e2c21"/><circle cx="26" cy="26" r="16" stroke="currentColor" stroke-width="1.5"/><circle cx="26" cy="26" r="10" stroke="currentColor" stroke-width="1.5"/><circle cx="26" cy="26" r="3" fill="currentColor"/><path d="M26 7v6M26 39v6M7 26h6M39 26h6" stroke="currentColor" stroke-width="1.5"/></svg><div><div class="brand-name">VereinsDart <span>Pro</span></div></div></div>
+      <div class="brand-status"><div class="subtitle" id="globalStatus">Verbindung wird aufgebaut …</div></div>
+    </header>
+
+    <!-- Admin Status Leiste -->
+    <div class="admin-bar">
+        <span id="adminBadge" style="color: #ff2e63; font-weight: bold;">🔒 Spieler-Modus (Lesezugriff)</span>
+        <button class="btn-sm btn-secondary" id="btnMyPin" hidden onclick="dartOpenAccount()">Mein Konto / PIN</button>
+        <button class="btn-sm btn-primary" id="btnAdminToggle" onclick="triggerAdminLogin()">Admin Login</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <button id="tab-home" class="active" onclick="switchView('home')">Start</button>
+        <button id="tab-admin" onclick="switchView('admin')">Spieler</button>
+        <button id="tab-setup" onclick="switchView('setup')" disabled>Turnier erstellen</button>
+        <button id="tab-groups" onclick="switchView('groups')">Turnier</button>
+        <button id="tab-stats" onclick="switchView('stats')">Rangliste</button>
+        <button id="tab-bot" onclick="switchView('bot')">Bot-Training</button>
+        <button id="tab-bar" onclick="switchView('bar')">Getränke</button>
+    </div>
+
+    <section id="view-home" aria-labelledby="homeGreeting">
+        <div id="homeMatch">
+            <div class="home-board-art" aria-hidden="true"></div>
+            <div class="home-match-copy">
+                <h1 id="homeGreeting">Vereinsabend</h1>
+                <p id="homeMatchLabel">Meine Partie</p>
+                <h2 id="homeMatchTitle">Finde dein nächstes Spiel</h2>
+                <p id="homeMatchInfo">Melde dich an, um deine Partie und dein Board zu sehen.</p>
+                <button type="button" class="btn-block btn-primary" id="homeMatchAction">Anmelden</button>
+            </div>
+        </div>
+        <div class="home-links" aria-label="Schnellzugriff">
+            <button type="button" data-home-view="groups"><strong>Turnierplan</strong><span>Partien &amp; Boards</span></button>
+            <button type="button" data-home-view="bot"><strong>Training</strong><span>Übungen &amp; Bots</span></button>
+            <button type="button" data-home-view="stats"><strong>Rangliste</strong><span>Siege, Legs &amp; Average</span></button>
+            <button type="button" data-home-view="tv"><strong>TV-Ansicht</strong><span>Spielstände &amp; Boardkamera</span></button>
+        </div>
+    </section>
+
+    <!-- BEREICH 0: SPIELER VERWALTUNG -->
+    <div id="view-admin" style="display: none;"><div class="view-intro"><h3>Spieler</h3><p>Alle registrierten Spieler auf einen Blick – auch ohne Anmeldung sichtbar.</p></div>
+        <div class="db-player-list" id="adminPlayerListContainer">Lädt Daten...</div>
+    </div>
+
+    <!-- BEREICH 1: SETUP -->
+    <div id="view-setup" style="display: none;"><div class="view-intro"><h3>Turnier erstellen</h3><p>Spielmodus wählen, Teilnehmer auswählen und loslegen.</p></div>
+        <div class="settings-box">
+            <div class="settings-row" style="gap:12px; flex-wrap:wrap;">
+                <label for="selectTournamentMode" style="font-weight:bold;">Turniermodus</label>
+                <select id="selectTournamentMode" onchange="updateCounter()" style="background:#121212;color:#00d4ff;padding:10px;border-radius:6px;max-width:100%;">
+                    <option value="boardPlacement" selected>Board-Auslosung + Platzierungsrunde</option>
+                    <option value="roundRobin">Alle gegen alle (ein Gesamtfeld)</option>
+                    <option value="groups">Board-Gruppen (bisheriger Modus)</option>
+                </select>
+            </div>
+            <div id="tournamentModeHint" role="status" style="color:#9aa8ba;line-height:1.5;"></div>
+            <div class="settings-row">
+                <span style="font-weight: bold; color: #ff2e63;">Best of / maximale Legs:</span>
+                <input id="selectBestOf" type="number" min="1" max="99" step="1" value="3" list="dp-distances" oninput="updateDistanceHint()" aria-label="Maximale Legs"><datalist id="dp-distances"><option value="1">Best of 1</option><option value="2">Best of 2</option><option value="3">Best of 3</option><option value="4">Best of 4</option><option value="5">Best of 5</option><option value="7">Best of 7</option><option value="9">Best of 9</option><option value="11">Best of 11</option><option value="15">Best of 15</option><option value="21">Best of 21</option></datalist>
+            </div>
+            <p style="color:#a3afbd;font-size:12px"><span id="dp-distance-hint">Best of 3 · zuerst 2 Legs</span><br>501 + Double Out entspricht den PDC-Grundregeln im Leg-Modus. 301/701/1001 und gerade Leg-Zahlen sind Vereinsvarianten. Die Einstellung gilt für neue Turniere. Bereits festgelegte Matches behalten ihre Distanz.</p><div class="settings-row" style="margin-top: 4px;">
+                <span style="font-weight: bold; color: #00adb5;">🎮 Spielmodus:</span>
+                <select id="selectGameModeStartScore" style="background:#121212; color:#00adb5; border:1px solid #333; padding:8px; border-radius:6px; font-weight:bold;">
+                    <option value="301">301</option>
+                    <option value="501" selected>501</option>
+                    <option value="701">701</option>
+                    <option value="1001">1001</option>
+                </select>
+            </div>
+            <div class="settings-row" style="margin-top: 4px;">
+                <span style="font-weight: bold; color: #ff2e63;">🏁 Finish-Regel:</span>
+                <select id="selectFinishRule" style="background:#121212; color:#00adb5; border:1px solid #333; padding:8px; border-radius:6px; font-weight:bold;">
+                    <option value="double" selected>Double Out (verbindlich)</option>
+                </select>
+            </div>
+            <div class="settings-row" style="margin-top: 4px;">
+                <span style="font-weight: bold; color: #00adb5;">📋 Anzahl Dartboards:</span>
+                <select id="selectBoards" onchange="updateCounter()" style="background:#121212; color:#00adb5; border:1px solid #333; padding:8px; border-radius:6px; font-weight:bold;">
+                    <option value="1">1 Board</option>
+                    <option value="2">2 Boards</option>
+                    <option value="3">3 Boards</option>
+                    <option value="4" selected>4 Boards</option>
+                </select>
+            </div>
+        </div>
+        <div class="counter-badge" style="text-align:center; padding:10px; background:#222; margin-bottom:10px; border-radius:6px; font-weight:bold;" id="selectionCounter">0 Spieler ausgewählt</div>
+        <div class="db-player-list" id="dbPlayerListContainer"></div>
+        <button class="btn-block btn-primary" id="btnStartManual" onclick="buildDynamicTournament()">➔ Spielplan erstellen</button>
+    </div>
+
+    <!-- BEREICH 2: BOARDS ÜBERSICHT -->
+    <div id="view-groups" style="display:none">
+        <div class="tournament-heading">
+            <div class="view-intro"><h3>Turnierplan</h3><p id="tournamentPlanStatus"></p></div>
+            <button type="button" class="btn-sm btn-primary" id="tournamentCreate" onclick="switchView('setup')" hidden>Turnier erstellen</button>
+        </div>
+        <div class="board-section" id="liveEvaluationBox" style="display:block;">
+            <div class="board-title">Turnierübersicht</div>
+            <div id="liveEvaluationContent">Noch keine laufenden Matches. Starte ein Turnier, dann erscheint hier die Auswertung.</div>
+        </div>
+        <section class="board-section" id="tournamentBoards" hidden>
+            <h4>Turnierboards</h4>
+            <div id="tournamentBoardOverview" aria-label="Status der Turnierboards"></div>
+            <details id="tournamentBoardTools" hidden>
+            <summary>Boards verwalten</summary>
+            <div id="tournamentBoardControls" hidden>
+                <div class="tournament-board-fields">
+                    <label>Partie<select id="tournamentBoardMatch"></select></label>
+                    <label>Zielboard<select id="tournamentBoardTarget"></select></label>
+                </div>
+                <div class="tournament-board-actions">
+                    <button type="button" class="btn-sm btn-secondary" id="tournamentBoardAdd">Board hinzufügen</button>
+                    <button type="button" class="btn-sm btn-secondary" id="tournamentBoardMove">Board wechseln</button>
+                    <button type="button" class="btn-sm btn-primary" id="tournamentBoardStart">Partie hier starten</button>
+                </div>
+                <p id="tournamentBoardHint"></p>
+                <p id="tournamentBoardStatus" role="status"></p>
+            </div>
+            </details>
+        </section>
+        <div class="boards-grid" id="boardsContainer">
+            <div class="board-empty" style="padding: 40px 0; color: #888;">Warten auf Turnierstart durch den Admin...</div>
+        </div>
+        <button class="btn-danger" id="btnCancelTournament" onclick="resetTournament()" style="display: none;">⚠️ Turnier abbrechen</button>
+    </div>
+
+    <!-- BEREICH 3: RANGLISTE -->
+    <div id="view-stats" style="display: none;"><div class="view-intro"><h3>Rangliste</h3><p>Die Vereinsrangliste mit Siegen, Legs und Average.</p></div>
+        <div class="board-section">
+            <div class="board-title">Vereins-Rangliste</div>
+            <div style="overflow-x: auto;">
+                <table class="mini-table">
+                    <thead>
+                        <tr>
+                            <th>Spieler</th>
+                            <th style="text-align:center;">Spiele (Siege)</th>
+                            <th style="text-align:center;">Legs</th>
+                            <th style="text-align:right;">Ø Avg</th>
+                            <th style="text-align:right;">Aktion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="globalStatsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- BEREICH 4: DIGITALER GETRÄNKEDECKEL -->
+    <div id="view-bar" style="display: none;"><div class="view-intro"><h3>Getränke &amp; Deckel</h3><p>Jedes Mitglied kann jedem Spieler ein Getränk buchen. Löschen und Zahlungen bestätigen dürfen nur Admins.</p></div>
+        <div class="board-section" style="border-color: #ff2e63;">
+            <div class="board-title" style="color: #ff2e63;">Offene Beträge · Alle Tage</div>
+            <form id="paypalSettings" hidden style="margin-bottom:20px">
+<label for="paypalLink">PayPal-Link für Zahlungen</label>
+<input id="paypalLink" type="url" required autocomplete="off" spellcheck="false" placeholder="https://www.paypal.me/DeinName" style="width:100%;box-sizing:border-box;margin:8px 0">
+<button id="paypalSave" type="submit" class="btn-sm btn-primary">PayPal-Link speichern</button>
+<p id="paypalSettingsStatus" role="status" style="font-size:12px;overflow-wrap:anywhere"></p>
+<p style="font-size:12px;color:#a3afbd">Gilt für alle Geräte. PayPal öffnet sich je nach Handy in der App oder im Browser. Nach der Zahlung den Eingang prüfen und bestätigen.</p>
+</form>
+<div id="barOpenDebtsSummary" style="font-size: 0.9rem; color: #aaa;">Keine offenen Beträge. Alles bezahlt! 🎉</div>
+        </div>
+
+        <div class="board-section">
+            <div class="board-title">Getränke & Abrechnung</div>
+            <div style="overflow-x: auto;">
+                <table class="mini-table">
+                    <thead>
+                        <tr>
+                            <th>Mitglied</th>
+                            <th style="text-align:center;">Bier heute</th>
+                            <th style="text-align:center;">Anti heute</th>
+                            <th style="text-align:center;">Offen</th>
+                            <th style="text-align:right;">Aktion</th>
+                        </tr>
+                    </thead>
+                    <tbody id="barMembersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="board-section">
+            <div class="board-title">Buchungsverlauf · Letzte 50</div>
+            <div id="barLogContainer" style="font-size: 0.8rem; max-height: 200px; overflow-y: auto; color: #aaa;">
+                Keine Buchungen heute.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="view-bot" style="display:none">
+ <div class="view-intro"><h3>Dein Trainingspartner. Jederzeit.</h3><p>Solo gegen den Bot · eigenes Spiel ohne Einfluss auf die Vereinsrangliste.</p></div>
+ <div class="settings-box">
+  <div class="settings-row"><label for="bot-name">Dein Name</label><input id="bot-name" type="text" maxlength="40" value="Du" style="max-width:240px"></div>
+  <div class="settings-row"><label for="bot-avg">Bot Ziel-AVG (3 Darts)</label><input id="bot-avg" type="number" min="20" max="120" step="1" value="60"></div>
+  <p style="color:#a3afbd;font-size:12px">20 = entspannt · 60 = fortgeschritten · 100+ = anspruchsvoll. Der Ziel-AVG ist über vollständige Legs kalibriert. Gute und schlechte Aufnahmen schwanken zufällig; die modellierte Doppelstärke passt zum gewählten AVG. Einzelne Matches können abweichen.</p>
+  <div class="settings-row"><label for="bot-start">Startpunkte</label><select id="bot-start"><option>301</option><option selected>501</option><option>701</option><option>1001</option></select></div>
+  <div class="settings-row"><label for="bot-distance">Best of / maximale Legs</label><input id="bot-distance" type="number" min="1" max="99" value="3" list="dp-distances"></div>
+  <p style="color:#a3afbd;font-size:12px">Ungerade: z. B. Best of 3 = zuerst 2 Legs. Gerade: z. B. Best of 2 = zwei Legs, 1:1 ist ein Unentschieden.</p>
+  <div class="settings-row"><label for="bot-finish">Finish</label><select id="bot-finish"><option value="straight">Straight Out</option><option value="double">Double Out</option></select></div>
+  <div class="settings-row"><label for="bot-starter">Erstes Leg beginnt</label><select id="bot-starter"><option value="0">Du</option><option value="1">Bot</option></select></div>
+  <button class="btn-block btn-primary" id="bot-new" type="button">Training starten</button>
+ </div>
+ <section id="bot-game" hidden>
+  <p id="bot-status" role="status" aria-live="polite"></p>
+  <div class="scorer-grid">
+   <div class="scorer-card" id="bot-card-0"><strong id="bot-player-0"></strong><div class="scorer-legs" id="bot-legs-0"></div><div class="scorer-points" id="bot-points-0"></div><div class="scorer-checkout" id="bot-checkout-0"></div><div class="scorer-stat-row" id="bot-stat-0"></div></div>
+   <div class="scorer-card" id="bot-card-1"><strong id="bot-player-1"></strong><div class="scorer-legs" id="bot-legs-1"></div><div class="scorer-points" id="bot-points-1"></div><div class="scorer-checkout" id="bot-checkout-1"></div><div class="scorer-stat-row" id="bot-stat-1"></div></div>
+  </div>
+  <form id="bot-entry" class="settings-box">
+   <div class="input-mode-tabs" aria-label="Trainingseingabe">
+    <button type="button" class="mode-tab-btn active" id="bot-mode-single">Einzelpfeile</button>
+    <button type="button" class="mode-tab-btn" id="bot-mode-manual">Direkteingabe</button>
+   </div>
+   <div id="bot-single-panel" class="single-dart-box">
+    <div class="dart-history-line"><span>1: <b id="bot-dart-0">–</b></span><span>2: <b id="bot-dart-1">–</b></span><span>3: <b id="bot-dart-2">–</b></span></div>
+    <p class="bot-visit-info">Aufnahme: <strong id="bot-visit-total">0</strong> · Rest: <strong id="bot-visit-rest">–</strong></p>
+    <div class="multiplier-row"><button type="button" class="mult-btn active-single" data-bot-mult="1">Single</button><button type="button" class="mult-btn" data-bot-mult="2">Double</button><button type="button" class="mult-btn" data-bot-mult="3">Triple</button></div>
+    <div class="dartboard-keypad"><button type="button" data-bot-hit="1">1</button><button type="button" data-bot-hit="2">2</button><button type="button" data-bot-hit="3">3</button><button type="button" data-bot-hit="4">4</button><button type="button" data-bot-hit="5">5</button><button type="button" data-bot-hit="6">6</button><button type="button" data-bot-hit="7">7</button><button type="button" data-bot-hit="8">8</button><button type="button" data-bot-hit="9">9</button><button type="button" data-bot-hit="10">10</button><button type="button" data-bot-hit="11">11</button><button type="button" data-bot-hit="12">12</button><button type="button" data-bot-hit="13">13</button><button type="button" data-bot-hit="14">14</button><button type="button" data-bot-hit="15">15</button><button type="button" data-bot-hit="16">16</button><button type="button" data-bot-hit="17">17</button><button type="button" data-bot-hit="18">18</button><button type="button" data-bot-hit="19">19</button><button type="button" data-bot-hit="20">20</button><button type="button" class="special-key" style="grid-column:span 2" data-bot-hit="0">0 (Miss)</button><button type="button" class="special-key" style="grid-column:span 3" data-bot-hit="25" id="bot-bull-key">Bull · 25</button></div>
+    <button type="button" class="btn-sm btn-secondary" id="bot-clear-darts">Pfeile löschen</button>
+    <p class="bot-input-hint">Nach 3 Darts, Checkout oder Überwerfen wechselt der Zug automatisch. Double und Triple gelten für den nächsten Dart.</p>
+   </div>
+   <div id="bot-manual-panel" hidden>
+    <label for="bot-score">Deine Aufnahme (0–180 Punkte)</label><input id="bot-score" type="number" inputmode="numeric" min="0" max="180" placeholder="z. B. 60">
+    <div class="settings-row"><label for="bot-darts">Geworfene Darts</label><select id="bot-darts"><option value="3">3 Darts</option><option value="2">2 Darts</option><option value="1">1 Dart</option></select></div>
+    <label id="bot-double-label"><input type="checkbox" id="bot-double"> Letzter Dart war ein Doppel (nur beim Checkout)</label>
+    <div class="keypad-grid"><button class="keypad-btn" type="button" data-bot-key="1">1</button><button class="keypad-btn" type="button" data-bot-key="2">2</button><button class="keypad-btn" type="button" data-bot-key="3">3</button><button class="keypad-btn" type="button" data-bot-key="4">4</button><button class="keypad-btn" type="button" data-bot-key="5">5</button><button class="keypad-btn" type="button" data-bot-key="6">6</button><button class="keypad-btn" type="button" data-bot-key="7">7</button><button class="keypad-btn" type="button" data-bot-key="8">8</button><button class="keypad-btn" type="button" data-bot-key="9">9</button><button class="keypad-btn action-back" type="button" data-bot-key="BACK" aria-label="Letzte Ziffer löschen">⌫</button><button class="keypad-btn" type="button" data-bot-key="0">0</button><button class="keypad-btn action-submit" id="bot-submit" type="submit">OK</button></div>
+   </div>
+   <p id="bot-error" role="alert" style="color:#ffb9b5"></p>
+  </form>
+  <button type="button" id="bot-undo" class="btn-sm btn-secondary">Deine letzte Aufnahme + Botantwort zurücknehmen</button>
+  <div class="board-section" style="margin-top:16px"><div class="board-title">Letzte Aufnahmen</div><div id="bot-log" aria-live="polite"></div></div>
+ </section>
+</div>
+
+<details class="dp-fx-settings" id="dp-fx-settings">
+  <summary>Match-Effekte</summary>
+  <div class="dp-fx-controls">
+    <label><input type="checkbox" id="dp-effects-enabled" checked> Animationen anzeigen</label>
+    <label for="dp-effect-preview">Vorschau</label>
+    <select id="dp-effect-preview"><option value="leg">Leg gewonnen</option><option value="match">Match gewonnen</option><option value="maximum">180 Punkte</option><option value="bust">Überworfen</option></select>
+    <button type="button" class="btn-sm btn-secondary" id="dp-preview-effect">Effekte testen</button>
+  </div>
+  <p>Kurze Einblendungen, jederzeit überspringbar. Die Vorschau verändert keine Spielstände.</p>
+</details>
+<div class="dp-moment" id="dp-moment" hidden role="dialog" aria-modal="true" aria-labelledby="dp-moment-title" aria-describedby="dp-moment-name dp-moment-detail">
+  <div class="dp-particles" id="dp-particles" aria-hidden="true"></div>
+  <div class="dp-moment-card">
+    <p class="dp-moment-kicker" id="dp-moment-kicker">DARTPRO · MATCH MOMENT</p>
+    <div class="dp-moment-icon" id="dp-moment-icon" aria-hidden="true"></div>
+    <h3 id="dp-moment-title"></h3>
+    <p class="dp-moment-name" id="dp-moment-name"></p>
+    <p class="dp-moment-detail" id="dp-moment-detail"></p>
+    <div class="dp-moment-score" id="dp-moment-score" hidden></div>
+    <button type="button" id="dp-dismiss-effect">Weiter</button>
+    <p class="dp-moment-hint">Schließt automatisch · mit Esc überspringen</p>
+  </div>
+</div>
+<div class="dp-toast" id="dp-toast" hidden role="status" aria-live="polite" aria-atomic="true"><strong id="dp-toast-title"></strong><span id="dp-toast-detail"></span></div>
+
+<footer class="app-footer">DARTPRO / CLUB EDITION</footer>
+<link rel="stylesheet" href="/css/layout-tweaks.css?v=038b">
+<dialog id="dartAuthDialog" aria-labelledby="dartAuthTitle" aria-describedby="dartAuthHint">
+  <h3 id="dartAuthTitle">Sicher anmelden</h3>
+  <p id="dartAuthHint">Mit deinem persönlichen Konto anmelden. Mitglieder buchen Getränke, erstellen Turniere und spielen gegen Bots. Zum Zählen bestätigt einer der beiden Spieler seine Spiel-PIN auf dem Zählhandy.</p>
+  <form id="dartAuthForm">
+    <label for="dartAuthEmail">E-Mail-Adresse</label>
+    <input id="dartAuthEmail" type="email" autocomplete="username" required maxlength="254" placeholder="name@beispiel.de">
+    <label for="dartAuthPassword">Passwort</label>
+    <input id="dartAuthPassword" type="password" autocomplete="current-password" required maxlength="128">
+    <div id="dartAuthConfirmWrap" hidden>
+      <label for="dartAuthConfirm">Passwort wiederholen</label>
+      <input id="dartAuthConfirm" type="password" autocomplete="new-password" maxlength="128">
+      <p>Mindestens 12 Zeichen. Nach der Registrierung bitte deine E-Mail bestätigen. Nach der E-Mail-Bestätigung legst du deinen Spielernamen und deine vierstellige Spiel-PIN fest.</p>
+    </div>
+    <div class="auth-actions"><button class="btn-sm btn-primary" id="dartAuthSubmit" type="submit">Anmelden</button><button class="btn-sm btn-secondary" id="dartAuthMode" type="button">Konto erstellen</button></div>
+  </form>
+  <div id="dartAuthAccount" hidden>
+    <p id="dartAuthAccountEmail"></p>
+    <form id="dartPinProfile">
+      <p id="dartPinProfileHint">Registrierung abschließen: Spielername und persönliche Spiel-PIN festlegen.</p>
+      <label for="dartPinName">Spielername</label><input id="dartPinName" required minlength="2" maxlength="80" autocomplete="name">
+      <label for="dartOwnPin">Vierstellige Spiel-PIN</label><input id="dartOwnPin" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password">
+      <label for="dartOwnPinConfirm">PIN wiederholen</label><input id="dartOwnPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" required autocomplete="new-password">
+      <button id="dartPinProfileSave" class="btn-block btn-primary" type="submit">Spielerprofil und PIN speichern</button>
+      <p id="dartPinProfileStatus" role="status"></p>
+    </form>
+    <div class="auth-actions"><button class="btn-sm btn-primary" id="dartAuthRefresh" type="button">Konto aktualisieren</button><button class="btn-sm btn-secondary" id="dartAuthLogout" type="button">Abmelden</button></div>
+  </div>
+  <p id="dartAuthStatus" role="status" aria-live="polite"></p>
+  <button class="btn-block btn-secondary" id="dartAuthClose" type="button">Schließen</button>
+</dialog>
+
+<!-- SCORER OVERLAY -->
+<div class="scorer-overlay" id="liveScorerOverlay">
+    <div class="scorer-header">
+        <div><span id="liveMatchTitle" style="color:#00adb5; font-weight:bold;">LIVE MATCH</span></div>
+        <button type="button" class="btn-sm btn-secondary scorer-back" onclick="closeLiveScorer()">Schließen</button>
+    </div>
+    <div class="scorer-grid">
+        <div class="scorer-card active" id="scard-1">
+            <div class="scorer-player"><span id="s-name-1">–</span><span class="scorer-turn">Am Wurf</span></div>
+            <div class="scorer-legs" id="s-legs-1">0 Legs</div>
+            <div class="scorer-points" id="s-points-1">501</div>
+            <div class="scorer-checkout" id="s-co-1">-</div>
+            <div class="scorer-stat-row"><span>Darts: <strong id="s-darts-1">0</strong></span><span>Avg: <strong id="s-avg-1">0.0</strong></span></div>
+        </div>
+        <div class="scorer-card" id="scard-2">
+            <div class="scorer-player"><span id="s-name-2">–</span><span class="scorer-turn">Am Wurf</span></div>
+            <div class="scorer-legs" id="s-legs-2">0 Legs</div>
+            <div class="scorer-points" id="s-points-2">501</div>
+            <div class="scorer-checkout" id="s-co-2">-</div>
+            <div class="scorer-stat-row"><span>Darts: <strong id="s-darts-2">0</strong></span><span>Avg: <strong id="s-avg-2">0.0</strong></span></div>
+        </div>
+    </div>
+    <div class="scorer-input-section">
+        <div class="input-mode-tabs">
+            <button class="mode-tab-btn active" id="tabModeSingle" type="button" aria-pressed="true" onclick="setUserInputModePreference('single')">Einzelpfeile</button>
+            <button class="mode-tab-btn" id="tabModeManual" type="button" aria-pressed="false" onclick="setUserInputModePreference('manual')">Aufnahme gesamt</button>
+        </div>
+        <div id="inputBoxSingle" class="single-dart-box">
+            <div class="dart-history-line"><span>Dart 1 <strong id="sd-1">–</strong></span><span>Dart 2 <strong id="sd-2">–</strong></span><span>Dart 3 <strong id="sd-3">–</strong></span><span>Summe <strong id="sd-total">0</strong></span></div>
+            <div class="multiplier-row"><button class="mult-btn active-single" id="mbtn-1" onclick="setMultiplier(1)">Single</button><button class="mult-btn" id="mbtn-2" onclick="setMultiplier(2)">Double</button><button class="mult-btn" id="mbtn-3" onclick="setMultiplier(3)">Triple</button><button type="button" class="mult-btn" onclick="resetSingleDartsCurrentTurn()" aria-label="Aktuelle Aufnahme zurücksetzen">Zurücksetzen</button></div>
+            <div class="dartboard-keypad">
+                <button type="button" onclick="pressSingleDartKey(1)">1</button>
+                <button type="button" onclick="pressSingleDartKey(2)">2</button>
+                <button type="button" onclick="pressSingleDartKey(3)">3</button>
+                <button type="button" onclick="pressSingleDartKey(4)">4</button>
+                <button type="button" onclick="pressSingleDartKey(5)">5</button>
+                <button type="button" onclick="pressSingleDartKey(6)">6</button>
+                <button type="button" onclick="pressSingleDartKey(7)">7</button>
+                <button type="button" onclick="pressSingleDartKey(8)">8</button>
+                <button type="button" onclick="pressSingleDartKey(9)">9</button>
+                <button type="button" onclick="pressSingleDartKey(10)">10</button>
+                <button type="button" onclick="pressSingleDartKey(11)">11</button>
+                <button type="button" onclick="pressSingleDartKey(12)">12</button>
+                <button type="button" onclick="pressSingleDartKey(13)">13</button>
+                <button type="button" onclick="pressSingleDartKey(14)">14</button>
+                <button type="button" onclick="pressSingleDartKey(15)">15</button>
+                <button type="button" onclick="pressSingleDartKey(16)">16</button>
+                <button type="button" onclick="pressSingleDartKey(17)">17</button>
+                <button type="button" onclick="pressSingleDartKey(18)">18</button>
+                <button type="button" onclick="pressSingleDartKey(19)">19</button>
+                <button type="button" onclick="pressSingleDartKey(20)">20</button>
+                <button type="button" class="special-key bull-outer" onclick="pressBull(1)">25</button>
+                <button type="button" class="special-key bull-inner" onclick="pressBull(2)">Bull · 50</button>
+                <button type="button" class="special-key" onclick="pressSingleDartKey(0)">Fehlwurf</button>
+            </div>
+        </div>
+        <div id="inputBoxManual" class="single-dart-box" style="display: none;">
+            <div class="touch-score-preview" id="touchScoreDisplay">-</div>
+            <div class="keypad-grid"><button class="keypad-btn" onclick="pressManualKey('1')">1</button><button class="keypad-btn" onclick="pressManualKey('2')">2</button><button class="keypad-btn" onclick="pressManualKey('3')">3</button><button class="keypad-btn" onclick="pressManualKey('4')">4</button><button class="keypad-btn" onclick="pressManualKey('5')">5</button><button class="keypad-btn" onclick="pressManualKey('6')">6</button><button class="keypad-btn" onclick="pressManualKey('7')">7</button><button class="keypad-btn" onclick="pressManualKey('8')">8</button><button class="keypad-btn" onclick="pressManualKey('9')">9</button><button class="keypad-btn action-back" onclick="pressManualKey('BACK')">⌫</button><button class="keypad-btn" onclick="pressManualKey('0')">0</button><button class="keypad-btn action-submit" onclick="pressManualKey('ENTER')" aria-label="Aufnahme bestätigen">OK</button></div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/match-rules.js?v=050"></script>
+
+<script src="/js/helpers.js?v=055"></script>
+
+
+<script src="/js/round-robin.js?v=038b"></script>
+
+<script src="/js/match-effects.js?v=038b"></script>
+<script src="/js/checkout.js?v=038b"></script>
+<script src="/js/scoring-hits.js?v=038b"></script>
+<script src="/js/connection-recovery.js?v=038b"></script>
+
+<script src="/js/board-draw.js?v=050"></script>
+<script src="/js/partial-visits.js?v=050"></script>
+<script src="/js/debt-settlement.js?v=038b"></script>
+<script src="/js/auth.js?v=038b"></script>
+
+<script src="/js/payment-destination.js?v=038b"></script>
+<link rel="stylesheet" href="/css/payment-report.css?v=048">
+<script src="/js/payment-report.js?v=048"></script>
+<script src="/js/admin-tools.js?v=048"></script>
+<script src="/js/month-report.js?v=048"></script>
+
+<link rel="stylesheet" href="/css/auth-pin.css?v=038b">
+<script src="/js/pin-scoring.js?v=038b"></script>
+<script src="/js/switchview-hook.js?v=038b"></script>
+<link rel="stylesheet" href="/css/club-view.css?v=038b">
+<script src="/js/club-features.js?v=055"></script>
+<script src="/js/bar-notice.js?v=038b"></script>
+<link rel="stylesheet" href="/css/live-alerts.css?v=038b">
+<script src="/js/live-alerts.js?v=038b"></script>
+<script src="/js/push.js?v=048"></script>
+<script src="/js/results-data.js?v=048"></script>
+<script src="/js/hall-of-fame.js?v=048"></script>
+<script src="/js/player-insights.js?v=048"></script>
+<script src="/js/birthdays.js?v=048"></script>
+<script src="/js/event-import.js?v=048"></script>
+<script src="/js/season-certificates.js?v=048"></script>
+<script src="/js/evening-recap.js?v=048"></script>
+<script src="/js/admin-panel.js?v=048"></script>
+<script src="/js/kasse.js?v=048"></script>
+<script src="/js/speak.js?v=048"></script>
+<script src="/js/display.js?v=048"></script>
+<script src="/js/quests.js?v=048"></script>
+<script src="/pwa.js"></script>
+<link rel="stylesheet" href="/css/tv-large-screen.css?v=038b">
+<link rel="stylesheet" href="/css/club-extras.css?v=038b">
+<script src="/js/club-extras.js?v=038b"></script>
+<link rel="stylesheet" href="/css/growth.css?v=038b">
+<script src="/js/growth-core.js?v=038b"></script>
+<script src="/js/growth-ui.js?v=038b"></script>
+<script src="/camera-board1.js?v=026"></script><script src="match-correction.js?v=20261009-correction"></script>
+<script src="/tournament-update.js?v=024"></script>
+<script src="/training.js?v=049"></script>
+<script src="/js/training-layout.js?v=048"></script>
+<script src="/tournament-boards.js?v=036"></script>
+<script src="/club-layout.js?v=024"></script>
+<script src="/phone-camera-core.js?v=035"></script>
+<script src="/phone-camera-tv.js?v=027"></script>
+<script src="/camera-caller.js?v=031"></script>
+<script src="/phone-camera-tracking.js?v=035"></script>
+<script src="/phone-camera.js?v=037"></script>
+<link rel="stylesheet" href="/camera-score.css?v=031">
+<link rel="stylesheet" href="/tv-overview.css?v=037">
+<script src="/club-evening.js?v=037"></script>
+<link rel="stylesheet" href="/rewards.css?v=052">
+<link rel="stylesheet" href="/css/v050.css?v=050">
+<link rel="stylesheet" href="/css/shop-fx.css?v=055">
+<script src="/js/avatar.js?v=053"></script>
+<script src="/js/shop-fx.js?v=053"></script>
+<script src="/rewards.js?v=055"></script>
+<script src="/js/match-edit.js?v=050"></script>
+</body>
+</html>

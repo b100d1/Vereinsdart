@@ -1,0 +1,313 @@
+/* Board geometry, foreground analysis and a bounded online tip classifier. */
+(() => {
+  'use strict';
+  const size = 384, center = size / 2, radius = 151;
+  const sectors = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+  const anchors = [0, 5, 10, 15].map(i => [center + radius * Math.sin(i * Math.PI / 10),
+    center - radius * Math.cos(i * Math.PI / 10)]);
+  const labels = ['MISS', '25', 'BULL', ...['S', 'D', 'T'].flatMap(prefix =>
+    Array.from({length: 20}, (_, i) => prefix + (i + 1)))];
+
+  function transform(from, to) {
+    const rows = from.flatMap(([x, y], i) => {
+      const [u, v] = to[i];
+      return [[x, y, 1, 0, 0, 0, -u*x, -u*y, u], [0, 0, 0, x, y, 1, -v*x, -v*y, v]];
+    });
+    for (let col = 0; col < 8; col++) {
+      let pivot = col;
+      for (let row = col + 1; row < 8; row++) if (Math.abs(rows[row][col]) > Math.abs(rows[pivot][col])) pivot = row;
+      [rows[col], rows[pivot]] = [rows[pivot], rows[col]];
+      const divisor = rows[col][col];
+      if (Math.abs(divisor) < 1e-8) throw Error('Kalibrierpunkte sind zu nah beieinander.');
+      rows[col] = rows[col].map(value => value / divisor);
+      for (let row = 0; row < 8; row++) {
+        if (row !== col) rows[row] = rows[row].map((value, i) => value - rows[row][col] * rows[col][i]);
+      }
+    }
+    const [a,b,c,d,e,f,g,h] = rows.map(row => row[8]);
+    return (x,y) => [(a*x+b*y+c)/(g*x+h*y+1), (d*x+e*y+f)/(g*x+h*y+1)];
+  }
+
+  function calibration(points, width, height) {
+    if (points.length!==4 || points.some(p=>p.length!==2 || p.some(v=>!Number.isFinite(v)))) throw Error('Vier gültige Kalibrierpunkte setzen.');
+    const turns = points.map(([x,y], i) => {
+      const [u,v] = points[(i+1)%4], [a,b] = points[(i+2)%4];
+      return (u-x)*(b-v)-(v-y)*(a-u);
+    });
+    if (turns.some(turn => turn < width * height * 0.012)) {
+      throw Error('Punkte im Uhrzeigersinn auf dem Doppelring setzen.');
+    }
+    const project = transform(anchors, points);
+    const indices = new Int32Array(size*size).fill(-1);
+    const coordinates=new Float32Array(size*size*2).fill(-1);
+    let visible = 0, required = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const r = Math.hypot(x-center, y-center);
+      if (r > radius+33) continue;
+      if (r <= radius+5) required++;
+      const [fu,fv]=project(x,y);
+      const [u,v] = [fu,fv].map(Math.round);
+      coordinates[(y*size+x)*2]=fu;coordinates[(y*size+x)*2+1]=fv;
+      if (u >= 0 && u < width && v >= 0 && v < height) {
+        indices[y*size+x] = (v*width+u)*4;
+        if (r <= radius+5) visible++;
+      }
+    }
+    if (visible < required * 0.98) throw Error('Die ganze Scheibe mit etwas Rand ins Kamerabild bringen.');
+    return {indices, coordinates, width, height, project, unproject:transform(points,anchors)};
+  }
+
+  function field(x,y) {
+    const dx=x-center, dy=y-center, r=Math.hypot(dx,dy)*170/radius;
+    if (r > 170) return 'MISS';
+    if (r < 6.35) return 'BULL';
+    if (r < 15.9) return '25';
+    const angle = Math.atan2(dx,-dy)*10/Math.PI;
+    const number = sectors[(Math.round(angle)+20)%20];
+    const ring = r >= 162 ? 'D' : r >= 99 && r <= 107 ? 'T' : 'S';
+    return ring+number;
+  }
+
+  function grayscale(rgba, indices) {
+    return Uint8Array.from(indices, i => i < 0 ? 0 : (rgba[i]*77+rgba[i+1]*150+rgba[i+2]*29)>>8);
+  }
+
+  function rectified(rgba,cal){
+    const result=new Uint8Array(size*size),{width:w,height:h,coordinates:p,indices}=cal;
+    const lum=i=>(rgba[i]*77+rgba[i+1]*150+rgba[i+2]*29)/256;
+    for(let i=0;i<result.length;i++){
+      if(indices[i]<0)continue;
+      const x=p[i*2],y=p[i*2+1],u=Math.floor(x),v=Math.floor(y);
+      if(u<0||v<0||u>=w-1||v>=h-1)continue;
+      const a=x-u,b=y-v,j=(v*w+u)*4;
+      result[i]=(lum(j)*(1-a)+lum(j+4)*a)*(1-b)+(lum(j+w*4)*(1-a)+lum(j+w*4+4)*a)*b;
+    }return result;
+  }
+
+  function difference(frame, reference, indices, threshold, withMask=false, denoise=false, registered=false) {
+    const histogram = new Uint32Array(511);
+    let n = 0;
+    for (let i=0; i<frame.length; i+=7) {
+      if (indices[i] < 0) continue;
+      histogram[255+frame[i]-reference[i]]++;
+      n++;
+    }
+    let shift = -255, count = histogram[0];
+    while (count < n/2 && shift < 255) count += histogram[255+(++shift)];
+    const mask = (withMask || denoise) ? new Uint8Array(frame.length) : null;
+    let area = 0, contrast = 0;
+    for (let i=0; i<frame.length; i++) {
+      if (indices[i] < 0) continue;
+      const delta = Math.abs(frame[i]-reference[i]-shift);
+      if (delta < threshold) continue;
+      // Registered frames can differ at a wire by a fraction of a pixel.
+      // Suppress only mutually explainable one-pixel edge shifts, not new
+      // foreground interiors. Never modify either stored reference frame.
+      if(registered){
+        const x=i%size,y=Math.floor(i/size);
+        let rlo=reference[i],rhi=rlo,flo=frame[i],fhi=flo;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          if(x+dx<0||y+dy<0||x+dx>=size||y+dy>=size)continue;
+          const j=i+dy*size+dx;if(indices[j]<0)continue;
+          rlo=Math.min(rlo,reference[j]);rhi=Math.max(rhi,reference[j]);
+          flo=Math.min(flo,frame[j]);fhi=Math.max(fhi,frame[j]);
+        }
+        const f=frame[i]-shift,r=reference[i]+shift;
+        if(f>=rlo-threshold&&f<=rhi+threshold&&r>=flo-threshold&&r<=fhi+threshold)continue;
+      }
+      if (mask) mask[i] = 1;
+      area++;
+      contrast += delta;
+    }
+    if (denoise && mask) {
+      // Reject isolated sensor/compression noise; keep thin connected shafts.
+      const raw=mask.slice();
+      area=contrast=0;
+      for (let i=0; i<raw.length; i++) {
+        if (!raw[i]) continue;
+        const x=i%size, y=Math.floor(i/size);
+        let neighbours=0;
+        for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) {
+          if ((!dx && !dy) || x+dx<0 || x+dx>=size || y+dy<0 || y+dy>=size) continue;
+          neighbours+=raw[i+dy*size+dx]||0;
+        }
+        if (neighbours<2) {mask[i]=0;continue;}
+        area++;
+        contrast+=Math.abs(frame[i]-reference[i]-shift);
+      }
+    }
+    return {mask:withMask?mask:null, area, contrast: area ? contrast/area : 0, shift};
+  }
+
+  function component(source) {
+    // Keep the difference image available for diagnostics and temporal checks.
+    const mask=source.slice();
+    // Join thin changes separated by one or two pixels before fitting the axis.
+    const points = [];
+    for (let i=0; i<mask.length; i++) if (mask[i]) points.push(i);
+    if (points.length < 25 || points.length > 6000) return null;
+    const groups = [];
+    for (const start of points) {
+      if (!mask[start]) continue;
+      const queue = [start];
+      mask[start] = 0;
+      for (let i=0; i<queue.length; i++) {
+        const x=queue[i]%size, y=Math.floor(queue[i]/size);
+        for (let dy=-3; dy<=3; dy++) for (let dx=-3; dx<=3; dx++) {
+          if (x+dx<0 || x+dx>=size || y+dy<0 || y+dy>=size) continue;
+          const next = queue[i]+dy*size+dx;
+          if (!mask[next]) continue;
+          mask[next]=0;
+          queue.push(next);
+        }
+      }
+      groups.push(queue);
+    }
+    groups.sort((a,b)=>b.length-a.length);
+    const main=groups[0];
+    if (main.length < 23 || groups[1]?.length > main.length*0.47) return null;
+    const pixels=main.map(i=>[i%size,Math.floor(i/size)]);
+    const x=pixels.reduce((sum,p)=>sum+p[0],0)/pixels.length;
+    const y=pixels.reduce((sum,p)=>sum+p[1],0)/pixels.length;
+    let xx=0,xy=0,yy=0;
+    for (const [u,v] of pixels) {
+      xx+=(u-x)**2; xy+=(u-x)*(v-y); yy+=(v-y)**2;
+    }
+    const theta=Math.atan2(2*xy,xx-yy)/2, ux=Math.cos(theta), uy=Math.sin(theta);
+    const offsets=pixels.map(([u,v])=>(u-x)*ux+(v-y)*uy).sort((a,b)=>a-b);
+    const lo=offsets[Math.floor(offsets.length*0.015)], hi=offsets[Math.floor(offsets.length*0.985)];
+    const length=hi-lo, width=Math.sqrt(Math.max(0,(xx+yy-Math.hypot(xx-yy,2*xy))/(2*pixels.length)));
+    if (length < 13 || length > 210 || width > 22 || length < 2.5*width) return null;
+    const bins=Array.from({length:12},()=>[]);
+    for(const [u,v] of pixels){const t=(u-x)*ux+(v-y)*uy,k=Math.max(0,Math.min(11,Math.floor((t-lo)/length*12)));bins[k].push(-(u-x)*uy+(v-y)*ux);}
+    const widths=bins.map(bin=>{bin.sort((a,b)=>a-b);return bin.length?bin[Math.floor((bin.length-1)*.9)]-bin[Math.floor((bin.length-1)*.1)]+1:0;});
+    const near=[widths.slice(0,4),widths.slice(8).reverse()].map(a=>a.filter(v=>v>0));
+    const endWidths=near.map(a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:Infinity);
+    const narrow=endWidths[0]<=endWidths[1]?0:1;
+    const tipEvidence=near[narrow].length>=3&&length/3>=18&&endWidths[narrow]<9&&Math.max(...near[narrow])<=Math.min(...near[narrow])*2.2&&endWidths[1-narrow]>endWidths[narrow]*1.7;
+    // Preserve the thin extreme rather than cutting it off using a mass percentile
+    // dominated by the flight. Estimate transverse position from the shaft tip.
+    const limits=[offsets[0],offsets[offsets.length-1]];
+    const ends=limits.map((t,index)=>{
+      const edge=pixels.filter(([u,v])=>Math.abs((u-x)*ux+(v-y)*uy-t)<4);
+      const transverse=edge.map(([u,v])=>-(u-x)*uy+(v-y)*ux).sort((a,b)=>a-b);
+      const side=transverse[Math.floor(transverse.length/2)]||0;
+      return [x+t*ux-side*uy,y+t*uy+side*ux];
+    });
+    const labelsAtEnds=ends.map(([u,v])=>field(u,v));
+    const endMass=offsets.filter(t=>t<lo+length*.25).length-offsets.filter(t=>t>hi-length*.25).length;
+    const [a,b]=ends.map(([u,v])=>Math.hypot(u-center,v-center));
+    const feature=[endMass/pixels.length,(a-b)/length,
+      labelsAtEnds[1]==='MISS'?1:labelsAtEnds[0]==='MISS'?-1:0,ux,uy];
+    return {ends, labels:labelsAtEnds, feature, area:main.length, length, width, tipIndex:tipEvidence?narrow:null, endWidths};
+  }
+
+  const prior = [-3, -0.5, 0.5, 0, 0];
+
+  function predict(candidate, model, shared) {
+    if (!candidate) return {label:'', suggestion:'', certain:false};
+    const {ends,labels,feature}=candidate;
+    // Camera-axis weights and exposure stay local. The shared model uses only board-relative features.
+    const sharedWeight=shared ? Math.min(.8, shared.samples/(shared.samples+24)) : 0;
+    const margin = feature.reduce((sum,value,i)=>{
+      const learned=i<3 ? model.weights[i]*(1-sharedWeight)+(shared?.weights[i]??0)*sharedWeight : model.weights[i];
+      return sum+value*(prior[i]+learned);
+    },0);
+    const index=Number.isInteger(candidate.tipIndex)?candidate.tipIndex:(margin>=0?0:1);
+    const label=labels[index];
+    const same=labels[0]===labels[1];
+    const [x,y]=ends[index];
+    const clearAt=(x,y)=>[[3,0],[-3,0],[0,3],[0,-3]].every(([dx,dy])=>field(x+dx,y+dy)===label);
+    const [u,v]=ends[1-index];
+    const insideOneField=same && [.2,.4,.6,.8,1].every(t=>clearAt(x+t*(u-x),y+t*(v-y)));
+    const certain=label!=='MISS' && clearAt(x,y) && (Number.isInteger(candidate.tipIndex) || insideOneField ||
+      ((model.trained>=5 || (shared?.samples??0)>=24) && Math.abs(margin)>1.65));
+    return {label:certain?label:'', suggestion:label, certain, tipIndex:index};
+  }
+
+  function learn(model, dart) {
+    const {candidate,label,contrast}=dart;
+    if (!candidate || label==='MISS') return;
+    const [a,b]=candidate.labels;
+    if (label!==a && label!==b) return;
+    model.samples=Math.min(999999,model.samples+1);
+    if (dart.checked && Number.isFinite(contrast)) model.contrast += (Math.min(95,contrast)-model.contrast)*0.06;
+    // A matched label at exactly one end supplies a direction target.
+    if (a===b || !dart.checked) return;
+    const target=a===label?1:-1;
+    const f=candidate.feature;
+    const weights=model.weights;
+    const margin=f.reduce((sum,value,i)=>sum+value*(prior[i]+weights[i]),0);
+    const gain=.72*target/(1+Math.exp(target*margin));
+    model.weights=weights.map((weight,i)=>Math.max(-5,Math.min(5,weight*.996+gain*f[i])));
+    model.trained=Math.min(999999,model.trained+1);
+  }
+
+  function feedback(darts) {
+    return darts.flatMap(({candidate,label,checked},index)=>{
+      if (!checked || !candidate || label==='MISS') return [];
+      const [first,second]=candidate.labels;
+      if (first===second || (label!==first && label!==second)) return [];
+      const features=candidate.feature.slice(0,3).map(value=>Math.round(Math.max(-1,Math.min(1,value))*1000)/1000);
+      return [{index,label,target:label===first?1:-1,features}];
+    });
+  }
+
+  function newModel() {return {weights:[0,0,0,0,0], samples:0, trained:0, contrast:47};}
+  // Detection sensitivity comes from empty-board noise, not the contrast of
+  // previously accepted darts (bright flights must not hide the next dark dart).
+  function threshold(model, noise=0, sensitivity='normal') {
+    const offset=sensitivity==='sensitive'?-5:sensitivity==='robust'?6:0;
+    return Math.round(Math.max(7,Math.min(30,Math.max(12,noise*3+4)+offset)));
+  }
+
+  function reference(frames, indices) {
+    if (frames.length<3) throw Error('Mindestens drei Referenzbilder nötig.');
+    const frame=new Uint8Array(frames[0].length), values=[];
+    for (let i=0;i<frame.length;i++) {
+      values.length=0;
+      for (const sample of frames) values.push(sample[i]);
+      values.sort((a,b)=>a-b);
+      frame[i]=values[Math.floor(values.length/2)];
+    }
+    const deviations=[];
+    for (let i=0;i<frame.length;i+=13) if (indices[i]>=0) {
+      for (const sample of frames) deviations.push(Math.abs(sample[i]-frame[i]));
+    }
+    deviations.sort((a,b)=>a-b);
+    return {frame,noise:deviations[Math.floor(deviations.length*.95)]||0};
+  }
+
+  function addition(change, foreground, priorForeground) {
+    const mask=new Uint8Array(change.mask.length);
+    let added=0, replaced=0, removed=0;
+    for (let i=0;i<mask.length;i++) {
+      if (!change.mask[i]) continue;
+      const now=foreground.mask[i], before=priorForeground.mask[i];
+      if (before && !now) {removed++;continue;}
+      if (!now) continue;
+      mask[i]=1;
+      if (before) replaced++; else added++;
+    }
+    return {mask,added,replaced,removed,
+      plausible:added+replaced>=25 && removed<=Math.max(16,(added+replaced)*.6)};
+  }
+
+  function sameCandidate(a,b) {
+    if (!a || !b || Math.max(a.area,b.area)>Math.min(a.area,b.area)*1.4) return false;
+    const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+    return Math.min(Math.max(distance(a.ends[0],b.ends[0]),distance(a.ends[1],b.ends[1])),
+      Math.max(distance(a.ends[0],b.ends[1]),distance(a.ends[1],b.ends[0])))<=4;
+  }
+  function canBook(darts, rest) {
+    if (!darts.length || darts.length>3 || darts.some(d=>!labels.includes(d.label))) return false;
+    let remaining=rest;
+    for (let i=0; i<darts.length; i++) {
+      const label=darts[i].label;
+      remaining-=label==='MISS'?0:label==='25'?25:label==='BULL'?50:Number(label.slice(1))*{S:1,D:2,T:3}[label[0]];
+      if (remaining<=1) return i===darts.length-1;
+    }
+    return darts.length===3;
+  }
+  globalThis.dartPhoneCore={size, anchors, labels, calibration, grayscale, rectified, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
+})();

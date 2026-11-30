@@ -1,0 +1,32 @@
+/* Camera match layout, using the existing club palette. */
+#phone-camera .phone-camera-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#phone-camera .phone-camera-toolbar h3{display:block;margin:0;font-size:14px}
+#phone-camera-caller{font-size:12px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text)}
+#phone-camera-caller[aria-pressed=true]{color:var(--bg);background:var(--mint)}
+#phone-camera.is-calibrated{background:var(--bg);border:0;padding:8px;display:block}
+#phone-camera.is-calibrated .phone-camera-preview{width:100%;max-width:720px;margin:0 auto 12px}
+#phone-camera.is-calibrated video{width:100%;max-height:44dvh;object-fit:contain;border-radius:14px;background:#080c10}
+#phone-camera.is-calibrated .phone-camera-preview canvas{inset:0;width:100%;height:100%}
+/* Preserve canvas/video geometry; width is constrained to the video aspect ratio. */
+#phone-camera.is-calibrated .phone-camera-preview{width:min(100%,720px,calc(44dvh * var(--camera-ratio,1.78)))}
+#phone-camera.is-calibrated #phone-camera-visit{max-width:720px;margin:auto;padding:0;overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--card);display:flex;flex-direction:column}
+#phone-camera-fields{order:0;padding:12px;gap:8px}
+#phone-camera .phone-dart{background:var(--bg);border-color:var(--border);min-height:78px}
+#phone-camera .phone-dart[data-state=hit]{background:#23321d;border-color:var(--mint)}
+#phone-camera .phone-dart strong{font-size:clamp(30px,8vw,44px);color:var(--mint)}
+#phone-camera .phone-camera-total{order:1;margin:0 12px;padding:8px 0;border-top:1px dashed var(--border)}
+#phone-camera .phone-camera-total h4{font-size:12px;color:var(--muted)}
+#phone-camera .phone-camera-points{display:flex;align-items:baseline;gap:6px}
+#phone-camera .phone-camera-points strong{font-size:28px;color:var(--mint)}
+.phone-score-main{order:2;display:grid;justify-items:center;gap:4px;padding:6px 14px 18px;text-align:center}
+.phone-score-main>strong{font-size:clamp(58px,18vw,104px);line-height:1.05;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.phone-score-main>b{font-size:20px;overflow-wrap:anywhere;max-width:100%}
+.phone-score-main>small{color:var(--muted);font-size:12px}
+#phone-score-players{order:3;display:flex;overflow-x:auto;border-top:1px solid var(--border)}
+#phone-score-players>div{flex:1 0 110px;min-width:0;display:grid;text-align:center;gap:4px;padding:10px;border-right:1px solid var(--border)}
+#phone-score-players>div.active{background:var(--mint);color:var(--bg)}
+#phone-score-players strong{font-size:28px;line-height:1.1}
+#phone-score-players span{font-size:12px;overflow-wrap:anywhere}
+#phone-camera-next-target,#phone-camera-last{order:4;padding:0 12px}
+.phone-camera-on>.scorer-grid{display:none!important}
+@media(max-width:600px){.local-camera-on #tr-scores,.local-camera-on #tr-visit,.local-camera-on #tr-target,.local-camera-on #tr-scene{display:none}}

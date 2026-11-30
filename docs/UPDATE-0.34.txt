@@ -1,0 +1,39 @@
+VereinsDart Pro 0.34 – Scheibennachführung und Bildstabilisierung
+
+• Automatischer Kalibriervorschlag aus roten und grünen Ringen beim Start.
+  Die 20 muss oben stehen. Grünes Netz einmal auf allen Ringen kontrollieren,
+  dann mit leerer Scheibe starten. Vier manuelle Punkte bleiben als Alternative.
+• Nach dem Einrichten verfolgt die Kamera feste Strukturmerkmale der Scheibe.
+  Kleine Verschiebungen, Drehungen und Maßstabsänderungen werden ausgeglichen.
+  Kalibrierung und Trefferpositionen bleiben auf der stabilisierten Scheibe.
+• Das lokale Vorschaubild und die Erkennungsbilder werden ausgerichtet.
+  Das separat freigegebene TV-Video bleibt der ursprüngliche Kamerastream.
+• Teilpixel-Flimmern an Drähten wird durch einen kleinen räumlichen Filter und
+  gegenseitigen Kantenvergleich unterdrückt. Keine zeitliche Mittelung und kein
+  Einlernen neuer Pfeile in den Hintergrund.
+• Unzuverlässige Nachführung unterbricht die Erkennung und Leerbestätigung.
+  Nach Wiedererkennung wird mit den bisherigen Referenzen weitergearbeitet.
+  Vorhandene Darts und Spielstände werden dadurch nicht gelöscht.
+• Gemeinsame Handykamera für Turniere und Trainingsmodi.
+
+Bedienung:
+1. Gut ausgeleuchtete, leere Scheibe mit etwas Rand zeigen, 20 oben.
+2. Handykamera öffnen. Automatisches Netz prüfen. Bei falschem Netz über
+   „Punkt zurück“ korrigieren oder über „Neu kalibrieren“ vier Punkte setzen.
+3. „Board ist leer · Starten“ drücken, sieben ausgerichtete Bilder abwarten.
+4. Spielen. Bei „Nachführung sucht Scheibe“ Scheibe wieder ins Bild bringen.
+   Bei größeren Positionswechseln neu kalibrieren.
+
+Grenzen:
+Automatische Ringanpassung ist ein Vorschlag für weitgehend frontale Ansichten,
+keine automatische Erkennung der Zahl 20. Starke Perspektivwechsel, verdeckte
+Scheiben, Bewegungsunschärfe und sehr dünne Pfeile bleiben schwierig. Leichtes
+Handzittern wird kompensiert; beliebige freie Kamerafahrten werden nicht unterstützt.
+Die kleine Kantentoleranz kann sehr schmale oder direkt auf Drähten liegende
+Dartkonturen abschwächen. Treffer vor dem Bestätigen kontrollieren.
+
+Prüfung:
+28 Kamera-Regressionsfälle, 8 Nachführungs-/Kalibrierfälle und Canvas-Rendertest
+mit drei Kamerabewegungen sowie neuem Dart bestanden. Simulierte Bilder, keine
+Messung der Trefferquote mit einer echten Handykamera. Browser-Gesamttest konnte
+in dieser Umgebung nicht gestartet werden; Prüfung am Gerät steht noch aus.

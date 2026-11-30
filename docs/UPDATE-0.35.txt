@@ -1,0 +1,48 @@
+VereinsDart Pro 0.35 – Leeres Board, Spitze und seitliche Kamera
+
+NEU
+• Sichtbarer Knopf „Board ist leer“ unter dem Kamerastatus. Bei vorhandenen
+  Darts bestätigt er das Herausziehen unabhängig vom Bildvergleich; vollständige,
+  geprüfte Aufnahmen werden gebucht. Unvollständige oder ungeklärte Treffer
+  bleiben stehen und können ergänzt/korrigiert werden. Eine Rückfrage verhindert
+  versehentliches Bestätigen. Spielstandkonflikte bleiben gesperrt.
+• Ohne eingetragene Darts übernimmt der Knopf nach Bestätigung ein neues leeres
+  Bild, sofern die Position der Scheibe sicher ist. Das funktioniert auch bei
+  einer noch laufenden automatischen Referenzaufnahme. Bei verlorener Position
+  wird kein falsch ausgerichtetes Bild zum Hintergrund gemacht.
+• „Spitze im Bild korrigieren“: Dart auswählen, Knopf drücken, im eingefrorenen
+  Kamerabild den Einstichpunkt antippen. Der Treffer wird aus der kalibrierten
+  Position berechnet. Erneutes Drücken bricht ab. Feldkorrektur in den Kacheln
+  bleibt verfügbar, auch wenn die Nachführung die Position verloren hat.
+• Automatische Spitze: Breitenprofil entlang des Pfeils sucht einen schmalen,
+  zusammenhängenden Schaft gegenüber dem breiten Flight. Die äußerste dünne
+  Spitze wird nicht mehr durch eine massenbasierte Prozentgrenze abgeschnitten.
+  Ohne deutliche Form bleibt die bisherige Richtungsschätzung mit Prüfanzeige.
+• Stabilisierung: Affine Nachführung berücksichtigt zusätzlich Scherung und
+  unterschiedliche Skalierung beider Achsen. Helligkeitsänderungen werden beim
+  Nachführen kompensiert. Kleine Reständerungen unterbrechen die Erkennung
+  seltener, während mehrfache Kandidatenprüfung und Verdeckungsprüfung bleiben.
+• Perspektive: „Handy seitlich · 4 Punkte“ setzt die Einrichtung zurück und führt
+  durch D20, D6, D3, D11. Die projektive Abbildung der Scheibenfläche wird mit
+  bilinearer Abtastung ausgewertet. Unter Optionen gibt es eine entzerrte
+  Scheibenansicht zur Kontrolle.
+
+SEITLICH EINRICHTEN
+1. Ganze Scheibe mit etwas Rand und sichtbarem Einstichbereich aufnehmen.
+2. „Handy seitlich · 4 Punkte“ wählen. Jeweils die Mitte des Feldes an der
+   Außenkante des Doppelrings bei D20, D6, D3, D11 antippen.
+3. Grünes Netz auf allen Ringen prüfen, nicht nur an den vier Ankerpunkten.
+4. Leere Scheibe starten. Falls die Referenzaufnahme hängt, kann „Board ist leer“
+   sie bei sicherer Positionsnachführung manuell abschließen.
+5. Bei einem falsch erkannten Flight die Spitze direkt korrigieren.
+
+GRENZEN UND PRÜFUNG
+Die Perspektivberechnung entzerrt die Scheibenfläche. Flight und Schaft ragen
+räumlich heraus und liegen nicht in dieser Fläche. Eine von Dart/Flight verdeckte
+Spitze kann ein einzelnes Kamerabild nicht zuverlässig rekonstruieren. Sehr
+flache Blickwinkel, Unschärfe und große Kamerabewegungen bleiben Grenzen;
+bei größeren Perspektivänderungen neu kalibrieren. TV-Freigabe bleibt Rohvideo.
+35 Kamera-/Bedienlogiktests, 9 Nachführungstests, 5 Spitzen-/Perspektivtests sowie
+Canvas-Test mit Wackeln und neuem Dart bestanden. Synthetische Tests, keine
+Bestätigung der Trefferquote auf einem echten Handy. Browser-Gesamttest und
+Test mit deiner seitlichen Kameraposition stehen weiterhin aus.

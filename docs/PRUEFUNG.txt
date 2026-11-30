@@ -1,0 +1,11 @@
+Prüfstand Web 0.19 vom 29.10.2026
+20 eingebettete JS-Blöcke und neue Skripte Syntax OK.
+Auslosung für 12 Spielerzahl-/Board-Konstellationen geprüft: einmalige Teilnahme,
+balancierte Gruppen, keine vermeidbaren letzten Board-Wiederholungen in Testfällen.
+Vollständige App im DOM und Chromium mit simuliertem Backend geprüft.
+Einzelpfeil-/Direkteingabe bei 390x844,360x640,430x932 und 844x390 im Bildschirm.
+Statistiken warten auf Bestätigung, auch bei deaktivierter Animation.
+Server-Erweiterung installiert. Backend-Test mit Rollback bestanden: Erstellerrechte,
+veraltete Snapshots, fertige Matches unverändert, übrige Paarungen erhalten,
+anonymer Schreibzugriff gesperrt. Kein echter Android-/Hardwaretest.
+Details im separaten DartPro-Server-0.19-Vorbereitung.zip.

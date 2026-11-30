@@ -1,0 +1,194 @@
+(function(){
+'use strict';
+const C=window.dartTrainingCore,$=id=>document.getElementById(id),esc=escapeHtml;
+window.dartTrainingActive=true;
+$('tab-bot').textContent='Training';$('tab-practice').hidden=true;
+const host=$('view-bot'),old=document.createElement('div');while(host.firstChild)old.append(host.firstChild);old.hidden=true;host.append(old);
+const panel=document.createElement('section');panel.id='tr-hub';host.append(panel);
+panel.innerHTML=`<div class="view-intro"><h3>Training</h3><p>Allein, mit dem Verein oder gegen Bots.</p></div>
+<div id="tr-setup"><h4>Spielmodus wählen</h4><div id="tr-modes" class="tr-modes">${Object.entries(C.modes).map(([k,v],i)=>`<button data-mode="${k}" class="tr-mode" aria-pressed="${i===0}"><span>${['🎯','🕘','🎯','27','◎','🏙','⚡','🎈'][i]}</span><strong>${v[0]}</strong></button>`).join('')}</div>
+<details><summary>Gegen mein bestes Leg</summary><p>501 Double Out. Spiele dein erstes Vergleichsleg und speichere es. Danach spielst du Aufnahme für Aufnahme gegen deine persönliche Bestleistung auf diesem Gerät.</p><button id="tr-ghost-start">Vergleichsleg starten</button></details><p id="tr-rules" class="tr-rules"></p><div class="settings-box"><h4>Wer trainiert mit?</h4><p>Gemeinsam am Board: Alle ausgewählten Mitglieder werfen abwechselnd. Bots spielen automatisch.</p><div class="tr-row"><label>Vereinsmitglied<select id="tr-member"><option value="">Spielerliste laden …</option></select></label><button id="tr-add-member">Hinzufügen</button><button id="tr-all">Alle Mitglieder</button><button id="tr-refresh">Liste aktualisieren</button></div><p id="tr-members-status" role="status"></p>
+<div class="tr-row"><label>Gastname<input id="tr-guest" maxlength="40" placeholder="Name"></label><button id="tr-add-guest">Gast hinzufügen</button></div>
+<div class="tr-row"><label>Bot-AVG<input id="tr-avg" type="number" min="20" max="120" value="60"></label><button id="tr-add-bot">Bot hinzufügen</button></div><p id="tr-bot-hint"></p><div id="tr-roster"></div>
+<div id="tr-x01" class="tr-row"><label>Start<select id="tr-start"><option>301</option><option selected>501</option><option>701</option><option>1001</option></select></label><label>Finish<select id="tr-finish"><option value="double">Double Out</option><option value="straight">Straight Out</option></select></label><label>Best of<select id="tr-best"><option>1</option><option selected>3</option><option>5</option><option>7</option><option>9</option></select></label></div>
+<p class="tr-note">Reihenfolge wie oben, erster Eintrag beginnt. Trainingsrunden werden auf diesem Gerät fortgesetzt und zählen nicht zur Vereinsrangliste.</p><button id="tr-go" class="btn-block btn-primary">Training starten</button></div>
+<details id="tr-classic"><summary>Einzelübungen mit Bestleistungen im Mitgliedskonto</summary><div id="tr-old-practice"></div></details></div>
+<section id="tr-arena" hidden><div class="tr-row"><button id="tr-back">Zur Auswahl</button><strong id="tr-game-title"></strong><button id="tr-new">Neues Training</button></div><div id="tr-scores" class="tr-scores"></div><section id="tr-ghost-panel" hidden><strong id="tr-ghost-result"></strong> <button id="tr-ghost-save" hidden>Als Bestleistung speichern</button></section><div id="tr-scene"></div><h3 id="tr-target"></h3><p id="tr-live" role="status" aria-live="polite"></p><div id="tr-visit"></div><div id="tr-input"><div class="tr-row" id="tr-mults">${[1,2,3].map((m,i)=>`<button data-mult="${m}" aria-pressed="${m===1}">${['Single','Double','Triple'][i]}</button>`).join('')}</div><label id="tr-attempt-label"><input id="tr-attempt" type="checkbox"> Dieser Dart war ein Doppelversuch</label><div class="tr-keys">${Array.from({length:20},(_,i)=>i+1).concat([25,0]).map(n=>`<button data-hit="${n}">${n===25?'Bull':n===0?'Miss':n}</button>`).join('')}</div></div><div class="tr-row"><button id="tr-undo">Letzte Eingabe zurück</button><button id="tr-next" class="btn-primary" hidden>Weiter</button><button id="tr-caller" type="button" aria-pressed="false">🔊 Caller</button><button id="tr-resume" hidden>Spiel fortsetzen</button></div><div id="tr-detail"></div><button type="button" id="tr-credit" hidden>Training abschließen und gutschreiben</button><p id="tr-credit-note" role="status"></p></section><p id="tr-error" role="alert"></p>`;
+// Keep existing account-backed drills intact inside the same navigation area.
+const legacyOpen=document.createElement('button');legacyOpen.textContent='X01-Bot: klassische Aufnahme-Eingabe';$('tr-setup').append(legacyOpen);
+const legacyBack=document.createElement('button');legacyBack.textContent='← Zur Trainingsauswahl';legacyBack.className='btn-block btn-secondary';old.prepend(legacyBack);
+legacyOpen.onclick=()=>{window.dartTrainingActive=false;old.hidden=false;panel.hidden=true;switchView('bot');};
+legacyBack.onclick=()=>{window.dartTrainingActive=true;old.hidden=true;panel.hidden=false;switchView('bot');};
+$('tr-old-practice').append($('view-practice'));$('view-practice').style.display='block';
+let selectedMode='x01',roster=[{id:'guest:self',name:'Du',bot:false}],state=null,history=[],mult=1,pending=false,last=[],timer=null,screen='setup',owner=null;
+function key(){return 'dartpro.training.v020.'+(window.dartAuth?.userId||'guest');}
+function bestLeg(){
+ try{return JSON.parse(localStorage.getItem(key()+'.best501')||'null');}catch{return null;}
+}
+$('tr-ghost-start').onclick=()=>{
+ if(state&&!state.done&&!confirm('Laufendes Training ersetzen?'))return;
+ state=C.create('x01',[{id:'guest:self',name:'Du',bot:false}],{start:501,bestOf:1,finish:'double'});
+ state.ghost={reference:bestLeg(),visits:[]};
+ history=[];last=[];pending=false;screen='game';mult=1;
+ persist();render();schedule();
+};
+function ghostDisplay(){
+ const ghost=state?.ghost;
+ $('tr-ghost-panel').hidden=!ghost;
+ if(!ghost)return;
+ const count=ghost.visits.length,ref=ghost.reference;
+ const own=count?ghost.visits[count-1]:501;
+ const other=ref&&count?ref.visits[Math.min(count,ref.visits.length)-1]:501;
+ const gap=other-own;
+ $('tr-ghost-result').textContent=ref
+  ? 'Nach '+count+' Aufnahmen · Du '+own+' / Bestleg '+other+' Rest · '+(state.done?'Dein Leg: '+state.players[0].darts+' Darts · Bestleg: '+ref.darts+' Darts':gap===0?'Gleichstand':Math.abs(gap)+' Punkte '+(gap>0?'vorn':'zurück'))
+  : 'Erstes Vergleichsleg · '+count+' Aufnahmen';
+ const record=bestLeg();
+ $('tr-ghost-save').hidden=!state.done||!!(record&&record.darts<=state.players[0].darts);
+}
+$('tr-ghost-save').onclick=()=>{
+ if(!state?.done||!state.ghost||owner!==key())return;
+ const darts=state.players[0].darts,record=bestLeg();
+ if(!record||record.darts>darts){
+  try{localStorage.setItem(key()+'.best501',JSON.stringify({darts,visits:state.ghost.visits}));}
+  catch{$('tr-error').textContent='Bestleistung konnte auf diesem Gerät nicht gespeichert werden.';return;}
+ }
+ history=[];persist();render();
+ $('tr-ghost-result').textContent+=' · Bestleistung gespeichert';
+};
+const AUTO_NEXT_MS=1800;
+// Caller im Training: nutzt dieselbe Ansage-Einstellung wie im Spiel (🔊 Spielstände ansagen) bzw. den Kamera-Caller.
+const SPEAK_KEY='dartpro-speak-v1',speakOK='speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='function';
+function callerOn(){if(!speakOK)return false;try{if(localStorage.getItem(SPEAK_KEY)==='1')return true;}catch(_){}return !!window.dartCameraCaller?.enabled;}
+function setCaller(on){try{localStorage.setItem(SPEAK_KEY,on?'1':'0');}catch(_){}const cam=window.dartCameraCaller;if(!on&&cam?.enabled)cam.toggle();if(on)say('Caller eingeschaltet',true);else try{speechSynthesis.cancel();}catch(_){}callerUI();}
+function callerUI(){const b=$('tr-caller');if(!b)return;b.disabled=!speakOK;const on=callerOn();b.setAttribute('aria-pressed',String(on));b.textContent=!speakOK?'🔇 Caller nicht verfügbar':on?'🔊 Caller an':'🔇 Caller aus';}
+function say(text,force){if(!text||!speakOK||document.hidden||!force&&!callerOn())return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=1;const v=speechSynthesis.getVoices().find(v=>/^de[-_]/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(_){}}
+const callWords={180:'Hundertachtzig!',140:'Hundertvierzig',100:'Hundert'};
+function announce(who,darts,legsBefore){
+ if(!callerOn()||!state)return;
+ const p=state.players[who],sum=darts.reduce((a,h)=>a+h.score,0),parts=[];
+ if(state.done){parts.push(state.winners.length>1?'Unentschieden.':state.players[state.winners[0]].name+' gewinnt!');}
+ else if(state.mode==='x01'){
+  if(state.message==='Überworfen')parts.push('Überworfen.');
+  else if(p.legs>legsBefore)parts.push('Leg gewonnen: '+p.name+'.');
+  else{parts.push(sum?(callWords[sum]||sum+'.'):'Kein Score.');if(p.score>0&&p.score<=170)parts.push(p.name+', noch '+p.score+'.');}
+ }
+ else if(state.mode==='clock'||state.mode==='doubles'){const t=p.target===21?(state.mode==='doubles'?'Bullseye':'Bull'):(state.mode==='doubles'?'Doppel ':'')+p.target;parts.push(p.name+', nächstes Ziel '+t+'.');}
+ else if(state.mode==='high')parts.push(sum?(callWords[sum]||sum+'.'):'Kein Score.');
+ else parts.push(p.name+', '+p.score+' Punkte.');
+ if(!state.done){const n=state.players[state.turn];if(state.players.length>1&&n)parts.push('Jetzt: '+n.name+'.');}
+ say(parts.join(' '));
+}
+function advance(){clearTimeout(timer);if(!pending||!state||state.done)return;pending=false;last=[];persist();render();schedule();}
+function persist(){try{localStorage.setItem(key(),JSON.stringify({state,history:history.slice(-50),pending,last}));}catch(_){$('tr-error').textContent='Gerätespeicher voll: Dieses Spiel kann nach Schließen verloren gehen.';}}
+function identity(){const next=key();if(owner===next)return;clearTimeout(timer);owner=next;state=null;history=[];pending=false;last=[];screen='setup';try{const x=JSON.parse(localStorage.getItem(next)||'null');if(x?.state?.version===1&&C.modes[x.state.mode]&&Array.isArray(x.state.players)&&x.state.players.length&&x.state.players.some(p=>!p.bot)){state=x.state;history=Array.isArray(x.history)?x.history.slice(-50):[];pending=!!x.pending;last=x.last||[];}}catch(_){}roster=[{id:'guest:self',name:'Du',bot:false}];renderRoster();render();}
+function rosterOptions(){const list=typeof clubDatabase!=='undefined'?clubDatabase:[];const previous=$('tr-member').value;$('tr-member').replaceChildren(new Option('Mitglied wählen', ''));for(const p of list)$('tr-member').add(new Option(p.name,String(p.id)));$('tr-member').value=previous;$('tr-members-status').textContent=list.length?`${list.length} Vereinsmitglieder verfügbar.`:'Noch keine Vereinsmitglieder geladen. Bitte anmelden und Liste aktualisieren.';return list;}
+function renderRoster(){$('tr-roster').innerHTML=roster.map((p,i)=>`<div class="tr-person"><span>${p.bot?'🤖':'👤'} ${esc(p.name)}${p.bot?' · AVG '+p.avg:''}</span><button data-remove="${i}" aria-label="${esc(p.name)} entfernen">Entfernen</button></div>`).join('');}
+function setMode(mode){selectedMode=mode;$('tr-rules').textContent=C.modes[mode][1];$('tr-x01').hidden=mode!=='x01';panel.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));}
+function hint(){const a=Math.max(20,Math.min(120,+$('tr-avg').value||60));$('tr-bot-hint').textContent=`Modellierte Doppel-Trefferchance: ${Math.round(C.doubleRate(a)*100)} % pro gezieltem Dart. X01-AVG ist über viele vollständige Legs kalibriert; einzelne Spiele schwanken. Bei Zielspielen bestimmt der AVG die Treffergenauigkeit.`;}
+function addMember(p){if(!p||roster.some(q=>q.id==='member:'+p.id))return;roster.push({id:'member:'+p.id,name:p.name,bot:false});renderRoster();}
+$('tr-add-member').onclick=()=>addMember((typeof clubDatabase!=='undefined'?clubDatabase:[]).find(p=>String(p.id)===$('tr-member').value));
+$('tr-all').onclick=()=>rosterOptions().forEach(addMember);
+$('tr-refresh').onclick=async()=>{try{await fetchPlayersFromDb();rosterOptions();}catch(_){$('tr-members-status').textContent='Spielerliste konnte nicht geladen werden. Bitte erneut versuchen.';}};
+$('tr-add-guest').onclick=()=>{const name=$('tr-guest').value.trim();if(!name)return;roster.push({id:crypto.randomUUID(),name,bot:false});$('tr-guest').value='';renderRoster();};
+$('tr-add-bot').onclick=()=>{const avg=+$('tr-avg').value;if(!Number.isInteger(avg)||avg<20||avg>120){$('tr-error').textContent='Bot-AVG muss zwischen 20 und 120 liegen.';return;}roster.push({id:crypto.randomUUID(),name:'Bot '+(roster.filter(p=>p.bot).length+1),avg,bot:true});renderRoster();};$('tr-avg').oninput=hint;
+function visible(){return host.style.display!=='none'&&screen==='game'&&window.dartTrainingActive&&!document.hidden;}
+function target(state){const p=state.players[state.turn];if(state.done)return state.winners.length>1?'Unentschieden':state.players[state.winners[0]].name+' gewinnt!';if(state.mode==='x01')return p.score+' REST';if(['clock','doubles'].includes(state.mode))return p.target===21?(state.mode==='doubles'?'BULLSEYE':'BULL'): (state.mode==='doubles'?'D':'ZIEL ')+p.target;if(state.mode==='bobs')return state.round===21?'BULLSEYE':'D'+state.round;if(state.mode==='balloons')return 'ZIEL '+state.balloons[state.round-1];if(state.mode==='shanghai')return 'ZIEL '+state.round;return state.mode==='cricket'?'20 · 19 · 18 · 17 · 16 · 15 · BULL':'JEDER PUNKT ZÄHLT';}
+function render(){
+ $('tr-setup').hidden=screen!=='setup';$('tr-arena').hidden=screen!=='game';$('tr-resume').hidden=true;
+ let resume=$('tr-setup-resume');if(!resume){resume=document.createElement('button');resume.id='tr-setup-resume';resume.textContent='Laufendes Training fortsetzen';resume.onclick=()=>{screen='game';render();schedule();};$('tr-setup').prepend(resume);}resume.hidden=!state||state.done;
+ ghostDisplay();callerUI();
+ $('tr-credit').hidden=!rewardEligible()||!!state?.reward?.sent;
+ $('tr-credit-note').textContent=state?.reward?.sent?'Für den Kontoabgleich vorgemerkt · Guthaben im Spind.':'';
+ if(!state)return;const p=state.players[state.turn];$('tr-game-title').textContent=C.modes[state.mode][0]+' · '+(state.mode==='x01'?'Leg '+state.leg:'Runde '+Math.min(state.round,{bobs:21,shanghai:7,high:10,balloons:10}[state.mode]||state.round));
+ $('tr-scores').innerHTML=state.players.map((q,i)=>`<article class="tr-score ${!state.done&&i===state.turn?'active':''}"><strong>${esc(q.name)}${q.bot?' 🤖':''}</strong><b>${['clock','doubles'].includes(state.mode)?Math.min(21,q.target-1)+'/21':q.score}</b><small>${q.darts} Darts${state.mode==='x01'?' · '+q.legs+' Legs · AVG '+(q.darts?3*q.total/q.darts:0).toFixed(1):''}${q.attempts?' · Doppel '+q.made+'/'+q.attempts+' ('+Math.round(100*q.made/q.attempts)+' %)':''}</small></article>`).join('');
+ $('tr-target').textContent=target(state);$('tr-live').textContent=state.done?'Ergebnis gespeichert auf diesem Gerät.':pending?(state.message?state.message+' · ':'')+'Aufnahme beendet – gleich ist '+state.players[state.turn].name+' dran.':p.name+' ist am Wurf · Dart '+(state.visit.length+1)+'/3';
+ $('tr-visit').textContent=(pending||state.done||!state.visit.length?last:state.visit).map(h=>h.label).join('  ·  ')||'–  ·  –  ·  –';
+ $('tr-input').hidden=state.done||pending||p.bot;$('tr-next').hidden=!pending||state.done;$('tr-undo').disabled=!history.length;
+ $('tr-attempt-label').hidden=state.mode!=='x01'||state.finish!=='double'||!(p.score===50||p.score<=40&&p.score%2===0);
+ panel.querySelectorAll('[data-mult]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mult===mult)));panel.querySelector('[data-hit="25"]').disabled=mult===3;
+ $('tr-detail').innerHTML=state.mode==='cricket'?`<div class="tr-table"><table><caption>Cricket-Marken</caption><thead><tr><th>Spieler</th>${C.targets.map(n=>`<th>${n===25?'Bull':n}</th>`).join('')}</tr></thead><tbody>${state.players.map(q=>`<tr><th>${esc(q.name)}</th>${C.targets.map(n=>`<td>${['–','/','X','⊗'][q.marks[n]||0]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:state.mode==='x01'&&!state.done?esc(dartCheckout(p.score,3-state.visit.length,state.finish)):'';
+ $('tr-scene').innerHTML=state.mode==='balloons'?`<svg viewBox="0 0 600 190" role="img" aria-label="Ballons mit Zielzahl ${state.balloons[Math.min(state.round-1,9)]}"><path d="M0 150 Q120 80 240 160 T600 120 V190 H0Z" fill="#223e35"/>${[100,230,370,500].map((x,i)=>`<g class="tr-balloon ${state.message==='Ballon geplatzt!'?'tr-pop':''}" style="--delay:${i*.2}s"><path d="M${x} 105 Q${x-15} 145 ${x+8} 180" stroke="#b2c2d1" fill="none"/><ellipse cx="${x}" cy="65" rx="38" ry="48" fill="${['#b4ef63','#a5d2df','#efc777','#e8a4bc'][i]}"/><text x="${x}" y="75" text-anchor="middle" fill="#15222c" font-size="30" font-weight="bold">${state.balloons[Math.min(state.round-1,9)]}</text></g>`).join('')}</svg>`:'';
+}
+function rewardEligible(){
+ const r=state?.reward;
+ return state?.done&&r&&r.user===window.dartAuth?.userId&&(r.count>=15||r.best);
+}
+$('tr-credit').onclick=()=>{
+ if(!rewardEligible()||state.reward.sent)return;
+ const r=state.reward;
+ if(!window.dartRewards?.queue({id:r.id,user:r.user,darts:Math.max(r.count,r.best||0),leg:r.best||null,hits:r.bestHits||[]})){
+  $('tr-credit-note').textContent='Gutschrift konnte nicht vorgemerkt werden. Bitte erneut versuchen.';return;
+ }
+ r.sent=true;history=[];persist();render();
+};
+function trackReward(who,h,gameLeg,finishedLeg,wasStart){
+ const user=window.dartAuth?.userId,player=state.players[who];
+ if(!user||!window.dartAuth?.playerId||player.bot)return;
+ if(player.id!=='guest:self'&&player.id!=='member:'+window.dartAuth.playerId)return;
+ if(!state.reward)state.reward={id:crypto.randomUUID(),user,count:0};
+ const r=state.reward;if(r.user!==user)return;
+ r.count++;
+ if(state.mode!=='x01'||state.start!==501||state.finish!=='double')return;
+ if(r.leg!==gameLeg){r.leg=gameLeg;r.hits=wasStart?[]:null;r.dartStart=player.darts-(state.message==='Überworfen'?3:1);}
+ if(!r.hits)return;
+ r.hits.push([h.base,h.mult]);
+ if(r.hits.length>2000){r.hits=null;return;}
+ if(finishedLeg){const used=player.darts-r.dartStart;
+  if(!r.best||used<r.best){r.best=used;r.bestHits=r.hits.slice();}
+ }
+}
+function take(h,bot=false){if(!state||state.done||pending)return;const p=state.players[state.turn];const atDouble=state.finish==='double'&&(p.score===50||p.score<=40&&p.score%2===0),made=atDouble&&h.mult===2&&h.score===p.score;
+ if(state.mode==='x01'&&atDouble&&(bot||$('tr-attempt').checked||made)){p.attempts++;if(made)p.made++;}
+ const who=state.turn,round=state.round,leg=state.leg,prior=state.visit.slice(),wasStart=p.score===501&&!prior.length,legs=p.legs;C.dart(state,h);trackReward(who,h,leg,p.legs>legs,wasStart);last=[...prior,h];mult=1;$('tr-attempt').checked=false;
+ if(state.done||who!==state.turn||round!==state.round||leg!==state.leg){
+  pending=true;
+  if(state.ghost)state.ghost.visits.push(state.players[who].score);
+  announce(who,last,legs);
+ }
+}
+function schedule(){clearTimeout(timer);if(!state||state.done||!visible())return;
+ if(pending){timer=setTimeout(()=>{if(visible())advance();},AUTO_NEXT_MS);return;}
+ if(!state.players[state.turn].bot)return;timer=setTimeout(()=>{if(!visible()||pending)return;const throws=C.botDarts(state);for(const h of throws){take(h,true);if(pending||state.done)break;}persist();render();schedule();},1000);}
+$('tr-go').onclick=()=>{if(state&&!state.done&&!confirm('Laufendes Training durch ein neues Spiel ersetzen?'))return;try{state=C.create(selectedMode,roster,{start:+$('tr-start').value,finish:$('tr-finish').value,bestOf:+$('tr-best').value});history=[];pending=false;last=[];screen='game';$('tr-error').textContent='';persist();render();schedule();}catch(e){$('tr-error').textContent=e.message;}};
+$('tr-next').onclick=advance;$('tr-caller').onclick=()=>setCaller(!callerOn());
+$('tr-undo').onclick=()=>{if(!history.length)return;clearTimeout(timer);const prev=history.pop();state=prev.state;pending=prev.pending;last=prev.last;mult=1;persist();render();schedule();};
+$('tr-back').onclick=()=>{screen='setup';clearTimeout(timer);render();};$('tr-new').onclick=$('tr-back').onclick;$('tr-resume').onclick=()=>{screen='game';render();schedule();};
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.mode)setMode(b.dataset.mode);if(b.dataset.remove!==undefined){roster.splice(+b.dataset.remove,1);renderRoster();}if(b.dataset.mult){mult=+b.dataset.mult;render();}if(b.dataset.hit!==undefined&&state&&!state.done&&!pending&&!state.players[state.turn].bot){history.push({state:JSON.parse(JSON.stringify(state)),pending,last:last.slice()});history=history.slice(-50);take(C.hit(+b.dataset.hit,mult));persist();render();schedule();}});
+const camera={
+ scoreboard:()=>({turn:state.turn,players:state.players.map(p=>({name:p.name,score:['clock','doubles'].includes(state.mode)?Math.min(21,p.target-1)+'/21':p.score})),caption:state.mode==='x01'?'Restpunkte · gebucht':'Trainingsstand · gebucht',detail:target(state)}),
+ mount:$('tr-arena'),before:$('tr-input'),manual:[$('tr-input').querySelector('.tr-keys'),$('tr-mults')],
+ controls:[$('tr-undo'),$('tr-back'),$('tr-new'),legacyOpen],
+ game:()=>visible()&&state&&!state.done?state:null,
+ ready:()=>!pending&&!state.players[state.turn].bot,
+ hasDraft:()=>state.visit.length>0,
+ revision:()=>[state.turn,state.round,state.leg,state.visit.length,pending,state.players[state.turn].darts].join(':'),
+ nextTarget(hits){
+  if(!['clock','doubles','x01'].includes(state.mode))return '';
+  const preview=structuredClone(state);
+  for(const hit of hits) C.dart(preview,hit);
+  return target(preview);
+ },
+ complete(hits){
+  const preview=structuredClone(state);
+  for (const [index,hit] of hits.entries()) {
+   C.dart(preview,hit);
+   if (preview.done||preview.turn!==state.turn||preview.round!==state.round||preview.leg!==state.leg) {
+    return index===hits.length-1;
+   }
+  }
+  return false;
+ },
+ submit(hits){
+  history.push({state:structuredClone(state),pending,last:last.slice()});
+  history=history.slice(-50);
+  for(const hit of hits) take(C.hit(hit.base,hit.mult));
+  pending=false;
+  persist();render();schedule();
+ }
+};
+const switchOld=window.switchView;window.switchView=function(phase){clearTimeout(timer);const result=switchOld(phase==='practice'?'bot':phase);$('view-practice').style.display='block';if(phase==='bot'||phase==='practice'){identity();rosterOptions();render();schedule();window.dartGrowth?.load(true);}return result;};
+document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden){identity();schedule();}});
+setInterval(()=>{identity();},1500);
+window.dartTrainingUI={getState:()=>state,getRoster:()=>roster,render,camera};setMode('x01');hint();identity();rosterOptions();
+})();
