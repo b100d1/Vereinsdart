@@ -1195,7 +1195,7 @@
     }
     evaluate.textContent=step===2?'Board-Check beenden':'Pfeil entfernt · Nächster Testwurf';
   };
-  for (const mode of [window.dartTrainingUI.camera,window.dartClassicBotCamera,window.dartGrowth.camera,checkMode]) {
+  for (const mode of [window.dartTrainingUI.camera,window.dartClassicBotCamera,window.dartGrowth.camera,window.dartBermuda?.camera,checkMode].filter(Boolean)) {
     const localButton=document.createElement('button');
     localButton.type='button';
     localButton.className='btn-sm btn-secondary';

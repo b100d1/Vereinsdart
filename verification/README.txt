@@ -9,6 +9,7 @@ node verification/camera-tracking.cjs (8 Fälle).
 Optionaler Rastertest: node verification/camera-canvas.cjs benötigt @napi-rs/canvas.
 Alle Kameratests sind synthetisch. Reale Handy-/Browserprüfung noch ausstehend.
 
+0.61: bermuda.cjs (14 Fälle, Bermuda-Regeln, Rangliste, Reihenfolge, Training).
 0.58: camera-samples.cjs (6 Fälle, Trainingsbeispiele).
 0.57: camera-settings.cjs (7 Fälle, feste Belichtung/Einrichtungs-Check).
 0.56: camera-adapt.cjs (10 Fälle, Selbstlernen), camera-color.cjs (9 Fälle, Farbe/Schatten), phone-camera.cjs (37 Fälle).

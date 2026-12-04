@@ -1,6 +1,7 @@
 /* Vereinsdart Pro training: deterministic rules, injectable RNG, no backend writes. */
 (function(root){
 'use strict';
+const B=root.dartBermudaCore||(typeof require!=='undefined'?require('./bermuda-core.js'):null);
 const targets=[20,19,18,17,16,15,25], ring=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const modes={
  x01:['301 / 501 / 701','Auf exakt null, wahlweise mit Double Out. Überwerfen setzt die ganze Aufnahme zurück. Best of: Mehrheit der Legs gewinnt; spätestens nach der gewählten Leg-Anzahl entscheidet die Leg-Zahl, Gleichstand ist möglich.'],
@@ -10,6 +11,7 @@ const modes={
  cricket:['Cricket','20 bis 15 und Bull mit je drei Marken schließen (Single 1, Double 2, Triple 3). Weitere Marken geben Punkte, solange ein Gegner das Feld noch offen hat. Alles geschlossen und mindestens gleich viele Punkte wie jeder Gegner: Sieg.'],
  shanghai:['Shanghai','Sieben Runden auf 1 bis 7. Nur die Rundenzahl zählt. Single + Double + Triple in derselben Aufnahme gewinnt sofort. Sonst gewinnt nach Runde 7 die höchste Punktzahl.'],
  high:['Highscore','Zehn Runden mit je drei Darts. Alle Punkte zählen. Höchste Summe gewinnt; Gleichstand ist unentschieden.'],
+ bermuda:['Bermuda','13 Runden auf 12, 13, 14, ein beliebiges Doppel, 15, 16, 17, ein beliebiges Triple, 18, 19, 20, Bull und Bullseye. Treffer auf das Rundenziel zählen ihren Wert (Bull-Runde: Bull und Bullseye je 25; Bullseye-Runde: nur Bullseye, 50). Ohne Treffer in der Aufnahme wird der Punktestand halbiert (abgerundet). Höchste Summe gewinnt.'],
  balloons:['Ballon-Challenge','Zehn Runden auf wechselnde, für alle gleiche Ziele. Ein Treffer auf die Zielzahl lässt einen Ballon platzen: Single 1, Double 2, Triple 3 Punkte. Höchste Summe gewinnt.']
 };
 function hit(base,mult=1){if(!Number.isInteger(base)||![0,25,...ring].includes(base)||![1,2,3].includes(mult)||(base===25&&mult===3))throw Error('Ungültiger Dart');return {base,mult:base?mult:1,score:base*mult,label:!base?'Miss':base===25?(mult===2?'Bullseye':'Bull'):['','S','D','T'][mult]+base};}
@@ -40,7 +42,7 @@ function create(mode,players,options={}){if(!modes[mode]||!players.length||playe
  return {version:1,mode,start,bestOf:bo,finish:options.finish==='straight'?'straight':'double',round:1,turn:0,visit:[],done:false,winners:[],message:'',leg:1,
  players:players.map(p=>({...p,avg:Math.max(20,Math.min(120,+p.avg||60)),score:mode==='x01'?start:mode==='bobs'?27:0,target:1,marks:{},darts:0,total:0,legs:0,attempts:0,made:0})),balloons:[3,17,8,20,5,14,11,19,7,16]};}
 function winner(s,indices){s.done=true;s.winners=indices;}
-function endRound(s){s.visit=[];s.turn++;if(s.turn===s.players.length){s.turn=0;s.round++;}const max={bobs:21,shanghai:7,high:10,balloons:10}[s.mode];if(max&&s.round>max){const best=Math.max(...s.players.map(p=>p.score));winner(s,s.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0));}}
+function endRound(s){s.visit=[];s.turn++;if(s.turn===s.players.length){s.turn=0;s.round++;}const max={bobs:21,shanghai:7,high:10,balloons:10,bermuda:13}[s.mode];if(max&&s.round>max){const best=Math.max(...s.players.map(p=>p.score));winner(s,s.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0));}}
 function dart(s,h){if(s.done)throw Error('Training beendet');h=hit(h.base,h.mult);const p=s.players[s.turn];if(!s.visit.length)s.visitStart=p.score;s.message='';s.visit.push(h);p.darts++;
  if(s.mode==='x01'){const r=p.score-h.score;if(r<0||s.finish==='double'&&(r===1||r===0&&h.mult!==2)){p.score=s.visitStart;p.total-=s.visit.slice(0,-1).reduce((a,b)=>a+b.score,0);p.darts+=3-s.visit.length;s.message='Überworfen';endRound(s);return s;}p.score=r;p.total+=h.score;if(r===0){p.legs++;s.message=p.name+' gewinnt das Leg';if(p.legs>=Math.floor(s.bestOf/2)+1||s.leg>=s.bestOf){const best=Math.max(...s.players.map(p=>p.legs));winner(s,s.players.map((p,i)=>p.legs===best?i:-1).filter(i=>i>=0));}else{s.leg++;s.players.forEach(p=>p.score=s.start);s.turn=(s.leg-1)%s.players.length;s.visit=[];}return s;}}
  else if(s.mode==='clock'||s.mode==='doubles'){const n=p.target===21?25:p.target;if(h.base===n&&(s.mode==='clock'||h.mult===2)){p.target++;s.message='Treffer!';if(p.target===22)winner(s,[s.turn]);}}
@@ -48,6 +50,7 @@ function dart(s,h){if(s.done)throw Error('Training beendet');h=hit(h.base,h.mult
  else if(s.mode==='high')p.score+=h.score;
  else if(s.mode==='balloons'){if(h.base===s.balloons[s.round-1]){p.score+=h.mult;s.message='Ballon geplatzt!';}}
  else if(s.mode==='shanghai'){if(h.base===s.round)p.score+=h.score;if([1,2,3].every(m=>s.visit.some(h=>h.base===s.round&&h.mult===m)))winner(s,[s.turn]);}
+ else if(s.mode==='bermuda'&&s.visit.length===3){const r=B.visit(p.score,s.round,s.visit);p.score=r.score;p.lastGain=r.gained;s.message=r.halved?'Halbiert!':r.valid?'+'+r.gained:'Kein Treffer';}
  else if(s.mode==='bobs'&&s.visit.length===3){const n=s.round===21?25:s.round,count=s.visit.filter(h=>h.base===n&&h.mult===2).length;p.score+=count?count*n*2:-n*2;}
  if(!s.done&&s.visit.length===3)endRound(s);return s;}
 function botDarts(s,rng=Math.random){const p=s.players[s.turn];if(s.mode==='x01')return botVisit(p.score,p.avg,s.finish,rng,s.start).details;
@@ -56,6 +59,7 @@ function botDarts(s,rng=Math.random){const p=s.players[s.turn];if(s.mode==='x01'
  if(s.mode==='clock'||s.mode==='doubles'){base=q.target===21?25:q.target;mult=s.mode==='doubles'?2:1;}
  else if(s.mode==='bobs'){base=s.round===21?25:s.round;mult=2;}
  else if(s.mode==='balloons')base=s.balloons[s.round-1];
+ else if(s.mode==='bermuda')[base,mult]=B.aim(s.round);
  else if(s.mode==='shanghai'){base=s.round;mult=[1,2,3].find(m=>!temp.visit.some(h=>h.base===base&&h.mult===m))||3;}
  else if(s.mode==='cricket'){base=targets.find(n=>(q.marks[n]||0)<3)||targets.find(n=>s.players.some(r=>(r.marks[n]||0)<3))||20;mult=base===25?2:3;}
  const h=s.mode==='high'?scoring(p.avg,rng):aimed(base,mult,p.avg,rng);out.push(h);dart(temp,h);}return out;}

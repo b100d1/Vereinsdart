@@ -1,3 +1,6 @@
+## 0.61 – Bermuda Darts: Training, Turnier und TV-Rangliste
+Siehe docs/UPDATE-0.61.txt. Migration supabase/0.61-dart_bermuda.sql.
+
 ## 0.60 – Training mit Handykamera: alles sichtbar
 Siehe docs/UPDATE-0.60.txt.
 
