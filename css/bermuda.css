@@ -125,3 +125,9 @@
 @keyframes bm-pulse{50%{opacity:.35}}
 @keyframes bm-shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){.bm-banner,.bm-tv-rank li.was-halved,.bm-tv-card h3 small{animation:none}}
+/* Anlegen-Formular: nichts über den Rand, Beschriftung über dem Feld */
+.bm-create fieldset{min-width:0;max-width:100%;box-sizing:border-box}
+.bm-create>label{display:grid!important;gap:4px}
+.bm-create>label input{width:100%;box-sizing:border-box}
+.bm-guest{min-width:0}.bm-guest button{flex:none}
+.bm-row label{display:grid;gap:4px}
