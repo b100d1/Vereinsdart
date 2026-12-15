@@ -1,3 +1,6 @@
+## 0.62 – Kamera: Zoom-Regler und Schnellkorrektur
+Siehe docs/UPDATE-0.62.txt.
+
 ## 0.61 – Bermuda Darts: Training, Turnier und TV-Rangliste
 Siehe docs/UPDATE-0.61.txt. Migration supabase/0.61-dart_bermuda.sql.
 

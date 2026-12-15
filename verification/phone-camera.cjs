@@ -75,4 +75,13 @@ test('rectified frames carry chromaticity through a calibration',()=>{
  const f=core.rectified(rgba,cal),i=192*384+192;
  assert(f.chroma&&f.chroma.length===2*n);assert(Math.abs(f.chroma[i*2]-Math.round(255*200/260))<=1);
 });
+test('quick correction offers the nearest neighbouring fields, nearest first, never the shown field',()=>{
+ const P=151/170,at=(mm,k)=>[192+mm*P*Math.sin(k*Math.PI/10),192-mm*P*Math.cos(k*Math.PI/10)];
+ assert.deepEqual(core.alternatives(at(103,0),'T20'),['S20','T1','S1']);
+ const d=core.alternatives(at(168,0),'D20');assert.equal(d[0],'MISS');assert(d.includes('S20'));
+ assert(core.alternatives(at(10,0),'25').includes('BULL'));
+ for(const [mm,k] of [[60,3],[103,7.4],[166,12],[3,0]]){const p=at(mm,k),f=core.field(...p),alt=core.alternatives(p,f);
+  assert(alt.length>=1&&alt.length<=3);assert(!alt.includes(f));assert.equal(new Set(alt).size,alt.length);}
+ assert.deepEqual(core.alternatives(undefined,'S20'),[]);assert.deepEqual(core.alternatives([NaN,1],'S20'),[]);
+});
 console.log(`${passed} camera regression tests passed. Synthetic fixtures; no physical-camera accuracy claim.`);

@@ -43,7 +43,7 @@
     if(Number.isFinite(m.pxPerMm)){
       out.push(m.pxPerMm>=2
         ?{ok:true,text:'Auflösung gut ('+m.pxPerMm.toFixed(1)+' Kamerapixel pro mm am fernen Rand).'}
-        :{ok:false,text:'Scheibe zu klein im Bild ('+m.pxPerMm.toFixed(1)+' px/mm, Ziel ≥ 2). Handy näher an die Scheibe oder Zoom 1× statt Weitwinkel.'});
+        :{ok:false,text:'Scheibe zu klein im Bild ('+m.pxPerMm.toFixed(1)+' px/mm, Ziel ≥ 2). '+(m.zoomRoom?'Zoom erhöhen („Neu kalibrieren“ → Zoom-Regler) oder Handy näher an die Scheibe.':'Handy näher an die Scheibe oder Zoom 1× statt Weitwinkel.')});
     }
     if(Number.isFinite(m.aspect)){
       out.push(m.aspect>=.55
@@ -97,5 +97,19 @@
     return {brightness:values[values.length>>1]??NaN,clipped:n?clipped/n:0};
   }
 
-  globalThis.dartCameraSettings={lock,unlock,setupReport,boardGeometry,boardLight};
+  // Optical/sensor zoom of the camera, where the browser offers it (mostly Chrome on Android).
+  // More zoom = more camera pixels per mm on the board. Returns null when not available.
+  function zoomRange(track){
+    const z=track?.getCapabilities?.()?.zoom;
+    if(!z||!Number.isFinite(z.min)||!Number.isFinite(z.max)||z.max<=z.min)return null;
+    const value=track.getSettings?.()?.zoom;
+    return {min:z.min,max:z.max,step:Number.isFinite(z.step)&&z.step>0?z.step:0.1,value:Number.isFinite(value)?value:z.min};
+  }
+  async function setZoom(track,value){
+    const range=zoomRange(track);if(!range)return null;
+    const v=Math.round(Math.min(range.max,Math.max(range.min,Math.round(value/range.step)*range.step))*100)/100;
+    try{await track.applyConstraints({advanced:[{zoom:v}]});}catch(_){return null;}
+    return Math.round(v*100)/100;
+  }
+  globalThis.dartCameraSettings={lock,unlock,setupReport,boardGeometry,boardLight,zoomRange,setZoom};
 })();

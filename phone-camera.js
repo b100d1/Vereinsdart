@@ -19,7 +19,7 @@
         <div><h4 id="phone-camera-visit-title">Aktuelle Aufnahme</h4><span id="phone-camera-count">0 von 3 Darts</span></div>
         <div class="phone-camera-points"><strong id="phone-camera-total">0</strong><span id="phone-camera-total-label">Punkte</span></div>
       </div>
-      <div id="phone-camera-fields"></div><div class="phone-score-main"><small id="phone-score-caption">Spielstand</small><strong id="phone-score-rest"></strong><b id="phone-score-player"></b><small id="phone-score-detail"></small></div><div id="phone-score-players"></div>
+      <div id="phone-camera-fields"></div><div id="phone-camera-quick" hidden></div><div class="phone-score-main"><small id="phone-score-caption">Spielstand</small><strong id="phone-score-rest"></strong><b id="phone-score-player"></b><small id="phone-score-detail"></small></div><div id="phone-score-players"></div>
       <p id="phone-camera-next-target" hidden></p>
       <p id="phone-camera-last" hidden></p>
     </section>
@@ -32,6 +32,7 @@
     <button type="button" id="phone-camera-retry" hidden>Buchung erneut versuchen</button>
     <div class="phone-camera-preview"><video autoplay muted playsinline></video><canvas aria-label="Kalibrierpunkte im Kamerabild setzen"></canvas></div>
     <div class="phone-camera-actions" id="phone-camera-calibration"><button type="button" id="phone-camera-side">Handy seitlich · 4 Punkte</button><button type="button" id="phone-camera-auto">Scheibe automatisch erkennen</button><button type="button" id="phone-camera-back">Punkt zurück</button>
+      <label id="phone-camera-zoom" class="phone-camera-zoom" hidden><span>Zoom</span><input type="range" id="phone-camera-zoom-range" min="1" max="2" step="0.1" value="1" aria-describedby="phone-camera-zoom-hint"><output id="phone-camera-zoom-value">1.0×</output><small id="phone-camera-zoom-hint">Scheibe möglichst groß, mit etwas Rand. Danach wird sie neu erkannt.</small></label>
       <button type="button" id="phone-camera-empty" hidden>Board ist leer · Starten</button></div>`;
   scorer.append(panel);
   panel.querySelector(".phone-camera-preview").after($("phone-camera-visit"));
@@ -50,7 +51,7 @@
     <button type="button" class="btn-sm btn-primary" id="phone-camera-share" disabled>Livebild für TV freigeben</button>
     <button type="button" class="btn-sm btn-secondary" id="phone-camera-unshare" hidden>TV-Freigabe beenden</button>
     <p id="phone-camera-tv-code" hidden></p><small id="phone-camera-tv-status" role="status"></small></div>
-    <h4>Erkennung · 0.59 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
+    <h4>Erkennung · 0.62 · Farbe, Schatten, Selbstlernen & feste Belichtung</h4>
     <label for="phone-camera-sensitivity">Empfindlichkeit</label>
     <select id="phone-camera-sensitivity"><option value="normal">Normal</option><option value="sensitive">Empfindlich · schwache Konturen</option><option value="robust">Robust · unruhiges Bild</option></select>
     <p>Nur bei leerem Board ändern. Danach wird das Referenzbild neu aufgenommen.</p>
@@ -145,6 +146,14 @@
     .phone-camera-setup li[data-ok=true]::before{content:"✓ ";color:#b7ed65}
     .phone-camera-setup li[data-ok=false]::before{content:"⚠ ";color:#ffda8b}
     .phone-camera-setup li[data-ok=null]::before{content:"ℹ ";color:#9fc3d8}
+    .phone-camera-zoom{flex:1 1 100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:8px 10px;border:1px solid #435966;border-radius:10px;background:#101b25}
+    .phone-camera-zoom input{width:100%;min-height:36px;accent-color:#b7ed65}
+    .phone-camera-zoom output{min-width:3.2em;text-align:right;font-weight:800;color:#b7ed65;font-variant-numeric:tabular-nums}
+    .phone-camera-zoom small{grid-column:1/-1;color:#b8c8cf;font-size:12px}
+    #phone-camera-quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}
+    #phone-camera-quick>span{font-size:12px;color:#d6e2eb;margin-right:2px}
+    #phone-camera-quick button{flex:1 1 0;min-width:58px;min-height:44px;padding:4px 8px;font-size:17px;font-weight:800;border-radius:10px;background:#16241c;border:1px solid #6e8f3c;color:#b7ed65}
+    #phone-camera-quick button[data-other]{flex:0 0 auto;font-size:13px;font-weight:600;color:#d6e2eb;border-color:#435966;background:#101b25}
     #phone-camera-diagnostic{display:block;color:#b8c8cf;font-size:12px;overflow-wrap:anywhere;margin:5px 0}
     .phone-tv-control input{width:100%;min-width:0;min-height:44px;padding:6px;color:white;background:#14202a;border:1px solid #718395;border-radius:8px;font:inherit}
     #phone-camera-tv-code{font-weight:800;letter-spacing:.08em}
@@ -238,6 +247,39 @@
       'Von dir: '+(aiStatus.samples+aiSent)+' · Verein gesamt: '+(aiStatus.total+aiSent)+'.';
   }
 
+  // ---- Zoom (camera zoom where the browser offers it) ----
+  const zoomKey='dartpro.phone-camera.zoom';
+  let zoomTimer=0;
+  function zoomUI(){
+    const range=cameraSettings?.zoomRange(cameraTrack());
+    $('phone-camera-zoom').hidden=!range;
+    if(!range)return null;
+    const input=$('phone-camera-zoom-range');
+    input.min=range.min;input.max=Math.min(range.max,8);input.step=range.step;input.value=range.value;
+    $('phone-camera-zoom-value').textContent=Number(range.value).toFixed(1)+'×';
+    return range;
+  }
+  async function restoreZoom(){
+    let saved=NaN;try{saved=Number(localStorage.getItem(zoomKey));}catch(_){}
+    if(Number.isFinite(saved)&&saved>0&&cameraSettings?.zoomRange(cameraTrack()))await cameraSettings.setZoom(cameraTrack(),saved);
+    zoomUI();
+  }
+  $('phone-camera-zoom-range').oninput=event=>{
+    const value=Number(event.target.value);
+    $('phone-camera-zoom-value').textContent=value.toFixed(1)+'×';
+    clearTimeout(zoomTimer);
+    zoomTimer=setTimeout(async()=>{
+      if(!stream||empty||referenceFrames)return;
+      const applied=await cameraSettings.setZoom(cameraTrack(),value);
+      if(applied===null){message('Zoom konnte nicht eingestellt werden.');return;}
+      try{localStorage.setItem(zoomKey,String(applied));}catch(_){}
+      // The picture changed: the old calibration no longer fits. Detect the board again.
+      const wasSide=sideMode;resetCalibration();sideMode=wasSide;
+      setTimeout(()=>{if(stream&&!calibration&&!sideMode)$('phone-camera-auto').click();
+        else if(sideMode)message('Zoom '+applied.toFixed(1)+'×. Jetzt die vier Punkte neu setzen: '+anchors[0]+'.');},450);
+    },350);
+  };
+
   function renderSetup(){
     const list=$('phone-camera-setup');
     if (!list || !calibration || !empty || !cameraSettings) return;
@@ -245,7 +287,8 @@
     const light=cameraSettings.boardLight(empty,calibration.indices,core.size);
     const items=cameraSettings.setupReport({...geometry,...light,noise,
       shadowShare:shadowStats.n?shadowStats.sum/shadowStats.n:NaN,samples:shadowStats.n,
-      locked:cameraLock&&!cameraLock.pending?cameraLock.locked:null});
+      locked:cameraLock&&!cameraLock.pending?cameraLock.locked:null,
+      zoomRoom:(()=>{const z=cameraSettings.zoomRange(cameraTrack());return !!z&&z.value<Math.min(z.max,8)-1e-6;})()});
     list.replaceChildren(...items.map(item=>{const li=document.createElement('li');li.dataset.ok=String(item.ok);li.textContent=item.text;return li;}));
   }
   const analysisCanvas=document.createElement('canvas'),analysisContext=analysisCanvas.getContext('2d',{willReadFrequently:true});
@@ -454,6 +497,35 @@
   }
 
   const displayField=label=>label==='MISS'?'0':label==='BULL'?'Bull':label;
+  // Quick correction: nearest neighbouring fields of the latest camera dart, one tap each.
+  let quickKey='';
+  function renderQuick(){
+    const box=$('phone-camera-quick');
+    const index=darts.length-1,dart=darts[index];
+    const usable=dart&&Array.isArray(dart.position)&&!booking&&!failed&&!pause&&tipEdit<0;
+    const shown=usable?(dart.label||dart.suggestion||''):'';
+    const options=usable?core.alternatives(dart.position,shown,3):[];
+    const key=usable?index+':'+shown+':'+options.join(','):'';
+    box.hidden=!options.length;
+    if(key===quickKey)return;quickKey=key;
+    box.replaceChildren();
+    if(!options.length)return;
+    const lead=document.createElement('span');lead.textContent='Dart '+(index+1)+' war:';box.append(lead);
+    for(const label of options){
+      const b=document.createElement('button');b.type='button';b.dataset.label=label;
+      b.textContent=label==='MISS'?'Fehlwurf':label==='BULL'?'Bullseye':label==='25'?'Bull':label;
+      b.setAttribute('aria-label','Dart '+(index+1)+' auf '+b.textContent+' korrigieren');
+      box.append(b);
+    }
+    const other=document.createElement('button');other.type='button';other.dataset.other='';other.textContent='Anderes …';box.append(other);
+  }
+  $('phone-camera-quick').addEventListener('click',event=>{
+    const b=event.target.closest('button');if(!b)return;
+    const index=darts.length-1,slot=dartSlots[index];if(!slot||!darts[index])return;
+    if(b.dataset.other!==undefined){slot.select.focus();slot.select.showPicker?.();return;}
+    slot.select.value=b.dataset.label;
+    slot.select.dispatchEvent(new Event('change'));
+  });
   const dartSlots=Array.from({length:3},(_,i)=>{
     const tile=document.createElement('div');
     tile.className='phone-dart';
@@ -516,6 +588,7 @@
       select.disabled=booking||failed||pause||!dart;
       select.value=label||'';
     });
+    renderQuick();
     $('phone-camera-total').textContent=total;
     $('phone-camera-total-label').textContent=unresolved?'Punkte erfasst':'Punkte';
     $('phone-camera-count').textContent=darts.length+' von 3 Darts';
@@ -850,7 +923,7 @@
     if (motion>=motionLimit || drift>=motionLimit) {
       stable=0;stableAnchor=frame;pendingCandidate=null;
     } else {stable++;if (!stableAnchor) stableAnchor=frame;}
-    diagnostic.textContent='Kamera 0.59 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
+    diagnostic.textContent='Kamera 0.62 · Stabilisierung aktiv · Restbewegung '+Math.max(motion,drift)+' · Schwelle '+threshold+' · '+(stable<3?'Warte auf ruhiges Bild':'Bild ruhig');
     // Colour separates flights from rings of equal brightness and marks shadows.
     const color={threshold:core.chromaThreshold(chromaNoise,sensitivity,core.adaptBias(adapt))};
     const fromEmpty=core.difference(frame,empty,indices,threshold,true,true,true,color);
@@ -1139,8 +1212,11 @@
         stop();
         alert('Kamera wurde getrennt. Handykamera erneut öffnen oder manuell spielen.');
       }));
+      await restoreZoom();
+      if (id!==request||session!==owner) return;
       resetCalibration();
-      $('phone-camera-auto').click();
+      // Give the camera a moment to settle after a zoom change before detecting the board.
+      setTimeout(()=>{if(id===request&&stream&&!calibration)$('phone-camera-auto').click();},350);
       $('phone-camera-share').disabled=false;
       keepAwake();
       refreshLearning();

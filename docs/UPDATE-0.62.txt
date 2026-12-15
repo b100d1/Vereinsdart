@@ -1,0 +1,25 @@
+VereinsDart Pro 0.62 – Kamera: Zoom-Regler und Schnellkorrektur
+
+ZOOM-REGLER
+• Beim Einrichten der Handykamera gibt es unter den Kalibrier-Knöpfen einen Zoom-Regler,
+  wenn das Handy/der Browser Kamera-Zoom anbietet (in der Regel Chrome auf Android; auf dem
+  iPhone bietet Safari das nicht an, dann bleibt der Regler ausgeblendet).
+• Mehr Zoom = mehr Kamerapixel pro Millimeter auf der Scheibe = Treble und Double werden
+  sicherer getroffen. Ziel: die Scheibe möglichst groß, mit etwas Rand.
+• Nach dem Verstellen wird die Scheibe automatisch neu erkannt (bzw. bei „Handy seitlich“
+  die vier Punkte neu gesetzt). Der Zoom wird auf dem Gerät gespeichert und beim nächsten
+  Öffnen der Kamera wieder eingestellt.
+• Während des Spiels: Optionen → „Neu kalibrieren“, dann ist der Regler wieder da.
+• Einrichtungs-Check: Ist die Scheibe zu klein im Bild und der Zoom noch nicht am Anschlag,
+  schlägt er jetzt „Zoom erhöhen“ vor.
+
+SCHNELLKORREKTUR
+• Unter den Dart-Kacheln stehen für den zuletzt erkannten Dart die nächstgelegenen
+  Nachbarfelder als Knöpfe, z. B. bei T20: „S20 · T1 · S1“, am Doppelring auch „Fehlwurf“.
+  Ein Tipp korrigiert den Dart. „Anderes …“ öffnet die volle Feldliste.
+• Die Korrektur zählt wie eine Feldänderung in der Kachel: Sie fließt in die Selbstlern-
+  Feinjustierung ein.
+
+PRÜFUNG
+verification/camera-settings.cjs (10 Fälle, u. a. Zoom), verification/phone-camera.cjs (38 Fälle,
+u. a. Schnellkorrektur). Browser mit simulierter Kamera und simuliertem Zoom geprüft.

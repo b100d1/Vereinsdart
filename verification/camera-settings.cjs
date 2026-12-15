@@ -65,5 +65,24 @@ await test('setup report gives concrete advice per problem and passes a good set
   assert.equal(S.setupReport({shadowShare:.9,samples:2}).length,0,'too few darts for a shadow verdict');
   assert.match(S.setupReport({brightness:150,clipped:.05})[0].text,/überstrahlt/);
 });
+await test('zoom: range read from the camera, value clamped to its steps, refused zoom reported',async()=>{
+  const caps={zoom:{min:1,max:5,step:0.1}};let set={zoom:1};
+  const t={getCapabilities:()=>caps,getSettings:()=>set,applyConstraints:async c=>{set={zoom:c.advanced[0].zoom};}};
+  assert.deepEqual(S.zoomRange(t),{min:1,max:5,step:0.1,value:1});
+  assert.equal(await S.setZoom(t,1.83),1.8);assert.equal(set.zoom,1.8,"camera gets the rounded value");
+  assert.equal(await S.setZoom(t,9),5,'clamped to max');
+  assert.equal(await S.setZoom(t,0.2),1,'clamped to min');
+  const refused={...t,applyConstraints:async()=>{throw Error('OverconstrainedError');}};
+  assert.equal(await S.setZoom(refused,2),null);
+});
+await test('zoom: no capability (iPhone, old browser) means no slider and no change',async()=>{
+  assert.equal(S.zoomRange(mockTrack({},{})),null);assert.equal(S.zoomRange(null),null);
+  assert.equal(S.zoomRange(mockTrack({zoom:{min:1,max:1}},{})),null,'fixed zoom is not a range');
+  assert.equal(await S.setZoom(mockTrack({},{}),2),null);
+});
+await test('setup check suggests zoom when the board is small and zoom is available',async()=>{
+  assert.match(S.setupReport({pxPerMm:1.2,zoomRoom:true})[0].text,/Zoom erhöhen/);
+  assert.doesNotMatch(S.setupReport({pxPerMm:1.2,zoomRoom:false})[0].text,/Zoom erhöhen/);
+});
 console.log(passed+' camera settings tests passed. Mock tracks; real-phone behaviour depends on the browser.');
 })().catch(e=>{console.error(e);process.exit(1);});

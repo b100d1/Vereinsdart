@@ -449,5 +449,17 @@
     }
     return darts.length===3;
   }
-  globalThis.dartPhoneCore={newAdapt, validAdapt, adaptTip, adaptField, adaptOffset, adaptVisit, adaptBias, shiftTip, size, anchors, labels, calibration, grayscale, rectified, colorFrame, chromaThreshold, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
+  // Quick correction: the fields nearest to a detected tip position (rectified board px),
+  // nearest first, without the field already shown. Rings of samples at 2-16 px (about 2-18 mm) around it.
+  function alternatives(position,label,count=3){
+    if(!Array.isArray(position)||!position.every(Number.isFinite))return [];
+    const [x,y]=position,best=new Map();
+    for(const r of [2,4,6,8,10,12,14,16])for(let k=0;k<24;k++){
+      const a=k*Math.PI/12,f=field(x+r*Math.cos(a),y+r*Math.sin(a));
+      if(f===label)continue;
+      if(!best.has(f)||best.get(f)>r)best.set(f,r);
+    }
+    return [...best.entries()].sort((p,q)=>p[1]-q[1]||(p[0]==='MISS')-(q[0]==='MISS')).slice(0,count).map(e=>e[0]);
+  }
+  globalThis.dartPhoneCore={alternatives,newAdapt, validAdapt, adaptTip, adaptField, adaptOffset, adaptVisit, adaptBias, shiftTip, size, anchors, labels, calibration, grayscale, rectified, colorFrame, chromaThreshold, difference, component, reference, addition, sameCandidate, predict, learn, feedback, newModel, threshold, field, canBook};
 })();
