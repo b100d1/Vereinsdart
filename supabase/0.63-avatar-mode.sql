@@ -1,5 +1,6 @@
 -- VereinsDart Pro 0.63 – Avatar: Figur mit Taille, Kleider, Röcke, Tops, Jeans, Frisuren und Haarfarben.
 -- Neuer Bereich „body“ (Figur). Neue Katalog-Einträge; bestehende Artikel, Käufe und Outfits bleiben unverändert.
+-- Eingespielt am 18.12.2026 als Migration avatar_mode_063.
 
 alter table dart_rewards.catalog drop constraint if exists catalog_slot_check;
 alter table dart_rewards.catalog add constraint catalog_slot_check check (slot = any (array[
