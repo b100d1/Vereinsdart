@@ -7,9 +7,10 @@ const SLOTS=[['skin','Haut'],['body','Figur'],['hair','Frisur'],['hat','Kopf'],[
 const OPTIONAL=['hat','face','extra'];
 let uid=0;
 // 0.63: Kleider, Röcke, Tops, Jeans, Frisuren und eine Figur mit Taille.
-const DRESSES=new Set(['top_dress','top_sundress']);
-const SLEEVELESS=new Set(['top_tank','top_crop','top_sundress']);
+const DRESSES=new Set(['top_dress','top_sundress','top_dirndl','top_sequin']);
+const SLEEVELESS=new Set(['top_tank','top_crop','top_sundress','top_sequin']);
 const SKIRTS=new Set(['pants_skirt','pants_mini']);
+const SLIM=new Set(['pants_skinny','pants_leggings']);
 function look(raw){const l={...DEFAULTS};for(const [k,v] of Object.entries(raw||{}))if(typeof v==='string'&&/^[a-z0-9_]+$/.test(v))l[k]=v;return l;}
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=f<0?0:255,p=Math.abs(f);r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
 
@@ -20,6 +21,7 @@ function back(l,id){
  if(l.hair==='hair_long')s+=`<path d="M34 46 Q30 92 40 100 L80 100 Q90 92 86 46 Z" fill="#3b2416"/>`;
  if(l.hair==='hair_mullet')s+=`<path d="M38 50 Q36 90 46 94 L74 94 Q84 90 82 50 Z" fill="#9a6a2f"/>`;
  if(l.hair==='hair_waves')s+='<path d="M33 46 Q26 74 32 98 Q36 112 46 108 Q42 118 52 116 L68 116 Q78 118 74 108 Q84 112 88 98 Q94 74 87 46 Z" fill="#4a2c18"/><path d="M36 70 q6 8 0 16 q-5 8 2 16 M84 70 q-6 8 0 16 q5 8 -2 16" stroke="#3a2212" stroke-width="2" fill="none"/>';
+ if(l.hair==='hair_curls')s+='<g fill="#5a3520">'+[[34,60],[32,74],[36,88],[42,100],[86,60],[88,74],[84,88],[78,100],[50,104],[60,106],[70,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9"/>`).join('')+'</g>';
  if(l.hair==='hair_bob')s+='<path d="M33 46 Q31 66 34 76 Q46 82 60 80 Q74 82 86 76 Q89 66 87 46 Z" fill="#4a2c18"/>';
  if(l.hair==='hair_ponytail')s+='<path d="M80 34 Q100 40 98 70 Q96 92 86 104 Q90 84 86 66 Q84 48 76 40 Z" fill="#4a2c18"/><path d="M90 52 q4 18 -2 36" stroke="#3a2212" stroke-width="2" fill="none"/>';
  if(l.top==='top_hoodie')s+='<path d="M40 82 Q60 66 80 82 L76 92 Q60 84 44 92Z" fill="#232831"/>';
@@ -38,11 +40,12 @@ function legs(l,skin,id){
   if(p==='pants_mini')s+='<path d="M40 120 H80 L85 148 Q60 152 35 148 Z" fill="#5a80b8"/><path d="M40 125 H80" stroke="#c9a14a" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M60 125 V150" stroke="#46689a" stroke-width="1.2"/><path d="M37 145 Q60 149 83 145" stroke="#c9a14a" stroke-width="1.2" stroke-dasharray="3 2" fill="none"/><rect x="47" y="129" width="8" height="7" rx="1.5" fill="none" stroke="#46689a" stroke-width="1"/>';
   return s;
  }
- const fills2={pants_skinny:'#23262d',pants_mom:'#9dbde3'};
+ const fills2={pants_skinny:'#23262d',pants_mom:'#9dbde3',pants_leggings:'#15161a'};
  const f=fills[p]||fills2[p]||fills.pants_jeans,end=short?158:182;
- const slim=p==='pants_skinny'?2:0;
+ const slim=SLIM.has(p)?2:0;
  s+=`<rect x="40" y="${p==='pants_mom'?118:124}" width="40" height="${p==='pants_mom'?22:16}" rx="6" fill="${f}"/><rect x="${42+slim}" y="130" width="${16-slim}" height="${end-130}" rx="5" fill="${f}"/><rect x="62" y="130" width="${16-slim}" height="${end-130}" rx="5" fill="${f}"/>`;
  if(p==='pants_skinny')s+=`<path d="M51 136 V178 M68 136 V178" stroke="#383c45" stroke-width="1"/><ellipse cx="51" cy="150" rx="4.2" ry="1.6" fill="${skin}"/><ellipse cx="51" cy="155" rx="3.4" ry="1.2" fill="${skin}"/><ellipse cx="69" cy="160" rx="4" ry="1.5" fill="${skin}"/><path d="M40 129 H80" stroke="#9aa0aa" stroke-width="1.2" stroke-dasharray="3 2"/>`;
+ if(p==='pants_leggings')s+='<path d="M47 134 V178 M67 134 V178" stroke="#3a3d46" stroke-width="2" opacity=".8"/>';
  if(p==='pants_mom')s+='<path d="M50 134 V172 M70 134 V172" stroke="#7d9fc8" stroke-width="1.2"/><rect x="42" y="171" width="16" height="7" rx="2" fill="#c3d8f0"/><rect x="62" y="171" width="16" height="7" rx="2" fill="#c3d8f0"/><path d="M40 123 H80" stroke="#c9a14a" stroke-width="1.5" stroke-dasharray="3 2"/><circle cx="60" cy="121" r="1.6" fill="#c9a14a"/>';
  if(p==='pants_jeans')s+='<path d="M50 136 V178 M70 136 V178" stroke="#2c4670" stroke-width="1.2"/><path d="M40 129 H80" stroke="#c9a14a" stroke-width="1.5" stroke-dasharray="3 2"/>';
  if(p==='pants_jogger')s+='<rect x="42" y="174" width="16" height="7" rx="3" fill="#5f646d"/><rect x="62" y="174" width="16" height="7" rx="3" fill="#5f646d"/><path d="M45 132 V172 M75 132 V172" stroke="#e8e8e8" stroke-width="2"/>';
@@ -57,20 +60,25 @@ function shoes(l){
  if(s==='shoes_flip')return '<ellipse cx="50" cy="187" rx="10" ry="3.5" fill="#2bb3c0"/><ellipse cx="70" cy="187" rx="10" ry="3.5" fill="#2bb3c0"/><path d="M46 186 L50 181 L54 186 M66 186 L70 181 L74 186" stroke="#ff6fa1" stroke-width="2" fill="none"/>';
  if(s==='shoes_slipper')return '<ellipse cx="49" cy="184" rx="13" ry="8" fill="#ff9fc8"/><ellipse cx="71" cy="184" rx="13" ry="8" fill="#ff9fc8"/><ellipse cx="44" cy="176" rx="3" ry="7" fill="#ffc2dc" transform="rotate(-15 44 176)"/><ellipse cx="51" cy="175" rx="3" ry="7" fill="#ffc2dc" transform="rotate(12 51 175)"/><ellipse cx="69" cy="175" rx="3" ry="7" fill="#ffc2dc" transform="rotate(-12 69 175)"/><ellipse cx="76" cy="176" rx="3" ry="7" fill="#ffc2dc" transform="rotate(15 76 176)"/><circle cx="45" cy="184" r="1.6" fill="#333"/><circle cx="53" cy="184" r="1.6" fill="#333"/><circle cx="67" cy="184" r="1.6" fill="#333"/><circle cx="75" cy="184" r="1.6" fill="#333"/>';
  if(s==='shoes_cowboy')return '<path d="M42 166 h16 v16 h6 q2 7 -6 7 h-18 z" fill="#8b5a2b"/><path d="M62 166 h16 v16 h6 q2 7 -6 7 h-18 z" fill="#8b5a2b"/><path d="M45 172 l5 4 l5 -4 M65 172 l5 4 l5 -4" stroke="#e2b46b" stroke-width="1.4" fill="none"/><rect x="41" y="187" width="5" height="4" fill="#5a3418"/><rect x="61" y="187" width="5" height="4" fill="#5a3418"/>';
+ if(s==='shoes_heels')return '<path d="M40 186 Q42 180 52 181 L58 183 L58 188 L42 189 Z" fill="#c2185b"/><path d="M62 183 L68 181 Q78 180 80 186 L78 189 L62 188 Z" fill="#c2185b"/><rect x="55" y="186" width="2.4" height="6" fill="#7a0f36"/><rect x="62.6" y="186" width="2.4" height="6" fill="#7a0f36"/><ellipse cx="47" cy="183" rx="3" ry="1.2" fill="#f8bbd0"/><ellipse cx="73" cy="183" rx="3" ry="1.2" fill="#f8bbd0"/>';
+ if(s==='shoes_boots')return '<path d="M42 148 h16 v34 h4 q2 8 -6 8 h-16 z" fill="#5a3418"/><path d="M62 148 h16 v34 h4 q2 8 -6 8 h-16 z" fill="#5a3418"/><rect x="41" y="146" width="18" height="5" rx="2" fill="#7a4a25"/><rect x="61" y="146" width="18" height="5" rx="2" fill="#7a4a25"/><path d="M48 152 V180 M68 152 V180" stroke="#3f2410" stroke-width="1" stroke-dasharray="2 2"/>';
+ if(s==='shoes_ballet')return '<ellipse cx="49" cy="186" rx="10" ry="4.5" fill="#f48fb1"/><ellipse cx="71" cy="186" rx="10" ry="4.5" fill="#f48fb1"/><path d="M46 182 l3 2 l3 -2 l-3 3z M68 182 l3 2 l3 -2 l-3 3z" fill="#c2185b"/>';
  if(s==='shoes_gold')return '<ellipse cx="49" cy="185" rx="12" ry="6.5" fill="#f2c230"/><ellipse cx="71" cy="185" rx="12" ry="6.5" fill="#f2c230"/><ellipse cx="45" cy="183" rx="4" ry="1.8" fill="#fff6c2"/><ellipse cx="67" cy="183" rx="4" ry="1.8" fill="#fff6c2"/>';
  return '<ellipse cx="49" cy="185" rx="12" ry="6.5" fill="#f4f4f4"/><ellipse cx="71" cy="185" rx="12" ry="6.5" fill="#f4f4f4"/><path d="M40 185 h18 M62 185 h18" stroke="#e0383e" stroke-width="2.4"/><rect x="38" y="189" width="22" height="2.5" rx="1" fill="#bbb"/><rect x="60" y="189" width="22" height="2.5" rx="1" fill="#bbb"/>';
 }
 // ---------- Kleid: Rockteil ----------
 function dressSkirt(l,id){
  if(l.top==='top_dress')return '<path d="M40 116 H80 L91 164 Q60 171 29 164 Z" fill="#c2185b"/><path d="M48 120 L42 164 M60 120 V168 M72 120 L78 164" stroke="#9c1449" stroke-width="1.2" opacity=".7"/><path d="M30 162 Q60 169 90 162" stroke="#f8bbd0" stroke-width="2" fill="none"/>';
+ if(l.top==='top_dirndl')return '<path d="M40 116 H80 L90 166 Q60 172 30 166 Z" fill="#2e7d32"/><path d="M47 118 H73 L77 160 Q60 164 43 160 Z" fill="#f8bbd0"/><path d="M47 118 H73 L77 160 Q60 164 43 160 Z" fill="url(#check'+id+')" opacity=".35"/><path d="M31 164 Q60 171 89 164" stroke="#c62828" stroke-width="2.4" fill="none"/>';
+ if(l.top==='top_sequin')return `<path d="M42 116 H78 L86 168 Q60 174 34 168 Z" fill="url(#glit${id})"/><path d="M35 166 Q60 172 85 166" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/>`;
  if(l.top==='top_sundress')return `<path d="M41 116 H79 L89 160 Q60 167 31 160 Z" fill="url(#flower${id})"/><path d="M32 158 Q60 165 88 158" stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".8"/>`;
  return '';
 }
 // ---------- Oberkörper ----------
 function torso(l,skin,id){
  const t=l.top;
- const col={top_club:'#2f7d46',top_hawaii:'#ff8a3d',top_tracht:`url(#check${id})`,top_hoodie:'#2e3440',top_hero:'#2a5bd7',top_tux:'#1b1d22',top_glitter:`url(#glit${id})`,top_football:'#d7263d',top_robe:'#9fd3f0',top_knight:'#9aa3ad',top_astro:'#eef1f4',top_xmas:'#c62828',top_clown:`url(#dots${id})`,top_dress:'#c2185b',top_sundress:`url(#flower${id})`,top_tank:'#ff7eb6',top_crop:'#1f2937',top_blouse:'#fbfbf8'}[t]||'#2f7d46';
- const sleeve=SLEEVELESS.has(t)?0:t==='top_hawaii'||t==='top_club'||t==='top_blouse'||t==='top_dress'?16:36;
+ const col={top_club:'#2f7d46',top_hawaii:'#ff8a3d',top_tracht:`url(#check${id})`,top_hoodie:'#2e3440',top_hero:'#2a5bd7',top_tux:'#1b1d22',top_glitter:`url(#glit${id})`,top_football:'#d7263d',top_robe:'#9fd3f0',top_knight:'#9aa3ad',top_astro:'#eef1f4',top_xmas:'#c62828',top_clown:`url(#dots${id})`,top_dress:'#c2185b',top_sundress:`url(#flower${id})`,top_tank:'#ff7eb6',top_crop:'#1f2937',top_blouse:'#fbfbf8',top_dirndl:'#1b1d22',top_sequin:`url(#glit${id})`,top_leather:'#1c1c22',top_knit:'#e8a0bf'}[t]||'#2f7d46';
+ const sleeve=SLEEVELESS.has(t)?0:t==='top_dirndl'?10:t==='top_hawaii'||t==='top_club'||t==='top_blouse'||t==='top_dress'?16:36;
  let s=`<rect x="${26}" y="84" width="12" height="44" rx="6" fill="${skin}"/><rect x="82" y="84" width="12" height="44" rx="6" fill="${skin}"/>`;
  s+=`<rect x="26" y="82" width="12" height="${sleeve}" rx="6" fill="${col}"/><rect x="82" y="82" width="12" height="${sleeve}" rx="6" fill="${col}"/>`;
  if(SLEEVELESS.has(t)){
@@ -83,6 +91,10 @@ function torso(l,skin,id){
  }else s+=`<rect x="36" y="78" width="48" height="54" rx="13" fill="${col}"/>`;
  if(t==='top_blouse')s+='<path d="M50 78 L60 90 L70 78 Z" fill="#e7e3da"/><path d="M48 78 L56 86 L52 90 Z M72 78 L64 86 L68 90 Z" fill="#ffffff" stroke="#d9d4c8" stroke-width=".8"/><circle cx="60" cy="98" r="1.3" fill="#c9b99a"/><circle cx="60" cy="108" r="1.3" fill="#c9b99a"/><circle cx="60" cy="118" r="1.3" fill="#c9b99a"/><ellipse cx="32" cy="90" rx="8" ry="6" fill="#fbfbf8" stroke="#e7e3da" stroke-width="1"/><ellipse cx="88" cy="90" rx="8" ry="6" fill="#fbfbf8" stroke="#e7e3da" stroke-width="1"/>';
  if(t==='top_dress')s+='<path d="M50 78 Q60 90 70 78" fill="none" stroke="#f8bbd0" stroke-width="2"/><rect x="38" y="114" width="44" height="6" rx="3" fill="#7a0f36"/><circle cx="60" cy="117" r="2.6" fill="#f2c230"/>';
+ if(t==='top_dirndl')s+=`<rect x="36" y="78" width="48" height="14" rx="8" fill="#fbfbf8"/><ellipse cx="32" cy="88" rx="8" ry="6" fill="#fbfbf8"/><ellipse cx="88" cy="88" rx="8" ry="6" fill="#fbfbf8"/><path d="M42 92 Q60 100 78 92" stroke="#c62828" stroke-width="2" fill="none"/><path d="M52 96 L68 112 M68 96 L52 112" stroke="#c9a14a" stroke-width="1.4"/><circle cx="60" cy="98" r="1.4" fill="#c9a14a"/><circle cx="60" cy="108" r="1.4" fill="#c9a14a"/><rect x="38" y="114" width="44" height="5" rx="2.5" fill="#c62828"/>`;
+ if(t==='top_sequin')s+='<rect x="38" y="113" width="44" height="4" rx="2" fill="#f2c230"/>';
+ if(t==='top_leather')s+='<path d="M50 78 L60 106 L70 78 Z" fill="#d9dde3"/><path d="M48 78 L58 100 L44 94 Z M72 78 L62 100 L76 94Z" fill="#2c2e35"/><path d="M62 100 L66 132" stroke="#9aa0aa" stroke-width="1.4"/><rect x="42" y="112" width="10" height="2" fill="#9aa0aa"/><rect x="26" y="110" width="12" height="4" fill="#2c2e35"/><rect x="82" y="110" width="12" height="4" fill="#2c2e35"/>';
+ if(t==='top_knit')s+='<path d="M50 78 Q60 86 70 78" stroke="#c97a9e" stroke-width="4" fill="none"/>'+[88,98,108,118].map(y=>`<path d="M40 ${y} l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4 l4 4 l4 -4" stroke="#c97a9e" stroke-width="1.2" fill="none"/>`).join('')+'<rect x="36" y="126" width="48" height="6" rx="3" fill="#c97a9e"/><rect x="26" y="112" width="12" height="6" rx="3" fill="#c97a9e"/><rect x="82" y="112" width="12" height="6" rx="3" fill="#c97a9e"/>';
  if(t==='top_sundress')s+='<rect x="38" y="113" width="44" height="5" rx="2.5" fill="#ffffff" opacity=".9"/>';
  if(t==='top_club')s+='<path d="M52 78 L60 88 L68 78" fill="none" stroke="#b7ed65" stroke-width="3"/><rect x="36" y="104" width="48" height="5" fill="#b7ed65"/><circle cx="60" cy="96" r="5.5" fill="#fff"/><circle cx="60" cy="96" r="3.2" fill="#d7263d"/><circle cx="60" cy="96" r="1.2" fill="#2f7d46"/>';
  if(t==='top_hawaii')s+='<path d="M52 78 L60 92 L68 78" fill="#ffd9a8"/>'+[[44,92],[72,90],[52,112],[70,118],[42,122],[62,102]].map(([x,y])=>`<g transform="translate(${x} ${y})"><circle r="3" cx="0" cy="-3" fill="#fff"/><circle r="3" cx="3" cy="0" fill="#fff"/><circle r="3" cx="0" cy="3" fill="#fff"/><circle r="3" cx="-3" cy="0" fill="#fff"/><circle r="2" fill="#ffd23f"/></g>`).join('')+'<path d="M60 92 V132" stroke="#e5722f" stroke-width="1"/>';
@@ -116,6 +128,8 @@ function hair(l){
  if(h==='hair_waves')return '<path d="M34 52 Q30 18 60 19 Q90 18 86 52 Q84 36 74 31 Q70 40 56 38 Q46 36 40 42 Q36 46 34 52Z" fill="#4a2c18"/><path d="M58 22 Q64 30 74 31" stroke="#3a2212" stroke-width="1.5" fill="none"/>';
  if(h==='hair_bob')return '<path d="M34 56 Q30 20 60 20 Q90 20 86 56 Q84 40 74 34 L46 34 Q36 40 34 56Z" fill="#4a2c18"/><path d="M40 34 H80 Q80 40 74 41 H46 Q40 40 40 34Z" fill="#4a2c18"/>';
  if(h==='hair_ponytail')return '<path d="M35 46 Q33 20 60 20 Q87 20 85 46 Q82 32 70 30 Q60 34 48 31 Q38 34 35 46Z" fill="#4a2c18"/><circle cx="82" cy="34" r="4" fill="#ff7eb6"/>';
+ if(h==='hair_braids')return '<path d="M35 46 Q34 21 60 21 Q86 21 85 46 Q82 32 60 31 Q38 32 35 46Z" fill="#4a2c18"/><path d="M60 21 V31" stroke="#3a2212" stroke-width="1.4"/>'+[[33,1],[87,-1]].map(([x,d])=>[52,60,68,76,84,92].map((y,i)=>`<ellipse cx="${x+d*(i%2)}" cy="${y}" rx="4.5" ry="5" fill="#4a2c18" stroke="#3a2212" stroke-width=".8"/>`).join('')+`<rect x="${x-3}" y="96" width="6" height="3" rx="1.5" fill="#ff7eb6"/><path d="M${x-2} 99 l2 6 l2 -6z" fill="#4a2c18"/>`).join('');
+ if(h==='hair_curls')return '<g fill="#5a3520">'+[[38,40],[42,30],[50,24],[60,22],[70,24],[78,30],[82,40],[46,33],[56,29],[66,29],[74,34],[35,50],[85,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7"/>`).join('')+'</g>';
  if(h==='hair_bun')return '<circle cx="60" cy="14" r="11" fill="#4a2c18"/><path d="M35 46 Q34 22 60 22 Q86 22 85 46 Q82 32 70 31 Q60 28 50 31 Q38 32 35 46Z" fill="#4a2c18"/><path d="M51 14 q9 -6 18 0" stroke="#3a2212" stroke-width="1.6" fill="none"/>';
  if(h==='hair_mullet')return '<path d="M36 44 Q34 22 60 22 Q86 22 84 44 Q78 34 60 33 Q42 34 36 44Z" fill="#b07c3a"/>';
  if(h==='hair_mohawk')return '<path d="M52 30 L48 6 L56 22 L60 2 L64 22 L72 6 L68 30 Z" fill="#ff4fa3"/><path d="M54 28 L56 14 L60 24 L64 14 L66 28Z" fill="#43d9ad"/><path d="M38 46 Q38 34 46 30 M82 46 Q82 34 74 30" stroke="#6b4a2a" stroke-width="2" fill="none" opacity=".6"/>';
@@ -123,6 +137,8 @@ function hair(l){
 }
 function face(l){
  switch(l.face){
+  case 'face_lashes':return '<path d="M46.5 47.5 l-2.5 -2.5 M48.5 46.5 l-1.5 -3 M64.5 47.5 l-2.5 -2.5 M66.5 46.5 l-1.5 -3 M55.5 47.5 l2.5 -2.5 M53.5 46.5 l1.5 -3 M73.5 47.5 l2.5 -2.5 M71.5 46.5 l1.5 -3" stroke="#1d1d24" stroke-width="1.3" stroke-linecap="round"/><path d="M52 62 Q56 60 60 62 Q64 60 68 62 Q60 70 52 62Z" fill="#d81b60"/>';
+  case 'face_earrings':return '<circle cx="36" cy="62" r="3.6" fill="none" stroke="#f2c230" stroke-width="1.6"/><circle cx="84" cy="62" r="3.6" fill="none" stroke="#f2c230" stroke-width="1.6"/>';
   case 'face_clown':return '<circle cx="60" cy="56" r="5.5" fill="#e3242b"/><circle cx="58" cy="54" r="1.6" fill="#fff" opacity=".7"/>';
   case 'face_shades':return '<path d="M42 45 h14 a2 2 0 0 1 2 2 v4 a6 6 0 0 1 -6 6 h-4 a6 6 0 0 1 -6 -6 z M62 47 a2 2 0 0 1 2 -2 h14 v6 a6 6 0 0 1 -6 6 h-4 a6 6 0 0 1 -6 -6 z" fill="#111"/><path d="M58 48 h4 M42 46 l-6 2 M78 46 l6 2" stroke="#111" stroke-width="2"/><path d="M45 48 l4 0" stroke="#666" stroke-width="1.5"/>';
   case 'face_stache':return '<path d="M60 60 Q52 56 46 60 Q42 62 40 58 Q42 66 50 64 Q56 63 60 61 Q64 63 70 64 Q78 66 80 58 Q78 62 74 60 Q68 56 60 60Z" fill="#4a2c16"/>';
@@ -133,6 +149,8 @@ function face(l){
 }
 function hat(l,id){
  switch(l.hat){
+  case 'hat_headband':return '<path d="M36 40 Q38 22 60 21 Q82 22 84 40" stroke="#ff7eb6" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M70 22 l8 -6 l1 9z M70 22 l-2 -9 l8 4z" fill="#ff4fa3"/><circle cx="71" cy="21" r="2.4" fill="#ffd1e3"/>';
+  case 'hat_sunhat':return '<ellipse cx="60" cy="30" rx="38" ry="8" fill="#e9d29a"/><path d="M42 30 Q42 10 60 10 Q78 10 78 30 Z" fill="#f1dfae"/><path d="M42 26 Q60 31 78 26 L78 30 Q60 34 42 30 Z" fill="#ef476f"/><path d="M74 28 q8 2 10 8" stroke="#ef476f" stroke-width="2" fill="none"/>';
   case 'hat_party':return '<g transform="rotate(-12 60 26)"><path d="M46 30 L60 -2 L74 30 Z" fill="#ff4fa3"/><path d="M50 22 L70 22 M53 14 L67 14 M56 7 L64 7" stroke="#ffe14d" stroke-width="3"/><circle cx="60" cy="-3" r="5" fill="#43d9ad"/><path d="M44 30 h32" stroke="#fff" stroke-width="2"/></g>';
   case 'hat_cook':return '<rect x="42" y="18" width="36" height="14" rx="3" fill="#f4f4f4" stroke="#ddd"/><circle cx="46" cy="12" r="9" fill="#fff"/><circle cx="60" cy="6" r="11" fill="#fff"/><circle cx="74" cy="12" r="9" fill="#fff"/><path d="M48 24 V31 M60 24 V31 M72 24 V31" stroke="#e2e2e2" stroke-width="1.5"/>';
   case 'hat_cap':return '<path d="M35 34 Q36 12 60 12 Q84 12 85 34 Z" fill="#d7263d"/><path d="M60 33 Q88 30 98 37 Q86 41 60 37Z" fill="#a51b2c"/><circle cx="60" cy="23" r="6" fill="#fff"/><circle cx="60" cy="23" r="3.6" fill="#2f7d46"/><circle cx="60" cy="23" r="1.4" fill="#d7263d"/><circle cx="60" cy="12.5" r="2" fill="#a51b2c"/>';
@@ -145,6 +163,8 @@ function hat(l,id){
 }
 function extra(l){
  switch(l.extra){
+  case 'extra_handbag':return '<g transform="translate(90 128)"><path d="M-6 0 Q0 -14 6 0" stroke="#7a0f36" stroke-width="2" fill="none"/><rect x="-10" y="0" width="20" height="16" rx="4" fill="#c2185b"/><rect x="-10" y="0" width="20" height="6" rx="3" fill="#9c1449"/><circle cx="0" cy="6" r="1.8" fill="#f2c230"/></g>';
+  case 'extra_cocktail':return '<g transform="translate(90 112)"><path d="M-10 -6 H10 L0 8 Z" fill="#ff8fb7" opacity=".9"/><path d="M-10 -6 H10" stroke="#fff" stroke-width="1.5"/><path d="M0 8 V20 M-6 20 H6" stroke="#e8eef2" stroke-width="2"/><path d="M4 -6 L10 -16" stroke="#43d9ad" stroke-width="1.6"/><circle cx="-5" cy="-7" r="3" fill="#ffd23f"/></g>';
   case 'extra_beer':return '<g transform="translate(88 118)"><rect x="-8" y="-6" width="16" height="22" rx="2" fill="#f3b33d" stroke="#fff" stroke-width="1.5" stroke-opacity=".8"/><path d="M8 -1 h4 a4 4 0 0 1 4 4 v6 a4 4 0 0 1 -4 4 h-4" fill="none" stroke="#e8e8e8" stroke-width="2.4"/><ellipse cx="0" cy="-7" rx="10" ry="5" fill="#fff"/><circle cx="-6" cy="-9" r="3.4" fill="#fff"/><circle cx="5" cy="-10" r="3.6" fill="#fff"/><circle cx="-3" cy="4" r="1" fill="#fff8" /><circle cx="3" cy="9" r="1.2" fill="#fff8"/></g><circle cx="88" cy="130" r="6.5" fill="${SKIN}"/>';
   case 'extra_wurst':return '<g transform="rotate(-25 92 120)"><rect x="74" y="116" width="36" height="12" rx="6" fill="#e8b86a"/><rect x="72" y="113" width="40" height="9" rx="4.5" fill="#a5502a"/><path d="M76 117 q4 -3 8 0 q4 3 8 0 q4 -3 8 0 q4 3 8 0" stroke="#ffd23f" stroke-width="1.8" fill="none"/></g>';
   case 'extra_duck':return '<g transform="translate(92 116)"><ellipse cx="0" cy="6" rx="12" ry="8" fill="#ffd23f"/><circle cx="-4" cy="-5" r="7" fill="#ffd23f"/><path d="M-11 -5 l-6 2 l6 2z" fill="#ff8a3d"/><circle cx="-6" cy="-7" r="1.4" fill="#222"/><path d="M4 4 q6 -2 8 4" stroke="#f0b800" stroke-width="1.5" fill="none"/></g>';
@@ -223,6 +243,7 @@ const PRIMARY={
  top_robe:[['#9fd3f0',0],['#7fbfe2',-.12],['#5d9fca',-.25]],pants_jeans:[['#3b5b8c',0],['#2c4670',-.2]],pants_jogger:[['#7d838e',0],['#5f646d',-.2]],
  pants_shorts:[['#c9a66b',0],['#a8874f',-.18]],
  hair_long:[['#3b2416',0]],hair_short:[['#5b3a1e',0]],hair_curly:[['#2b1b10',0]],hair_waves:[['#4a2c18',0],['#3a2212',-.25]],hair_bob:[['#4a2c18',0]],hair_ponytail:[['#4a2c18',0],['#3a2212',-.25]],hair_bun:[['#4a2c18',0],['#3a2212',-.25]],
+ hair_braids:[['#4a2c18',0],['#3a2212',-.25]],hair_curls:[['#5a3520',0]],top_knit:[['#e8a0bf',0],['#c97a9e',-.18]],shoes_heels:[['#c2185b',0],['#7a0f36',-.4]],extra_handbag:[['#c2185b',0],['#9c1449',-.2],['#7a0f36',-.4]],
  top_dress:[['#c2185b',0],['#9c1449',-.2],['#7a0f36',-.4]],top_tank:[['#ff7eb6',0]],top_crop:[['#1f2937',0]],pants_skirt:[['#2b3a67',0],['#1f2b4d',-.2]],pants_mini:[['#5a80b8',0],['#46689a',-.18]],shoes_sneaker:[['#e0383e',0]],shoes_slipper:[['#ff9fc8',0],['#ffc2dc',.3]],extra_finger:[['#2a5bd7',0]],pet_cat:[['#ff9f43',0],['#e07b1e',-.15]]
 };
 function recolor(chunk,base,color){

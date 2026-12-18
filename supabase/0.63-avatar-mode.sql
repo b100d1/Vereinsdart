@@ -48,5 +48,34 @@ insert into dart_rewards.catalog (item, slot, label, price, min_level, sort, bas
   ('pants_mom',      'pants', 'Helle Mom-Jeans',      45, 1, 1001, null, null, current_date),
   ('pants_skirt',    'pants', 'Faltenrock',           40, 1, 1002, null, null, current_date),
   ('pants_skirt_v_c62828', 'pants', 'Faltenrock Rot', 45, 1, 1003, 'pants_skirt', '#c62828', current_date),
-  ('pants_mini',     'pants', 'Jeans-Minirock',       35, 1, 1004, null, null, current_date)
+  ('pants_mini',     'pants', 'Jeans-Minirock',       35, 1, 1004, null, null, current_date),
+  ('pants_leggings', 'pants', 'Leggings',             30, 1, 1005, null, null, current_date),
+  -- Weitere Kleider und Oberteile
+  ('top_dirndl',     'top', 'Dirndl',               80, 1, 1009, null, null, current_date),
+  ('top_sequin',     'top', 'Glitzerkleid',        120, 3, 1010, null, null, current_date),
+  ('top_leather',    'top', 'Lederjacke',           70, 1, 1011, null, null, current_date),
+  ('top_knit',       'top', 'Strickpulli',          45, 1, 1012, null, null, current_date),
+  ('top_knit_v_8fb3dc', 'top', 'Strickpulli Hellblau', 45, 1, 1013, 'top_knit', '#8fb3dc', current_date),
+  -- Frisuren (kostenlos)
+  ('hair_braids',    'hair', 'Zöpfe',               0, 1, 24, null, null, current_date),
+  ('hair_curls',     'hair', 'Lange Locken',        0, 1, 25, null, null, current_date),
+  ('hair_braids_v_e8c15a', 'hair', 'Zöpfe Blond',   0, 1, 45, 'hair_braids', '#e8c15a', current_date),
+  ('hair_braids_v_b4432a', 'hair', 'Zöpfe Rot',     0, 1, 46, 'hair_braids', '#b4432a', current_date),
+  ('hair_curls_v_e8c15a',  'hair', 'Lange Locken Blond', 0, 1, 47, 'hair_curls', '#e8c15a', current_date),
+  ('hair_curls_v_b4432a',  'hair', 'Lange Locken Rot',   0, 1, 48, 'hair_curls', '#b4432a', current_date),
+  ('hair_curls_v_1c1c22',  'hair', 'Lange Locken Schwarz', 0, 1, 49, 'hair_curls', '#1c1c22', current_date),
+  -- Schuhe
+  ('shoes_heels',    'shoes', 'High Heels',         50, 1, 1000, null, null, current_date),
+  ('shoes_heels_v_1c1c22', 'shoes', 'High Heels Schwarz', 50, 1, 1001, 'shoes_heels', '#1c1c22', current_date),
+  ('shoes_boots',    'shoes', 'Stiefel',            55, 1, 1002, null, null, current_date),
+  ('shoes_ballet',   'shoes', 'Ballerinas',         30, 1, 1003, null, null, current_date),
+  -- Kopf und Gesicht
+  ('hat_headband',   'hat',  'Haarreif mit Schleife', 20, 1, 1000, null, null, current_date),
+  ('hat_sunhat',     'hat',  'Sonnenhut',            45, 1, 1001, null, null, current_date),
+  ('face_lashes',    'face', 'Wimpern & Lippenstift', 20, 1, 1000, null, null, current_date),
+  ('face_earrings',  'face', 'Goldene Creolen',       25, 1, 1001, null, null, current_date),
+  -- In der Hand
+  ('extra_handbag',  'extra', 'Handtasche',           40, 1, 1000, null, null, current_date),
+  ('extra_handbag_v_1c1c22', 'extra', 'Handtasche Schwarz', 40, 1, 1001, 'extra_handbag', '#1c1c22', current_date),
+  ('extra_cocktail', 'extra', 'Cocktail',             35, 1, 1002, null, null, current_date)
 on conflict (item) do nothing;
