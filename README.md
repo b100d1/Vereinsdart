@@ -1,3 +1,6 @@
+## 0.63 – Avatar: Figur mit Taille, Kleider, Röcke, Tops, Jeans, Haarfarben
+Siehe docs/UPDATE-0.63.txt. Migration supabase/0.63-avatar-mode.sql.
+
 ## 0.62 – Kamera: Zoom-Regler und Schnellkorrektur
 Siehe docs/UPDATE-0.62.txt.
 

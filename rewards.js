@@ -8,11 +8,11 @@
     ['default','frame','Standard',0,1],['club','frame','Vereinsrahmen',0,2],['mint','frame','Mintlinie',30,1],
     ['retro','frame','Retro-Oche',60,1],['flood','frame','Flutlicht',100,1]
   ].map(([item,slot,label,price,level])=>({item,slot,label,price,level}));
-  const TABS = [['new','✨ Neu'],['frame','🖼️ Rahmen'],['skin','🙂 Haut'],['hair','💇 Frisur'],['hat','🎩 Kopf'],['face','🕶️ Gesicht'],['top','👕 Oberteil'],['pants','👖 Hose'],['shoes','👟 Schuhe'],['extra','🍺 In der Hand'],['pet','🐶 Haustier'],['bg','🏟️ Hintergrund'],['title','🏷️ Titel'],['namecolor','🎨 Namensfarbe'],['sound','🔊 Walk-on'],['cheer','🎉 Siegerjubel'],['fx180','💥 180-Effekt']];
+  const TABS = [['new','✨ Neu'],['frame','🖼️ Rahmen'],['skin','🙂 Haut'],['body','🧍 Figur'],['hair','💇 Frisur'],['hat','🎩 Kopf'],['face','🕶️ Gesicht'],['top','👕 Oberteil'],['pants','👖 Hose & Rock'],['shoes','👟 Schuhe'],['extra','🍺 In der Hand'],['pet','🐶 Haustier'],['bg','🏟️ Hintergrund'],['title','🏷️ Titel'],['namecolor','🎨 Namensfarbe'],['sound','🔊 Walk-on'],['cheer','🎉 Siegerjubel'],['fx180','💥 180-Effekt']];
   const REMOVABLE=['hat','face','extra','pet','bg','title','namecolor','sound','cheer','fx180'];
   const SEASON_ICON={xmas:'🎄',karneval:'🎭',sommer:'☀️'};
   const fmtMd=md=>md?String(md%100).padStart(2,'0')+'.'+String(Math.floor(md/100)).padStart(2,'0')+'.':'';
-  const VIEW = {pet:'-4 50 128 150',frame:null,skin:'0 -6 120 100',hair:'8 -16 104 96',hat:'4 -18 112 100',face:'20 18 80 64',top:'6 60 108 92',pants:'18 108 84 90',shoes:'26 156 68 40',extra:'40 40 80 110'};
+  const VIEW = {pet:'-4 50 128 150',frame:null,skin:'0 -6 120 100',body:'8 62 104 84',hair:'8 -16 104 96',hat:'4 -18 112 100',face:'20 18 80 64',top:'6 60 108 92',pants:'18 108 84 90',shoes:'26 156 68 40',extra:'40 40 80 110'};
   const account = () => window.dartAuth?.userId;
   const member = () => isMember && account() && window.dartAuth?.playerId;
   const levelStart = level => (level-1)*(100+25*(level-2));
