@@ -1,4 +1,5 @@
 -- VereinsDart Pro 0.64 – Statistik & Entwicklung.
+-- Eingespielt am 19.12.2026 als Migration dart_stats_064.
 -- Trainingsergebnisse je Einheit (nur der angemeldete Spieler selbst trägt ein) und eine
 -- Sichtbarkeits-Einstellung. Lesen nur für Mitglieder/Admins über dart_stats('read').
 -- Turnierergebnisse kommen weiter aus dart_club_results; Trainingsmengen vor dem Start
