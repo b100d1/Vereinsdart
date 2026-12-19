@@ -153,6 +153,16 @@ function take(h,bot=false){if(!state||state.done||pending)return;const p=state.p
   if(state.ghost)state.ghost.visits.push(state.players[who].score);
   announce(who,last,legs);
  }
+ if(state.done)recordStats();
+}
+// 0.64: fertige Spiele des angemeldeten Spielers in die Vereinsstatistik (Bots und andere Mitspieler nie).
+function recordStats(){
+ if(!state?.done||state.statsSent)return;
+ const pid=window.dartAuth?.playerId;if(!pid||!window.dartAuth?.userId||!window.dartStats||!window.dartStatsCore)return;
+ const i=state.players.findIndex(p=>!p.bot&&(p.id==='guest:self'||p.id==='member:'+pid));
+ state.statsSent=true;
+ const summary=i<0?null:window.dartStatsCore.summarize(state,i);
+ if(summary)window.dartStats.record(summary);
 }
 function schedule(){clearTimeout(timer);if(!state||state.done||!visible())return;
  if(pending){timer=setTimeout(()=>{if(visible())advance();},AUTO_NEXT_MS);return;}

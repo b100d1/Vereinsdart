@@ -1,0 +1,40 @@
+VereinsDart Pro 0.64 – Statistik & Entwicklung
+
+WO: Reiter „Rangliste“ → ganz oben „📊 Entwicklung“ (für angemeldete Mitglieder).
+
+VERBESSERUNG (Rangliste)
+• Ø Average der letzten 30 Tage gegenüber den 30 Tagen davor, aus Turnierspielen und
+  Training (X01, Highscore), nach Darts gewichtet. Ab 15 Aufnahmen (45 Darts) je Zeitraum.
+• Spalten: Platz, Spieler, Ø 30 Tage, Entwicklung (▲ grün / ● stabil / ▼ rot, ab ±1,0),
+  Mini-Verlauf der letzten 12 Wochen, Trainingsdarts der letzten 30 Tage.
+• Umschalter „Nach Trainingsfleiß“: sortiert nach Trainingsdarts der letzten 30 Tage.
+• Spieler mit zu wenig Würfen stehen darunter. Name antippen → Verlauf dieses Spielers.
+
+VERLAUF (je Spieler, jeder kann jeden ansehen)
+• Klare Aussage: „verbessert sich“, „spielt konstant“, „lässt etwas nach“ mit Zahlen.
+• Kennzahlen: Ø letzte 30 Tage, Ø gesamt, Trainingsdarts 30 Tage, Turnierspiele 30 Tage,
+  höchster Checkout.
+• Diagramm „Average je Woche“ (16 Wochen), Turnier und Training als getrennte Linien;
+  Diagramm „Trainingsmenge je Woche“.
+• Tabelle aller Trainingsmodi: Einheiten, Bestwert, zuletzt, Verlauf, Entwicklung
+  (erste gegen zweite Hälfte, ab 4 Einheiten). Werte je Modus: Average (X01, Highscore),
+  Punkte (Bermuda, Bob’s 27, Shanghai, Ballon), Trefferquote (Around the Clock, Doppel),
+  Marks je Runde (Cricket).
+
+AKTIVITÄT
+• Wer zuletzt trainiert oder ein Turnierspiel gewonnen hat, mit Hinweis „über/unter dem
+  eigenen Schnitt“.
+
+TRAINING WIRD JETZT MIT ERGEBNIS GESPEICHERT
+• Jedes fertig gespielte Training des angemeldeten Spielers (nicht Bots, nicht andere
+  Mitspieler am selben Handy). Ohne Netz wird gesammelt und später nachgereicht.
+• Trainingsmengen von früher (aus den Gutschriften) zählen in Diagramm und Fleiß mit.
+• Datenschutz: „Mein Training ist für den Verein sichtbar“ im eigenen Verlauf abschaltbar.
+  Turnierspiele sind wie bisher für Mitglieder sichtbar.
+
+DATENBANK
+supabase/0.64-dart_stats.sql (Tabellen dart_stats_training, dart_stats_settings,
+Funktion dart_stats). Probelauf auf dem Server bestanden (zurückgerollt).
+
+PRÜFUNG
+node verification/stats.cjs (7 Fälle).

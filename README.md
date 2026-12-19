@@ -1,3 +1,6 @@
+## 0.64 – Statistik & Entwicklung
+Siehe docs/UPDATE-0.64.txt. Migration supabase/0.64-dart_stats.sql.
+
 ## 0.63 – Avatar: Figur mit Taille, Kleider, Röcke, Tops, Jeans, Haarfarben
 Siehe docs/UPDATE-0.63.txt. Migration supabase/0.63-avatar-mode.sql.
 
