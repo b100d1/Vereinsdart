@@ -18,7 +18,7 @@ const Sound=(()=>{
  function tone(f1,f2,dur,type='sine',vol=.18,delay=0){const c=ac();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02);}
  function noise(dur,vol=.3,freq=900,delay=0){const c=ac();if(!c)return;const t=c.currentTime+delay,len=Math.floor(c.sampleRate*dur),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**2;const src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=freq;g.gain.value=vol;src.connect(f).connect(g).connect(c.destination);src.start(t);}
  return {
-  get on(){return on;},toggle(){on=!on;store.set('sound',on);if(on)tone(660,880,.12,'triangle');return on;},
+  tone,noise,get on(){return on;},toggle(){on=!on;store.set('sound',on);if(on)tone(660,880,.12,'triangle');return on;},
   key(){tone(520,480,.05,'square',.05);},
   laser(m=1){tone(1400+m*300,180,.22+m*.05,'sawtooth',.11);},
   boom(big){noise(big?.9:.5,big?.5:.35,big?600:1200);tone(140,40,big?.7:.4,'sine',.3);},
@@ -460,15 +460,28 @@ function safeEvent(e){
  if(e.type==='over'){burst(W/2,H*.35,110,{kind:'coin',colors:['#f2c230'],min:3,max:12,up:6,g:.3,s0:u*.012,s1:u*.02,life:2.2,shrink:false});endScreen('BEUTE GEZÄHLT!','good');}
 }
 
+// ---------- Spiel-Oberflächen (Registry) ----------
+const UI={
+ meteor:{draw:drawMeteor,event:meteorEvent,hot:s=>s.meteors.map(m=>m.n)},
+ race:{draw:drawRace,event:raceEvent,hot:s=>[s.turbo,25],sub:s=>'Runde '+s.round+' · Turbo-Zahl '+s.turbo,chip:p=>Math.min(p.pos,99)+'/'+A.TRACK,result:p=>p.pos+' Felder'},
+ safe:{draw:drawSafe,event:safeEvent,hot:s=>s.players[s.turn].vault.locks.filter(l=>!l.open).map(l=>l.n),extra:p=>p.vaults+' Tresore'}
+};
+// Werkzeugkasten für weitere Spiele (arcade-games2.js)
+window.dartArcadeKit={
+ register(key,ui){UI[key]=ui;},
+ get g(){return g;},get W(){return W;},get H(){return H;},get DPR(){return DPR;},get S(){return S;},
+ A,COLORS,TAU,Sound,reduce,rnd,sr,U,rr,circle,shade,glow,sprite,layer,blit,emit,burst,pop,banner,shake,drawFx,endScreen,esc
+};
+
 // ---------- Schleife ----------
 let last=performance.now();
 function loop(now){
  S.frame=0;if(root.hidden||!S.state)return;
- const dt=Math.min(.05,(now-last)/1000);last=now;const t=now-S.t0;
+ const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;const t=now-S.t0;
  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
  if(S.shake>0){g.translate(rnd(-S.shake,S.shake),rnd(-S.shake,S.shake));S.shake*=Math.pow(.88,dt*60);if(S.shake<.3)S.shake=0;}
  stepFx(dt);
- ({meteor:drawMeteor,race:drawRace,safe:drawSafe})[S.state.game](t,dt);
+ const ui=UI[S.state.game];if(ui)ui.draw(t,dt);else{g.fillStyle='#0b1218';g.fillRect(0,0,W,H);}
  drawFx(false,'front');drawFx(true,'front');
  g.setTransform(DPR,0,0,DPR,0,0);
  blit(layer('vig',vignette));
@@ -481,7 +494,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)run();});
 
 // ---------- Spielstand & Eingabe ----------
 function apply(events){
- const handler={meteor:meteorEvent,race:raceEvent,safe:safeEvent}[S.state.game];
+ const handler=UI[S.state.game]?.event||(()=>{});
  for(const e of events){handler(e);
   if(e.type==='turn'){Sound.turn();banner(S.state.players[e.player].name+' ist dran'+(S.state.players.length>1?'':' · Runde '+e.round));}}
 }
@@ -500,16 +513,15 @@ function throwDart(base){
 }
 function undo(){if(!S.inputs.length||S.tv)return;S.inputs.pop();const was=S.state.done;rebuild();S.vis={};if(was)closeScreen();renderUI();broadcast();banner('Letzter Dart zurückgenommen');}
 function relevant(){ // Zahlen, die gerade etwas bringen (Tasten leuchten)
- const s=S.state;if(!s)return new Set();
- if(s.game==='meteor')return new Set(s.meteors.map(m=>m.n));
- if(s.game==='race')return new Set([s.turbo,25]);
- return new Set(s.players[s.turn].vault.locks.filter(l=>!l.open).map(l=>l.n));
+ const s=S.state;if(!s||s.done)return new Set();
+ try{return new Set(UI[s.game]?.hot?.(s)||[]);}catch(_){return new Set();}
 }
 function renderUI(){
  const s=S.state;root.classList.toggle('ar-idle',!s);if(!s)return;const info=A.GAMES[s.game];
  $('ar-title').textContent=info.icon+' '+info.title;
- $('ar-sub').textContent=s.done?'Spiel beendet':s.game==='race'?'Runde '+s.round+' · Turbo-Zahl '+s.turbo:'Runde '+Math.min(s.round,A.ROUNDS)+' von '+A.ROUNDS;
- $('ar-chips').innerHTML=s.players.map((p,i)=>`<span class="ar-chip${i===s.turn&&!s.done?' on':''}" style="--c:${COLORS[i]}"><b>${esc(p.name)}</b>${s.game==='race'?Math.min(p.pos,99)+'/'+A.TRACK:p.score}</span>`).join('');
+ const ui=UI[s.game]||{},maxR=A.EXT[s.game]?.rounds||A.ROUNDS;
+ $('ar-sub').textContent=s.done?'Spiel beendet':ui.sub?ui.sub(s):'Runde '+Math.min(s.round,maxR)+' von '+maxR;
+ $('ar-chips').innerHTML=s.players.map((p,i)=>`<span class="ar-chip${i===s.turn&&!s.done?' on':''}" style="--c:${COLORS[i]}"><b>${esc(p.name)}</b>${ui.chip?ui.chip(p,s):p.score}</span>`).join('');
  $('ar-player').textContent=s.done?'Spiel beendet':s.players[s.turn].name+' ist dran';$('ar-dot').style.background=COLORS[s.turn];
  $('ar-darts').innerHTML=[0,1,2].map(i=>{const h=s.visit[i];return `<span class="${h?'set':''}">${h?esc(A.label(h)):'Dart '+(i+1)}</span>`;}).join('');
  root.querySelectorAll('[data-ar-mult]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.arMult===S.mult)));
@@ -526,13 +538,14 @@ function closeScreen(){const el=$('ar-screen');el.classList.remove('show');el.in
 function pickScreen(){
  S.mode='pick';
  showScreen(`<div class="ar-card"><h2>🕹️ Arcade</h2><p>Animierte Dart-Spiele mit Eingabe per Tastatur. Am Handy spielen oder mit „📺 Auf TV zeigen“ auf den Fernseher bringen.</p>
- <div class="ar-games">${Object.entries(A.GAMES).map(([k,v])=>`<button type="button" class="ar-game ar-g-${k}" data-ar-game="${k}"><span>${v.icon}</span><strong>${v.title}</strong><small>${k==='meteor'?'Schützt die Stadt':k==='race'?'Rennen um die Wette':'Knackt die Schlösser'}</small>${store.get('best.'+k,0)?`<em>Rekord ${store.get('best.'+k,0)}</em>`:''}</button>`).join('')}</div>
+ <div class="ar-games">${Object.entries(A.GAMES).map(([k,v])=>`<button type="button" class="ar-game ar-g-${k}" data-ar-game="${k}"><span>${v.icon}</span><strong>${v.title}</strong><small>${esc(v.tag||'')}</small>${store.get('best.'+k,0)?`<em>Rekord ${store.get('best.'+k,0)}</em>`:''}</button>`).join('')}</div>
  <button type="button" class="ar-link" data-ar="close">Zurück zur App</button></div>`);
 }
 function playersScreen(game){
- const names=store.get('names',['Du']);
+ const [lo,hi]=A.GAMES[game].players||[1,6];let names=store.get('names',['Du']).slice(0,hi);
+ while(names.length<lo)names.push('Spieler '+(names.length+1));
  showScreen(`<div class="ar-card"><h2>${A.GAMES[game].icon} ${A.GAMES[game].title}</h2><p class="ar-rules">${esc(A.GAMES[game].text)}</p>
-  <h3>Wer spielt mit? <small>(1–6)</small></h3><ol class="ar-names" id="ar-names">${names.map((n,i)=>`<li><input value="${esc(n)}" maxlength="24" aria-label="Spieler ${i+1}"><button type="button" class="ar-x" data-ar="del" aria-label="Spieler entfernen">✕</button></li>`).join('')}</ol>
+  <h3>Wer spielt mit? <small>(${lo===hi?lo:lo+'–'+hi})</small></h3><ol class="ar-names" id="ar-names">${names.map((n,i)=>`<li><input value="${esc(n)}" maxlength="24" aria-label="Spieler ${i+1}"><button type="button" class="ar-x" data-ar="del" aria-label="Spieler entfernen">✕</button></li>`).join('')}</ol>
   <button type="button" class="ar-link" data-ar="add">+ Spieler hinzufügen</button>
   <div class="ar-row"><button type="button" class="ar-secondary" data-ar="pick">Zurück</button><button type="button" class="ar-primary" data-ar="go" data-game="${game}">Los geht’s!</button></div></div>`);
 }
@@ -542,7 +555,7 @@ function endScreen(title,kind){
  setTimeout(()=>{if(S.state!==s||!s.done)return;
   Sound.fanfare();
   showScreen(`<div class="ar-card ar-end ${kind}"><h2>${title}</h2>${S.newBest&&!S.tv?'<p class="ar-best">🏆 Neuer Rekord auf diesem Gerät!</p>':''}
-   <ol class="ar-podium">${ranked.map((p,n)=>`<li style="--c:${COLORS[p.i]}"><span>${n===0?'🥇':n===1?'🥈':n===2?'🥉':n+1+'.'}</span><b>${esc(p.name)}</b><strong>${s.game==='race'?p.pos+' Felder':p.score+' Punkte'}</strong>${s.game==='safe'?`<small>${p.vaults} Tresore</small>`:''}</li>`).join('')}</ol>
+   <ol class="ar-podium">${ranked.map((p,n)=>`<li style="--c:${COLORS[p.i]}"><span>${n===0?'🥇':n===1?'🥈':n===2?'🥉':n+1+'.'}</span><b>${esc(p.name)}</b><strong>${UI[s.game]?.result?UI[s.game].result(p,s):p.score+' Punkte'}</strong>${UI[s.game]?.extra?`<small>${esc(UI[s.game].extra(p,s))}</small>`:''}</li>`).join('')}</ol>
    ${S.tv?'<p>Warte auf das nächste Spiel vom Handy …</p>':'<div class="ar-row"><button type="button" class="ar-secondary" data-ar="pick">Anderes Spiel</button><button type="button" class="ar-primary" data-ar="restart">Nochmal!</button></div>'}</div>`);S.newBest=false;},900);
 }
 
@@ -608,7 +621,7 @@ root.addEventListener('click',e=>{
  if(a==='tv'){if(S.tv)return;startCast();return;}
  if(a==='add'){const ol=$('ar-names');if(ol.children.length>=6)return;const li=document.createElement('li');li.innerHTML=`<input value="Spieler ${ol.children.length+1}" maxlength="24" aria-label="Spieler"><button type="button" class="ar-x" data-ar="del" aria-label="Spieler entfernen">✕</button>`;ol.append(li);li.querySelector('input').select();return;}
  if(a==='del'){const ol=$('ar-names');if(ol.children.length>1)b.closest('li').remove();return;}
- if(a==='go'){const names=readNames();if(!names.length){alert('Mindestens ein Spieler.');return;}store.set('names',names);start(b.dataset.game,names);return;}
+ if(a==='go'){const names=readNames(),[lo,hi]=A.GAMES[b.dataset.game].players||[1,6];if(names.length<lo||names.length>hi){alert(lo===hi?'Dieses Spiel ist für genau '+lo+' Spieler.':'Dieses Spiel braucht '+lo+' bis '+hi+' Spieler.');return;}store.set('names',names);start(b.dataset.game,names);return;}
 });
 document.addEventListener('keydown',e=>{
  if(root.hidden||S.tv||e.target.closest('input,select,textarea'))return;

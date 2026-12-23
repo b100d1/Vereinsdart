@@ -40,6 +40,15 @@ body.ar-open{overflow:hidden}
 .ar-g-meteor{background:linear-gradient(120deg,#2a0f4a,#5a1b3d 60%,#a8402a)}
 .ar-g-race{background:linear-gradient(120deg,#0f3a1f,#1d5d34 55%,#2b6aa8)}
 .ar-g-safe{background:linear-gradient(120deg,#272c36,#454d5a 55%,#8a6a1a)}
+.ar-g-invasion{background:linear-gradient(120deg,#0c1a3a,#1a3a6a 55%,#3a8a3a)}
+.ar-g-fireworks{background:linear-gradient(120deg,#0d0b2e,#3a1a6a 55%,#c2407a)}
+.ar-g-dragon{background:linear-gradient(120deg,#2a0a10,#7a1a1f 55%,#d8641a)}
+.ar-g-fishing{background:linear-gradient(120deg,#0b5a86,#1aa0c2 55%,#2a9a7a)}
+.ar-g-bomb{background:linear-gradient(120deg,#1a1d24,#4a3420 55%,#c23a2a)}
+.ar-g-tower{background:linear-gradient(120deg,#2a4a8a,#e87a8a 55%,#ffb85a)}
+.ar-g-tug{background:linear-gradient(120deg,#3a7ae2,#5aa83a 50%,#e23a3a)}
+.ar-g-battleship{background:linear-gradient(120deg,#04121f,#0f4a6e 55%,#3a9a8a)}
+
 .ar-names{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .ar-names li{display:flex;gap:6px}
 .ar-names input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid #2a3552;background:#0a101c;color:#fff;font-size:16px}
@@ -119,6 +128,15 @@ body.ar-open{overflow:hidden}
 #tr-modes .tr-mode.tr-arcade{background:linear-gradient(140deg,#2a0f4a,#14304a);border-color:#4b3a7a;color:#fff}
 #tr-modes .tr-mode.tr-arcade[data-arcade=race]{background:linear-gradient(140deg,#0f3a1f,#1b3d5e)}
 #tr-modes .tr-mode.tr-arcade[data-arcade=safe]{background:linear-gradient(140deg,#30343d,#5a4614)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=invasion]{background:linear-gradient(140deg,#0c1a3a,#1a3a6a)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=fireworks]{background:linear-gradient(140deg,#0d0b2e,#3a1a6a)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=dragon]{background:linear-gradient(140deg,#2a0a10,#7a1a1f)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=fishing]{background:linear-gradient(140deg,#0b5a86,#1aa0c2)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=bomb]{background:linear-gradient(140deg,#1a1d24,#4a3420)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=tower]{background:linear-gradient(140deg,#2a4a8a,#e87a8a)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=tug]{background:linear-gradient(140deg,#3a7ae2,#5aa83a)}
+#tr-modes .tr-mode.tr-arcade[data-arcade=battleship]{background:linear-gradient(140deg,#04121f,#0f4a6e)}
+
 @media (prefers-reduced-motion:reduce){#arcade *{animation:none!important;transition:none!important}}
 #arcade.ar-idle .ar-pad,#arcade.ar-idle .ar-chips{display:none}
 #arcade.ar-idle{grid-template-rows:auto minmax(0,1fr)!important;grid-template-columns:1fr!important}

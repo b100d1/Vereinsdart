@@ -11,6 +11,9 @@ const GAMES={
  safe:{title:'Tresorknacker',icon:'🔐',players:[1,6],text:'Jeder Tresor hat drei Schlösser mit Zahl und Pflicht-Ring (S, D oder T, höher geht immer). Alle drei offen: Tresor geknackt, nächster wird schwerer. Daneben treffen erhöht den Alarm, bei 100 % ist der Tresor weg. 10 Runden, meiste Beute gewinnt.'}
 };
 const METEOR_ROWS=6,TRACK=40,ROUNDS=10;
+// Weitere Spiele melden sich mit register() an (arcade-core2.js)
+const EXT={};
+function register(key,def){EXT[key]=def;GAMES[key]=def.info;}
 
 // Zufall mit Startwert (mulberry32), Zustand als Zahl im Spielstand
 function rand(s){let t=(s.rng=(s.rng+0x6D2B79F5)>>>0);t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;}
@@ -25,12 +28,14 @@ const score=h=>h.base*h.mult;
 function create(game,names,seed=1){
  if(!GAMES[game])throw Error('Unbekanntes Spiel');
  const list=(names||[]).map(n=>String(n||'').trim().slice(0,24)).filter(Boolean);
- if(!list.length||list.length>6)throw Error('1 bis 6 Spieler');
+ const [lo,hi]=GAMES[game].players||[1,6];
+ if(list.length<lo||list.length>hi)throw Error(lo===hi?lo+' Spieler':lo+' bis '+hi+' Spieler');
  const s={v:1,game,seed:seed>>>0,rng:seed>>>0,round:1,turn:0,visit:[],done:false,winners:[],ev:0,
   players:list.map((name,i)=>({name,score:0,color:i}))};
  if(game==='meteor'){s.shield=100;s.meteors=[];s.nextId=1;s.saved=false;for(let r=0;r<3;r++)spawnMeteor(s,r);}
  if(game==='race'){s.players.forEach(p=>{p.pos=0;p.boosts=0;});s.turbo=1+pick(s,20);}
  if(game==='safe')s.players.forEach(p=>{p.level=1;p.vaults=0;p.alarm=0;p.vault=newVault(s,1);});
+ if(EXT[game])EXT[game].init(s,KIT);
  return s;
 }
 
@@ -112,6 +117,8 @@ function dart(s,h){
  if(s.game==='meteor')meteorDart(s,h,ev);
  if(s.game==='race')raceDart(s,h,ev);
  if(s.game==='safe')safeDart(s,h,ev);
+ if(EXT[s.game])EXT[s.game].dart(s,h,ev,KIT);
+ if(s.finish){s.visit=[];finish(s,ev);s.ev++;return ev;}
  if(s.visit.length===3)endVisit(s,ev);
  s.ev++;
  return ev;
@@ -119,15 +126,21 @@ function dart(s,h){
 function endVisit(s,ev){
  let over=false;
  if(s.game==='meteor')over=meteorVisitEnd(s,ev);
+ const X=EXT[s.game];if(X&&X.visitEnd)over=X.visitEnd(s,ev,KIT)||over;
  s.visit=[];s.turn++;
  if(s.turn>=s.players.length){s.turn=0;s.round++;
   if(s.game==='race'){if(s.players.some(p=>p.pos>=TRACK))over=true;else{s.turbo=1+pick(s,20);ev.push({type:'turbo',n:s.turbo});}}
   if(s.game==='meteor'&&!over&&s.round>ROUNDS){s.saved=true;s.players.forEach(p=>p.score+=100);over=true;}
   if(s.game==='safe'&&s.round>ROUNDS)over=true;
+  if(X&&!over)over=X.roundEnd?X.roundEnd(s,ev,KIT):s.round>(X.rounds||ROUNDS);
  }
- if(over){s.done=true;const best=Math.max(...s.players.map(p=>p.score));s.winners=s.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0);
-  ev.push({type:'over',winners:s.winners,saved:!!s.saved});}
+ if(over)finish(s,ev);
  else ev.push({type:'turn',player:s.turn,round:s.round});
+}
+function finish(s,ev){
+ const X=EXT[s.game];s.done=true;const best=Math.max(...s.players.map(p=>p.score));
+ s.winners=X&&X.winners?X.winners(s):s.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0);
+ ev.push({type:'over',winners:s.winners,saved:!!s.saved});
 }
 // Stand aus Startwert und Eingaben neu berechnen (für „Zurück“ und den TV)
 function replay(game,names,seed,inputs){
@@ -135,6 +148,7 @@ function replay(game,names,seed,inputs){
  for(const [b,m] of inputs||[]){if(s.done)break;last=dart(s,{base:b,mult:m});}
  return {state:s,last};
 }
-root.dartArcadeCore={GAMES,RING,METEOR_ROWS,TRACK,ROUNDS,hit,label,score,create,dart,replay};
+const KIT={rand,pick,ROUNDS,RING,score,label};
+root.dartArcadeCore={register,KIT,EXT,GAMES,RING,METEOR_ROWS,TRACK,ROUNDS,hit,label,score,create,dart,replay};
 if(typeof module!=='undefined')module.exports=root.dartArcadeCore;
 })(typeof window!=='undefined'?window:globalThis);
