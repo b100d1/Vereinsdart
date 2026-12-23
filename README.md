@@ -1,3 +1,6 @@
+## 0.65 – Arcade: Meteorhagel, Dart-Rallye, Tresorknacker
+Siehe docs/UPDATE-0.65.txt. Keine Migration.
+
 ## 0.64 – Statistik & Entwicklung
 Siehe docs/UPDATE-0.64.txt. Migration supabase/0.64-dart_stats.sql.
 
