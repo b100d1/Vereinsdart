@@ -468,7 +468,7 @@ K.register('tower',{
   if(e.type==='build'){const v=K.S.vis['t'+e.player]||(K.S.vis['t'+e.player]={wob:0,drop:0});v.drop=H*.5;
    setTimeout(()=>{const x=v.x||W/2,y=gy-s.players[e.player].height*(K.S.vis.tower?.scale||20);burst(x,y,14,{kind:'smoke',colors:['#d8c8b0'],min:1,max:3,g:-.01,s0:u*.015,s1:u*.03,life:.8});tone(140,60,.2,'sine',.25);noise(.15,.3,800);
     if(e.kind==='gold'||e.kind==='crystal'){burst(x,y,24,{kind:'glow',colors:e.kind==='gold'?['#ffe27a','#ffffff']:['#a8f4ff','#ffffff'],min:2,max:7,s0:u*.006,s1:u*.014,life:.8});}},250);
-   pop(v.x||W/2,(v.top||H*.4)-u*.05,'+'+e.floors+(e.floors>=4?' Stockwerke':''),e.kind==='gold'?'#ffe27a':'#ffffff',e.floors>=4?1.3:1);}
+   pop(v.x||W/2,(v.top||H*.4)-u*.05,'+'+e.floors,e.kind==='gold'?'#ffe27a':'#ffffff',e.floors>=4?1.3:1);}
   if(e.type==='wobble'){tone(220,180,.3,'triangle',.06);const v=K.S.vis['t'+e.player];pop(v?.x||W/2,(v?.top||H*.4)-u*.05,e.n===2?'Wackelt gefährlich!':'wackel …','#ffd23f',.9);}
   if(e.type==='collapse'){const v=K.S.vis['t'+e.player]||{};const x=v.x||W/2;const y=v.top||H*.4;
    burst(x,y+u*.1,40+e.lost*3,{kind:'debris',colors:['#a8b0ba','#c08a52','#6cb8ff','#5f6873'],min:3,max:10,up:3,g:.35,s0:u*.012,s1:u*.03,life:1.6,shrink:false});
