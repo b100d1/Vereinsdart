@@ -1,4 +1,4 @@
-## 0.65 – Arcade: Meteorhagel, Dart-Rallye, Tresorknacker
+## 0.65 – Arcade: Meteorhagel, Dart-Rallye, Tresorknacker (0.65.1: neue Grafik)
 Siehe docs/UPDATE-0.65.txt. Keine Migration.
 
 ## 0.64 – Statistik & Entwicklung

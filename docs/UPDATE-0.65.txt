@@ -37,3 +37,15 @@ TECHNIK
 • Neue Dateien: arcade-core.js (Regeln), arcade.js (Grafik, Ton, TV), css/arcade.css.
 • Keine Datenbank-Änderung. Die TV-Kopplung nutzt Supabase-Realtime-Broadcast (keine Tabellen).
 • Tests: verification/arcade.cjs.
+
+0.65.1 – Neue Grafik
+• Meteorhagel: Nebel-Sternenhimmel mit Ringplanet, drehende Meteore mit glühenden Rissen und
+  Feuerschweif, Explosionen mit Druckwelle, Funken, Trümmern und Rauch, Mehrfach-Laser bei Double/
+  Triple, schwenkendes Geschütz, Stadt in drei Ebenen mit Wabenschild.
+• Dart-Rallye: Rennstrecke mit Asphalt, Curbs, Kiesbett, Bäumen, Feldschildern und Startboxen,
+  detaillierte Autos mit Scheinwerfern, Nitro-Flammen, Abgasrauch, Dreher mit Qualm, Führungskrone,
+  Neon-Anzeigetafel für die Turbo-Zahl, Konfetti im Ziel.
+• Tresorknacker: Tresorraum mit Lichtkegel, gebürstete Stahltür, die sich am Scharnier öffnet und
+  Goldbarren freigibt, Riegel fahren je geöffnetem Schloss ein, Zahlenscheiben drehen sich,
+  Münzfontäne, Rundumleuchte und Laserschranken je nach Alarmstufe.
+• Behoben: Tresor, der mit dem dritten Dart geknackt wurde, ging sofort wieder zu (keine Animation).
