@@ -1,4 +1,8 @@
-# VereinsDart Pro 0.70 – Arcade-Challenge auf der Startseite, XP und Dart-Coins für Teilnahme und Podium
+# VereinsDart Pro 0.71 – Winter-Paket (Checkout-Trainer, Vereinsmeisterschaft, Live-Ticker, Abzeichen, Rückblick, Arcade-Duell, Silvester)
+
+Siehe docs/UPDATE-0.71.txt.
+
+## VereinsDart Pro 0.70 – Arcade-Challenge auf der Startseite, XP und Dart-Coins für Teilnahme und Podium
 
 ## VereinsDart Pro 0.69 – Arcade-Bestenliste und Wochen-Challenge (gleiche Partie für alle, 5 Versuche, nachgerechnete Ergebnisse)
 

@@ -10,7 +10,7 @@ function sub(title,id){const d=document.createElement('details');d.className='tr
 const settingsBox=setup.querySelector('.settings-box'),modes=$('tr-modes'),x01=$('tr-x01'),go=$('tr-go'),rules=$('tr-rules'),classic=$('tr-classic');
 const note=settingsBox&&[...settingsBox.querySelectorAll('.tr-note')][0];
 if(settingsBox&&modes&&x01&&go){
-  const start=document.createElement('div');start.className='tr-start';start.append(x01,go);
+  const start=document.createElement('div');start.className='tr-start';start.append(x01);if($('tr-co'))start.append($('tr-co'));start.append(go);
   modes.after(start);
   const rulesSub=sub('📖 Regeln des Modus');rulesSub.b.append(rules);start.after(rulesSub.d);
   const crew=sub('👥 Mitspieler & Bots','tr-crew');

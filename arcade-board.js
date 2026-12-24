@@ -51,8 +51,9 @@ G.hooks.done.push(e=>{
  if(!member()){G.note('Tipp: Angemeldet kommen deine Solo-Spiele in die Vereins-Bestenliste.');return;}
  const p=e.state.players[0];
  saveQueue([...queue(),{id:crypto.randomUUID(),game:e.game,seed:e.seed>>>0,inputs:e.inputs,score:p.score,challenge:e.challenge}]);
- G.note(e.challenge?'⏳ Wertung für die Wochen-Challenge wird gespeichert …':'⏳ Wird in der Vereins-Bestenliste gespeichert …');
+ if(!G.state.versus)G.note(e.challenge?'⏳ Wertung für die Wochen-Challenge wird gespeichert …':'⏳ Wird in der Vereins-Bestenliste gespeichert …');
  flush().then(async r=>{
+  if(G.state.versus){renderHome();return;} // im Duell zeigt arcade-versus.js das Ergebnis
   if(r&&r.error){G.note('⚠️ '+r.error);return;}
   if(!r){G.note('📶 Offline – wird gespeichert, sobald du wieder online bist.');return;}
   const d=await load(true).catch(()=>null);

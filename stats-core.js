@@ -6,7 +6,7 @@
 const DAY=86400000;
 const MODES={x01:['301 / 501 / 701','Ø Average',1],high:['Highscore','Ø Average',1],bermuda:['Bermuda','Punkte',1],
  bobs:['Bob’s 27','Punkte',1],shanghai:['Shanghai','Punkte',1],balloons:['Ballon-Challenge','Punkte',1],
- clock:['Around the Clock','Trefferquote %',1],doubles:['Doppel-Runde','Trefferquote %',1],cricket:['Cricket','Marks je Runde',1]};
+ clock:['Around the Clock','Trefferquote %',1],doubles:['Doppel-Runde','Trefferquote %',1],cricket:['Cricket','Marks je Runde',1],checkout:['Checkout-Trainer','Checkout-Quote %',1]};
 const MIN_DARTS=45; // für eine Aussage je Zeitraum: mindestens 15 Aufnahmen
 
 // Einheiten mit Average: {t, darts, points, src:'turnier'|'training'}
@@ -81,6 +81,7 @@ function summarize(state,index){
  else if(m==='clock'||m==='doubles'){const hits=Math.min(21,p.target-1);value=100*hits/p.darts;extra={targets:hits};}
  else if(m==='cricket'){const marks=Object.values(p.marks||{}).reduce((a,b)=>a+b,0);value=marks/(p.darts/3);extra={marks};}
  else if(['bermuda','bobs','shanghai','balloons'].includes(m))value=p.score;
+ else if(m==='checkout'){value=p.tries?100*p.checks/p.tries:0;extra={checks:p.checks,tries:p.tries,points:p.score,best:p.best||0,range:state.range};}
  else return null;
  const won=state.winners?.includes(index);
  return {mode:m,darts:p.darts,value:r(value),extra:{...extra,won:!!won,players:state.players.length}};

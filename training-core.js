@@ -12,6 +12,7 @@ const modes={
  shanghai:['Shanghai','Sieben Runden auf 1 bis 7. Nur die Rundenzahl zählt. Single + Double + Triple in derselben Aufnahme gewinnt sofort. Sonst gewinnt nach Runde 7 die höchste Punktzahl.'],
  high:['Highscore','Zehn Runden mit je drei Darts. Alle Punkte zählen. Höchste Summe gewinnt; Gleichstand ist unentschieden.'],
  bermuda:['Bermuda','13 Runden auf 12, 13, 14, ein beliebiges Doppel, 15, 16, 17, ein beliebiges Triple, 18, 19, 20, Bull und Bullseye. Treffer auf das Rundenziel zählen ihren Wert (Bull-Runde: Bull und Bullseye je 25; Bullseye-Runde: nur Bullseye, 50). Ohne Treffer in der Aufnahme wird der Punktestand halbiert (abgerundet). Höchste Summe gewinnt.'],
+ checkout:['Checkout-Trainer','Zehn Runden mit Checkouts, für alle dieselben (Bereich wählbar). Jeder hat pro Checkout eine Aufnahme mit drei Darts, Double Out. Gecheckt: der Checkout-Wert zählt als Punkte. Überworfen oder nicht gecheckt: 0 Punkte. Der Weg-Vorschlag zeigt, wie Profis es spielen. Höchste Summe gewinnt.'],
  balloons:['Ballon-Challenge','Zehn Runden auf wechselnde, für alle gleiche Ziele. Ein Treffer auf die Zielzahl lässt einen Ballon platzen: Single 1, Double 2, Triple 3 Punkte. Höchste Summe gewinnt.']
 };
 function hit(base,mult=1){if(!Number.isInteger(base)||![0,25,...ring].includes(base)||![1,2,3].includes(mult)||(base===25&&mult===3))throw Error('Ungültiger Dart');return {base,mult:base?mult:1,score:base*mult,label:!base?'Miss':base===25?(mult===2?'Bullseye':'Bull'):['','S','D','T'][mult]+base};}
@@ -39,12 +40,21 @@ function botVisit(rest,avg,finish,rng=Math.random,start=501,overrideMean){
 }
 function create(mode,players,options={}){if(!modes[mode]||!players.length||players.every(p=>p.bot))throw Error('Mindestens einen menschlichen Spieler auswählen.');
  const start=[301,501,701,1001].includes(options.start)?options.start:501,bo=Math.max(1,Math.min(99,options.bestOf||3));
- return {version:1,mode,start,bestOf:bo,finish:options.finish==='straight'?'straight':'double',round:1,turn:0,visit:[],done:false,winners:[],message:'',leg:1,
- players:players.map(p=>({...p,avg:Math.max(20,Math.min(120,+p.avg||60)),score:mode==='x01'?start:mode==='bobs'?27:0,target:1,marks:{},darts:0,total:0,legs:0,attempts:0,made:0})),balloons:[3,17,8,20,5,14,11,19,7,16]};}
+ return {version:1,mode,start,bestOf:bo,finish:mode==='checkout'?'double':options.finish==='straight'?'straight':'double',range:RANGES[options.range]?options.range:'mixed',checkouts:mode==='checkout'?checkouts(options.range,options.rng):null,round:1,turn:0,visit:[],done:false,winners:[],message:'',leg:1,
+ players:players.map(p=>({...p,avg:Math.max(20,Math.min(120,+p.avg||60)),score:mode==='x01'?start:mode==='bobs'?27:0,target:1,marks:{},darts:0,total:0,legs:0,attempts:0,made:0,checks:0,tries:0,rest:0})),balloons:[3,17,8,20,5,14,11,19,7,16]};}
+const BOGEY=[159,162,163,165,166,168,169];
+const RANGES={easy:[2,40],mid:[41,80],hard:[81,170],mixed:[2,170]};
+function checkouts(range,rng=Math.random){const [lo,hi]=RANGES[range]||RANGES.mixed,out=[];
+ while(out.length<10){const n=lo+Math.floor(rng()*(hi-lo+1));if(BOGEY.includes(n)||out.includes(n)&&hi-lo>12)continue;if(range==='mixed'&&out.length<3&&n>60)continue;out.push(n);}
+ if(range==='mixed')out.sort((a,b)=>a-b);return out;}
 function winner(s,indices){s.done=true;s.winners=indices;}
-function endRound(s){s.visit=[];s.turn++;if(s.turn===s.players.length){s.turn=0;s.round++;}const max={bobs:21,shanghai:7,high:10,balloons:10,bermuda:13}[s.mode];if(max&&s.round>max){const best=Math.max(...s.players.map(p=>p.score));winner(s,s.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0));}}
+function endRound(s){s.visit=[];s.turn++;if(s.turn===s.players.length){s.turn=0;s.round++;}const max={bobs:21,shanghai:7,high:10,balloons:10,bermuda:13,checkout:10}[s.mode];if(max&&s.round>max){const best=Math.max(...s.players.map(p=>p.score));winner(s,s.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0));}}
 function dart(s,h){if(s.done)throw Error('Training beendet');h=hit(h.base,h.mult);const p=s.players[s.turn];if(!s.visit.length)s.visitStart=p.score;s.message='';s.visit.push(h);p.darts++;
  if(s.mode==='x01'){const r=p.score-h.score;if(r<0||s.finish==='double'&&(r===1||r===0&&h.mult!==2)){p.score=s.visitStart;p.total-=s.visit.slice(0,-1).reduce((a,b)=>a+b.score,0);p.darts+=3-s.visit.length;s.message='Überworfen';endRound(s);return s;}p.score=r;p.total+=h.score;if(r===0){p.legs++;s.message=p.name+' gewinnt das Leg';if(p.legs>=Math.floor(s.bestOf/2)+1||s.leg>=s.bestOf){const best=Math.max(...s.players.map(p=>p.legs));winner(s,s.players.map((p,i)=>p.legs===best?i:-1).filter(i=>i>=0));}else{s.leg++;s.players.forEach(p=>p.score=s.start);s.turn=(s.leg-1)%s.players.length;s.visit=[];}return s;}}
+ else if(s.mode==='checkout'){const t=s.checkouts[s.round-1];if(s.visit.length===1)p.rest=t;const r=p.rest-h.score;
+  if(r<0||r===1||r===0&&h.mult!==2){p.rest=t;p.tries++;p.lastCo=false;p.darts+=3-s.visit.length;s.message='Überworfen';endRound(s);return s;}
+  p.rest=r;if(r===0){p.score+=t;p.checks++;p.tries++;p.lastCo=true;p.best=Math.max(p.best||0,t);s.message='Checkout '+t+'!';endRound(s);return s;}
+  if(s.visit.length===3){p.tries++;p.lastCo=false;s.message='Nicht gecheckt';}}
  else if(s.mode==='clock'||s.mode==='doubles'){const n=p.target===21?25:p.target;if(h.base===n&&(s.mode==='clock'||h.mult===2)){p.target++;s.message='Treffer!';if(p.target===22)winner(s,[s.turn]);}}
  else if(s.mode==='cricket'){if(targets.includes(h.base)){const before=p.marks[h.base]||0,extra=Math.max(0,before+h.mult-3);p.marks[h.base]=Math.min(3,before+h.mult);if(s.players.some((q,i)=>i!==s.turn&&(q.marks[h.base]||0)<3))p.score+=extra*h.base;}if(targets.every(n=>p.marks[n]===3)&&s.players.every(q=>q.score<=p.score))winner(s,[s.turn]);}
  else if(s.mode==='high')p.score+=h.score;
@@ -54,6 +64,7 @@ function dart(s,h){if(s.done)throw Error('Training beendet');h=hit(h.base,h.mult
  else if(s.mode==='bobs'&&s.visit.length===3){const n=s.round===21?25:s.round,count=s.visit.filter(h=>h.base===n&&h.mult===2).length;p.score+=count?count*n*2:-n*2;}
  if(!s.done&&s.visit.length===3)endRound(s);return s;}
 function botDarts(s,rng=Math.random){const p=s.players[s.turn];if(s.mode==='x01')return botVisit(p.score,p.avg,s.finish,rng,s.start).details;
+ if(s.mode==='checkout')return botVisit(s.visit.length?p.rest:s.checkouts[s.round-1],p.avg,'double',rng,501).details.slice(0,3-s.visit.length);
  const temp=JSON.parse(JSON.stringify(s)),out=[];const turn=s.turn,round=s.round;
  while(out.length<3&&!temp.done&&temp.turn===turn&&temp.round===round){const q=temp.players[turn];let base,mult=1;
  if(s.mode==='clock'||s.mode==='doubles'){base=q.target===21?25:q.target;mult=s.mode==='doubles'?2:1;}
@@ -63,6 +74,6 @@ function botDarts(s,rng=Math.random){const p=s.players[s.turn];if(s.mode==='x01'
  else if(s.mode==='shanghai'){base=s.round;mult=[1,2,3].find(m=>!temp.visit.some(h=>h.base===base&&h.mult===m))||3;}
  else if(s.mode==='cricket'){base=targets.find(n=>(q.marks[n]||0)<3)||targets.find(n=>s.players.some(r=>(r.marks[n]||0)<3))||20;mult=base===25?2:3;}
  const h=s.mode==='high'?scoring(p.avg,rng):aimed(base,mult,p.avg,rng);out.push(h);dart(temp,h);}return out;}
-root.dartTrainingCore={modes,targets,hit,hits,doubleRate,aimed,botVisit,create,dart,botDarts,scoring};
+root.dartTrainingCore={RANGES,BOGEY,checkouts,modes,targets,hit,hits,doubleRate,aimed,botVisit,create,dart,botDarts,scoring};
 if(typeof module!=='undefined')module.exports=root.dartTrainingCore;
 })(typeof window!=='undefined'?window:globalThis);

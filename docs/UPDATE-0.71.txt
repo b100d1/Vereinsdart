@@ -1,0 +1,24 @@
+VereinsDart Pro 0.71 – Das große Winter-Paket
+
+NEU
+1. Checkout-Trainer (Training): 10 Checkouts, Bereich wählbar (gemischt / 2–40 / 41–80 / 81–170).
+   Pro Checkout eine Aufnahme mit 3 Darts, Double Out. Weg-Vorschlag, Checkout-Quote in der Statistik.
+2. Vereinsmeisterschaft: Saisontabelle mit Punkten je Spieltag (Teilnahme +1, Sieg +3, Remis +1,
+   Tagessieger +2), Auf-/Abstiegspfeile, Karte auf der Startseite, Vollbild-Tabelle und TV-Knopf „🏆 Tabelle“.
+3. Live-Ticker: Alle laufenden Spiele des Vereinsabends live auf dem Handy, auch für Gäste.
+   „Link für zuhause“ teilt die Seite (…/#live).
+4. Abzeichen: 16 Abzeichen in Bronze/Silber/Gold (Turnier, Training, Arcade, Verein), Feier-Einblendung
+   bei neuen Stufen, Sammlung auf der Startseite.
+5. Monats- und Jahresrückblick als Story (wie bei Instagram): Vereinszahlen, Spieler des Monats,
+   Auszeichnungen, „Und du“ – als Bild teilbar. In der Statistik, am Monatsanfang auch auf der Startseite.
+6. Arcade-Duell online: Code oder WhatsApp-Link schicken, beide spielen zuhause dieselbe Partie,
+   der Punktestand des Gegners läuft live mit.
+7. Silvester-Modus: am 31.12. ab 17 Uhr automatisch (TV-Knopf „Silvester“), Countdown,
+   Feuerwerk um Mitternacht und bei jedem Turniersieg, Vorlage „🎆 Silvester-Turnier“.
+
+SUPABASE
+supabase/0.71-checkout_trainer.sql – erlaubt den Modus „checkout“ in der Trainingsstatistik.
+Ohne die Migration funktioniert alles, nur Checkout-Trainings werden nicht in die Statistik übernommen.
+
+NETLIFY
+Den kompletten Ordner (ZIP entpacken) hochladen. Die App aktualisiert sich selbst (Service-Worker 071).

@@ -50,7 +50,8 @@ root.innerHTML=`
 document.body.append(root);
 const canvas=$('ar-canvas'),g=canvas.getContext('2d');
 
-const hooks={done:[],pick:[]};
+const hooks={done:[],pick:[],dart:[],start:[]};
+const fire=(k,v)=>hooks[k].forEach(f=>{try{f(v);}catch(e){console.warn(e);}});
 const S={challenge:false,lbNote:'',game:null,names:['Du'],seed:1,inputs:[],state:null,mult:1,mode:'pick',tv:false,cast:null,remote:null,shake:0,flash:null,fx:[],pops:[],vis:{},t0:performance.now(),frame:0,screen:''};
 
 // ---------- Zeichenfläche ----------
@@ -501,18 +502,18 @@ function apply(events){
 }
 function rebuild(){const r=A.replay(S.game,S.names,S.seed,S.inputs);S.state=r.state;return r.last;}
 function start(game,names,seed=(Math.random()*2**32)>>>0,opts={}){
- S.challenge=!!opts.challenge;S.lbNote='';S.game=game;S.names=names;S.seed=seed;S.inputs=[];S.vis={};S.fx=[];S.pops=[];S.mult=1;
+ S.challenge=!!opts.challenge;S.versus=opts.versus||null;S.lbNote='';S.game=game;S.names=names;S.seed=seed;S.inputs=[];S.vis={};S.fx=[];S.pops=[];S.mult=1;
  rebuild();S.mode='play';closeScreen();renderUI();resize();run();
- banner(A.GAMES[game].title+' · Los geht’s!','good');Sound.fanfare();broadcast();
+ banner(A.GAMES[game].title+' · Los geht’s!','good');Sound.fanfare();broadcast();fire('start',S);
 }
 function throwDart(base){
  if(!S.state||S.state.done||S.tv)return;
  const mult=base===0?1:base===25?Math.min(2,S.mult):S.mult;
  let ev;try{ev=A.dart(S.state,{base,mult});}catch(_){return;}
- S.inputs.push([base,mult]);S.mult=1;Sound.key();apply(ev);renderUI();broadcast();
+ S.inputs.push([base,mult]);S.mult=1;Sound.key();apply(ev);renderUI();broadcast();fire('dart',S);
  if(S.state.done)saveHighscore();
 }
-function undo(){if(!S.inputs.length||S.tv)return;S.inputs.pop();const was=S.state.done;rebuild();S.vis={};if(was)closeScreen();renderUI();broadcast();banner('Letzter Dart zurückgenommen');}
+function undo(){if(!S.inputs.length||S.tv)return;S.inputs.pop();const was=S.state.done;rebuild();S.vis={};if(was)closeScreen();renderUI();broadcast();fire('dart',S);banner('Letzter Dart zurückgenommen');}
 function relevant(){ // Zahlen, die gerade etwas bringen (Tasten leuchten)
  const s=S.state;if(!s||s.done)return new Set();
  try{return new Set(UI[s.game]?.hot?.(s)||[]);}catch(_){return new Set();}
@@ -620,7 +621,7 @@ root.addEventListener('click',e=>{
  if(a==='closescreen'){closeScreen();return;}
  if(a==='pick'){if(S.tv)return;pickScreen();return;}
  if(a==='rules'&&S.state){showScreen(`<div class="ar-card"><h2>${A.GAMES[S.game].icon} Regeln</h2><p class="ar-rules">${esc(A.GAMES[S.game].text)}</p><button type="button" class="ar-primary" data-ar="closescreen">Weiter</button></div>`);return;}
- if(a==='restart'&&S.game&&!S.tv){if(S.state&&!S.state.done&&S.inputs.length&&!confirm(S.challenge?'Neu starten? Ein abgebrochener Versuch zählt nicht.':'Neu starten?'))return;if(S.challenge)start(S.game,S.names,S.seed,{challenge:true});else start(S.game,S.names);return;}
+ if(a==='restart'&&S.game&&!S.tv){if(S.state&&!S.state.done&&S.inputs.length&&!confirm(S.challenge?'Neu starten? Ein abgebrochener Versuch zählt nicht.':'Neu starten?'))return;if(S.versus){alert('Im Online-Duell gibt es keinen Neustart – die Partie zählt so, wie sie ist.');return;}if(S.challenge)start(S.game,S.names,S.seed,{challenge:true});else start(S.game,S.names);return;}
  if(a==='tv'){if(S.tv)return;startCast();return;}
  if(a==='add'){const ol=$('ar-names');if(ol.children.length>=6)return;const li=document.createElement('li');li.innerHTML=`<input value="Spieler ${ol.children.length+1}" maxlength="24" aria-label="Spieler"><button type="button" class="ar-x" data-ar="del" aria-label="Spieler entfernen">✕</button>`;ol.append(li);li.querySelector('input').select();return;}
  if(a==='del'){const ol=$('ar-names');if(ol.children.length>1)b.closest('li').remove();return;}
@@ -651,7 +652,7 @@ function tvControl(){
 }
 trainingTiles();tvControl();setTimeout(()=>{trainingTiles();tvControl();},1500);
 if(/^#arcade-tv=([A-Za-z0-9]{6})$/.test(location.hash))setTimeout(()=>joinTv(location.hash.slice(11)),800);
-window.dartArcade={open:openPicker,show:open,start,joinTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
+window.dartArcade={open:openPicker,show:open,client,makeCode,root,start,joinTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
  resultText:(game,p,s)=>UI[game]?.result?UI[game].result(p,s):p.score+' Punkte',
  note(t){S.lbNote=t;const el=$('ar-lb-note');if(el)el.textContent=t;}};
 })();
