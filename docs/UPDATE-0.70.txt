@@ -1,0 +1,24 @@
+VereinsDart Pro 0.70 – Arcade-Challenge auf der Startseite, mit XP und Dart-Coins
+====================================================================================
+
+NEU
+• Die Wochen-Challenge steht jetzt groß auf der Startseite, direkt unter „Meine Partie“:
+  Spiel der Woche, Restzeit, wer führt, dein Platz, deine übrigen Versuche und die Preise.
+  Mit „▶️ Challenge spielen“ geht es sofort los, „🏆 Bestenliste“ öffnet die Rangliste.
+• Ohne Anmeldung lädt die Karte zum Mitmachen ein.
+
+BELOHNUNGEN (kommen wie gewohnt in deinen Spind)
+• 🎟️ Mitmachen: erster gewerteter Versuch der Woche = +30 XP und +10 Dart-Coins
+• 🥇 Platz 1 am Wochenende = +150 XP und +60 Dart-Coins
+• 🥈 Platz 2 = +100 XP und +40 Dart-Coins
+• 🥉 Platz 3 = +60 XP und +25 Dart-Coins
+Die Platzierungen werden am Sonntag um 24 Uhr festgeschrieben. Ab Montag stehen die Coins
+im Spind. Auf der Startseite erscheint dann „🎉 Letzte Woche Platz 1 … gutgeschrieben!“.
+Am Spielende siehst du sofort deine Belohnung und welchen Preis dein Platz gerade bringen würde.
+
+TECHNIK
+• arcade-board.js, arcade.js und css/arcade.css angepasst
+• Supabase: supabase/0.70-arcade_rewards.sql
+  – dart_rewards.balance() rechnet die Arcade-Belohnungen mit ein
+  – neue Funktion dart_rewards.arcade_podium()
+  – dart_arcade() meldet Preise und Belohnung

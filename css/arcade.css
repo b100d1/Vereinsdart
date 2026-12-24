@@ -169,3 +169,28 @@ body.ar-open{overflow:hidden}
 .ar-lb-empty{text-align:center;padding:16px 0;color:#8fa0b8!important}
 .ar-lb-last{margin-top:12px!important;font-size:13px;color:#ffd23f!important}
 .ar-lb-note{color:#b7ed65!important;font-weight:700;min-height:1em;font-size:14px}
+/* 0.70 Belohnungen und Startseiten-Karte */
+.ar-prizes{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.ar-prize{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#0d1424;border:1px solid #2e3a58;color:#e9f0fb;white-space:nowrap}
+.ar-prize b{display:inline!important;font-size:13px!important;color:inherit!important}
+.ar-prize.p1{border-color:#ffd23f;background:linear-gradient(90deg,rgba(255,210,63,.22),#0d1424);color:#ffe58a}
+.ar-prize.p2{border-color:#c6d2e3;color:#e3ebf6}
+.ar-prize.p3{border-color:#d9935a;color:#f3c39b}
+.ar-prize.pj{border-style:dashed;color:#b7ed65}
+.home-arcade{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:16px;align-items:flex-start;margin:0 0 16px;padding:clamp(16px,4vw,26px);border-radius:22px;border:1px solid rgba(255,210,63,.55);background:#10172a;color:#e9f0fb;box-shadow:0 0 0 1px rgba(255,210,63,.12),0 14px 40px rgba(0,0,0,.35)}
+.home-arcade .ha-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 0% 0%,rgba(108,195,255,.25),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(255,126,182,.22),transparent 55%),linear-gradient(135deg,#1b2440,#0d1322)}
+.home-arcade .ha-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.1) 45%,transparent 60%);animation:ar-lb-shine 5s infinite}
+.home-arcade .ha-icon{font-size:clamp(46px,12vw,70px);line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.55));animation:ha-bob 2.6s ease-in-out infinite}
+@keyframes ha-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.home-arcade .ha-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.home-arcade .ha-kicker{color:#ffd23f;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.home-arcade .ha-title{font-size:clamp(20px,5.5vw,28px);font-weight:900;line-height:1.1;background:linear-gradient(90deg,#b7ed65,#6cc3ff,#ff7eb6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-arcade .ha-line{color:#c8d4e8;font-size:13px;line-height:1.45}
+.home-arcade .ha-line b{color:#fff}
+.home-arcade .ha-win{display:block;margin:4px 0;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.15);border:1px solid rgba(255,210,63,.5);color:#ffe58a;font-weight:800;font-size:13px;animation:ar-pop .5s both}
+.home-arcade .ha-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.home-arcade .ha-buttons button{min-height:42px;padding-inline:16px}
+.home-arcade .ha-buttons .btn-primary{background:linear-gradient(90deg,#b7ed65,#7fdc9b)!important;color:#08110a!important;border:0!important;font-weight:900}
+.home-arcade .ha-buttons button:disabled{opacity:.6}
+@media (max-width:420px){.home-arcade{flex-direction:column;gap:8px}.home-arcade .ha-icon{position:absolute;right:14px;top:12px;font-size:44px}.home-arcade .ha-kicker,.home-arcade .ha-title{padding-right:52px}}
+@media (prefers-reduced-motion:reduce){.home-arcade .ha-icon,.home-arcade .ha-bg::after,.ar-lb-card::after{animation:none}}

@@ -651,7 +651,7 @@ function tvControl(){
 }
 trainingTiles();tvControl();setTimeout(()=>{trainingTiles();tvControl();},1500);
 if(/^#arcade-tv=([A-Za-z0-9]{6})$/.test(location.hash))setTimeout(()=>joinTv(location.hash.slice(11)),800);
-window.dartArcade={open:openPicker,start,joinTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
+window.dartArcade={open:openPicker,show:open,start,joinTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
  resultText:(game,p,s)=>UI[game]?.result?UI[game].result(p,s):p.score+' Punkte',
  note(t){S.lbNote=t;const el=$('ar-lb-note');if(el)el.textContent=t;}};
 })();

@@ -37,6 +37,13 @@ function verify(game,seed,inputs,score){
 }
 const daysLeft=w=>{const ms=new Date(w.ends)-Date.now();if(ms<=0)return 'endet gleich';const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24;return d?'noch '+d+(d===1?' Tag':' Tage')+(h?' '+h+' Std.':''):'noch '+h+' Std.';};
 const kw=w=>'KW '+Number(String(w.week).slice(-2));
+const DEFAULT_PRIZES={join:[30,10],podium:[[150,60],[100,40],[60,25]]};
+const prizes=()=>board?.prizes||DEFAULT_PRIZES;
+const xpc=(r,short)=>short?`+${r[0]} XP · +${r[1]} 🪙`:`+${r[0]} XP · +${r[1]} Coins`;
+const prizeChips=()=>{const p=prizes();return `<div class="ar-prizes">${p.podium.map((r,i)=>`<span class="ar-prize p${i+1}"><b>${['🥇','🥈','🥉'][i]}</b>${xpc(r,true)}</span>`).join('')}<span class="ar-prize pj"><b>🎟️ Mitmachen</b>${xpc(p.join,true)}</span></div>`;};
+// Eigener Platz in der Vorwoche (für die Gewinn-Meldung)
+const lastWin=d=>{const top=d?.last?.top||[],i=top.findIndex(t=>Number(t[3])===Number(d.me));return i>=0&&i<3?{rank:i+1,prize:(d.prizes||DEFAULT_PRIZES).podium[i],game:d.last.game}:null;};
+const myRank=d=>{if(!d)return 0;const w=d.week;return (d.challenge||[]).filter(x=>verify(w.game,w.seed,x[4],x[2]).ok).findIndex(x=>Number(x[0])===Number(d.me))+1;};
 
 // ---------- Spielende: Ergebnis einreichen ----------
 G.hooks.done.push(e=>{
@@ -50,11 +57,13 @@ G.hooks.done.push(e=>{
   if(!r){G.note('📶 Offline – wird gespeichert, sobald du wieder online bist.');return;}
   const d=await load(true).catch(()=>null);
   const vrank=(list,seedOf)=>list.filter(x=>verify(e.game,seedOf(x),x.inputs,x.score).ok).findIndex(x=>Number(x.player)===Number(d.me))+1;
+  if(r.reward){window.dartRewards?.refresh?.();}
   if(e.challenge&&d){const rank=vrank((d.challenge||[]).map(x=>({player:x[0],score:x[2],inputs:x[4]})),()=>d.week.seed);
-   G.note('🏆 Challenge-Versuch '+d.attempts+'/5 gewertet'+(rank?' · du bist Platz '+rank:'')+'.');}
+   G.note('🏆 Challenge-Versuch '+d.attempts+'/5 gewertet'+(rank?' · du bist Platz '+rank:'')+'.'+(r.reward?' 🎁 '+xpc(r.reward)+' fürs Mitmachen!':'')+(rank&&rank<=3?' Halte den Platz bis Sonntag: '+xpc(prizes().podium[rank-1])+'.':''));}
   else if(d){const rank=vrank((d.games?.[e.game]||[]).map(x=>({player:x[0],score:x[2],seed:x[4],inputs:x[5]})),x=>x.seed);
    G.note('📈 In der Vereins-Bestenliste gespeichert'+(rank?' · Platz '+rank+' in '+A.GAMES[e.game].title:'')+'.');}
   else G.note('📈 In der Vereins-Bestenliste gespeichert.');
+  renderHome();
  });
 });
 addEventListener('online',()=>flush());setTimeout(flush,4000);
@@ -70,6 +79,7 @@ G.hooks.pick.push(slot=>{
    <div class="ar-lb-head"><span class="ar-lb-icon">${info.icon}</span><div><b>Wochen-Challenge ${kw(w)}: ${esc(info.title)}</b>
    <small>Alle spielen dieselbe Partie · ${daysLeft(w)} · ${left>0?'noch '+left+' von 5 Versuchen':'alle Versuche gespielt'}</small>
    <small>${lead?'Führend: <b>'+esc(lead[1])+'</b> – '+esc(verify(w.game,w.seed,lead[4],lead[2]).text):'Noch niemand – sei der Erste!'}</small></div></div>
+   ${prizeChips()}
    <div class="ar-row"><button type="button" class="ar-primary" data-lb="play" ${left>0?'':'disabled'}>${left>0?'▶️ Challenge spielen':'✔️ Fertig für diese Woche'}</button><button type="button" class="ar-secondary" data-lb="board">🏆 Bestenliste</button></div></div>`;
  }).catch(err=>{if(slot.isConnected)slot.innerHTML=`<div class="ar-lb-card"><b>🏆 Wochen-Challenge</b><small>${esc(err.message)}</small></div>`;});
 });
@@ -89,7 +99,7 @@ function boardScreen(tab){
  if(tab==='week'){
   const list=(d.challenge||[]).map(x=>({player:x[0],name:x[1],score:x[2],darts:x[3],inputs:x[4],tries:x[5]}));
   const last=d.last||{},lt=(last.top||[]);
-  body=`<h3>Wochen-Challenge: ${esc(A.GAMES[w.game].title)}</h3><p class="ar-lb-sub">Alle spielen dieselbe Partie · ${daysLeft(w)} · bester von 5 Versuchen zählt</p>
+  body=`<h3>Wochen-Challenge: ${esc(A.GAMES[w.game].title)}</h3><p class="ar-lb-sub">Alle spielen dieselbe Partie · ${daysLeft(w)} · bester von 5 Versuchen zählt</p>${prizeChips()}
    ${rowsHtml(list,w.game,()=>w.seed)}
    ${lt.length&&A.GAMES[last.game]?`<p class="ar-lb-last">Letzte Woche (${A.GAMES[last.game].icon} ${esc(A.GAMES[last.game].title)}): ${lt.map((t,i)=>['🥇','🥈','🥉'][i]+' '+esc(t[0])).join(' · ')}</p>`:''}`;
  }else{
@@ -107,5 +117,42 @@ function onClick(e){
  if(a==='play'){const w=board?.week;if(!w)return;G.start(w.game,[myName()],w.seed>>>0,{challenge:true});}
  if(a==='solo'){G.start(b.dataset.game,[myName()]);}
 }
-window.dartArcadeBoard={load,flush,verify};
+
+// ---------- Startseite: Challenge-Karte ----------
+const homeCard=document.createElement('section');homeCard.className='home-arcade';homeCard.setAttribute('aria-label','Arcade-Wochen-Challenge');
+document.getElementById('homeMatch')?.after(homeCard);
+let homeKey='',errAt=0;
+function renderHome(){
+ if(!homeCard.isConnected)return;
+ if(!member()){
+  const key='guest';if(homeKey===key)return;homeKey=key;
+  homeCard.innerHTML=`<div class="ha-bg" aria-hidden="true"></div><div class="ha-icon" aria-hidden="true">🕹️</div><div class="ha-body"><small class="ha-kicker">Arcade · Wochen-Challenge</small><strong class="ha-title">Jede Woche ein Spiel für den ganzen Verein</strong>
+   <span class="ha-line">Melde dich an, spiel mit und hol dir XP und Dart-Coins – bis zu <b>+150 XP · +60 Coins</b> für Platz 1.</span>
+   <div class="ha-buttons"><button type="button" class="btn-sm btn-secondary" data-ha="open">🕹️ Arcade öffnen</button></div></div>`;
+  return;
+ }
+ const d=board;
+ if(!d){if(homeKey==='err'&&Date.now()-errAt<60000)return;if(homeKey!=='load'){homeKey='load';homeCard.innerHTML=`<div class="ha-bg" aria-hidden="true"></div><div class="ha-icon" aria-hidden="true">🕹️</div><div class="ha-body"><small class="ha-kicker">Arcade · Wochen-Challenge</small><strong class="ha-title">Lade …</strong></div>`;}load().then(renderHome).catch(e=>{homeKey='err';errAt=Date.now();homeCard.innerHTML=`<div class="ha-bg" aria-hidden="true"></div><div class="ha-icon" aria-hidden="true">🕹️</div><div class="ha-body"><small class="ha-kicker">Arcade · Wochen-Challenge</small><span class="ha-line">${esc(e.message)}</span><div class="ha-buttons"><button type="button" class="btn-sm btn-secondary" data-ha="open">🕹️ Arcade öffnen</button></div></div>`;});return;}
+ const w=d.week,info=A.GAMES[w.game],list=(d.challenge||[]).filter(x=>verify(w.game,w.seed,x[4],x[2]).ok),lead=list[0],rank=myRank(d),left=5-Number(d.attempts||0),win=lastWin(d);
+ const key=JSON.stringify([w.week,d.attempts,list.map(x=>[x[0],x[2]]),win,daysLeft(w)]);if(homeKey===key)return;homeKey=key;
+ const me=rank?`Du: <b>Platz ${rank}</b>${rank<=3?' → '+xpc(prizes().podium[rank-1],true):''}`:(Number(d.attempts)?'Noch nicht unter den Gewerteten':'Du bist noch nicht dabei');
+ homeCard.innerHTML=`<div class="ha-bg ar-g-${w.game}" aria-hidden="true"></div><div class="ha-icon" aria-hidden="true">${info.icon}</div>
+  <div class="ha-body"><small class="ha-kicker">🏆 Arcade-Wochen-Challenge · ${kw(w)} · ${daysLeft(w)}</small>
+  <strong class="ha-title">${esc(info.title)}</strong>
+  ${win?`<span class="ha-win">🎉 Letzte Woche Platz ${win.rank} in ${esc(A.GAMES[win.game]?.title||'')}: ${xpc(win.prize)} gutgeschrieben!</span>`:''}
+  <span class="ha-line">${lead?'👑 <b>'+esc(lead[1])+'</b> führt mit '+esc(verify(w.game,w.seed,lead[4],lead[2]).text):'Noch niemand dabei – sei der Erste!'}${list.length?' · '+list.length+' Teilnehmer':''}</span>
+  <span class="ha-line">${me} · ${left>0?left+' von 5 Versuchen übrig':'alle Versuche gespielt'}</span>
+  ${prizeChips()}
+  <div class="ha-buttons"><button type="button" class="btn-sm btn-primary" data-ha="play" ${left>0?'':'disabled'}>${left>0?'▶️ Challenge spielen':'✔️ Fertig für diese Woche'}</button><button type="button" class="btn-sm btn-secondary" data-ha="board">🏆 Bestenliste</button></div></div>`;
+}
+homeCard.addEventListener('click',e=>{const b=e.target.closest('[data-ha]');if(!b)return;const a=b.dataset.ha;
+ if(a==='open'){G.open();return;}
+ if(a==='play'&&board?.week){G.show();G.start(board.week.game,[myName()],board.week.seed>>>0,{challenge:true});return;}
+ if(a==='board'){G.show();boardScreen('week');}
+});
+let wasMember=null;
+setInterval(()=>{const m=member();if(m!==wasMember){wasMember=m;board=null;homeKey='';}
+ if(document.hidden)return;if(m&&Date.now()-loadedAt>60000)load(true).then(renderHome).catch(()=>{});else renderHome();},3000);
+renderHome();
+window.dartArcadeBoard={load,flush,verify,renderHome};
 })();
