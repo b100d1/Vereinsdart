@@ -50,7 +50,8 @@ root.innerHTML=`
 document.body.append(root);
 const canvas=$('ar-canvas'),g=canvas.getContext('2d');
 
-const S={game:null,names:['Du'],seed:1,inputs:[],state:null,mult:1,mode:'pick',tv:false,cast:null,remote:null,shake:0,flash:null,fx:[],pops:[],vis:{},t0:performance.now(),frame:0,screen:''};
+const hooks={done:[],pick:[]};
+const S={challenge:false,lbNote:'',game:null,names:['Du'],seed:1,inputs:[],state:null,mult:1,mode:'pick',tv:false,cast:null,remote:null,shake:0,flash:null,fx:[],pops:[],vis:{},t0:performance.now(),frame:0,screen:''};
 
 // ---------- Zeichenfläche ----------
 let W=0,H=0,DPR=1;
@@ -499,8 +500,8 @@ function apply(events){
   if(e.type==='turn'){Sound.turn();banner(S.state.players[e.player].name+' ist dran'+(S.state.players.length>1?'':' · Runde '+e.round));}}
 }
 function rebuild(){const r=A.replay(S.game,S.names,S.seed,S.inputs);S.state=r.state;return r.last;}
-function start(game,names,seed=(Math.random()*2**32)>>>0){
- S.game=game;S.names=names;S.seed=seed;S.inputs=[];S.vis={};S.fx=[];S.pops=[];S.mult=1;
+function start(game,names,seed=(Math.random()*2**32)>>>0,opts={}){
+ S.challenge=!!opts.challenge;S.lbNote='';S.game=game;S.names=names;S.seed=seed;S.inputs=[];S.vis={};S.fx=[];S.pops=[];S.mult=1;
  rebuild();S.mode='play';closeScreen();renderUI();resize();run();
  banner(A.GAMES[game].title+' · Los geht’s!','good');Sound.fanfare();broadcast();
 }
@@ -530,7 +531,7 @@ function renderUI(){
  $('ar-sound').textContent=Sound.on?'🔊':'🔇';
  root.classList.toggle('ar-tv',!!S.tv);
 }
-function saveHighscore(){const s=S.state;if(s.players.length!==1)return;const k='best.'+s.game,best=store.get(k,0),sc=s.players[0].score;if(sc>best){store.set(k,sc);S.newBest=true;}}
+function saveHighscore(){const s=S.state;hooks.done.forEach(f=>{try{f({game:S.game,names:S.names,seed:S.seed,inputs:S.inputs.slice(),state:s,challenge:!!S.challenge});}catch(e){console.warn(e);}});if(s.players.length!==1)return;const k='best.'+s.game,best=store.get(k,0),sc=s.players[0].score;if(sc>best){store.set(k,sc);S.newBest=true;}}
 
 // ---------- Bildschirme (Auswahl, Spieler, Regeln, Ende) ----------
 function showScreen(html){const el=$('ar-screen');el.innerHTML=html;el.classList.add('show');S.screen=html;}
@@ -538,8 +539,10 @@ function closeScreen(){const el=$('ar-screen');el.classList.remove('show');el.in
 function pickScreen(){
  S.mode='pick';
  showScreen(`<div class="ar-card"><h2>🕹️ Arcade</h2><p>Animierte Dart-Spiele mit Eingabe per Tastatur. Am Handy spielen oder mit „📺 Auf TV zeigen“ auf den Fernseher bringen.</p>
+ <div id="ar-lb-slot"></div>
  <div class="ar-games">${Object.entries(A.GAMES).map(([k,v])=>`<button type="button" class="ar-game ar-g-${k}" data-ar-game="${k}"><span>${v.icon}</span><strong>${v.title}</strong><small>${esc(v.tag||'')}</small>${store.get('best.'+k,0)?`<em>Rekord ${store.get('best.'+k,0)}</em>`:''}</button>`).join('')}</div>
  <button type="button" class="ar-link" data-ar="close">Zurück zur App</button></div>`);
+ const slot=$('ar-lb-slot');hooks.pick.forEach(f=>{try{f(slot);}catch(e){console.warn(e);}});
 }
 function playersScreen(game){
  const [lo,hi]=A.GAMES[game].players||[1,6];let names=store.get('names',['Du']).slice(0,hi);
@@ -554,7 +557,7 @@ function endScreen(title,kind){
  const s=S.state,ranked=s.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score);
  setTimeout(()=>{if(S.state!==s||!s.done)return;
   Sound.fanfare();
-  showScreen(`<div class="ar-card ar-end ${kind}"><h2>${title}</h2>${S.newBest&&!S.tv?'<p class="ar-best">🏆 Neuer Rekord auf diesem Gerät!</p>':''}
+  showScreen(`<div class="ar-card ar-end ${kind}"><h2>${title}</h2>${S.newBest&&!S.tv?'<p class="ar-best">🏆 Neuer Rekord auf diesem Gerät!</p>':''}<p class="ar-lb-note" id="ar-lb-note">${S.tv?'':esc(S.lbNote||'')}</p>
    <ol class="ar-podium">${ranked.map((p,n)=>`<li style="--c:${COLORS[p.i]}"><span>${n===0?'🥇':n===1?'🥈':n===2?'🥉':n+1+'.'}</span><b>${esc(p.name)}</b><strong>${UI[s.game]?.result?UI[s.game].result(p,s):p.score+' Punkte'}</strong>${UI[s.game]?.extra?`<small>${esc(UI[s.game].extra(p,s))}</small>`:''}</li>`).join('')}</ol>
    ${S.tv?'<p>Warte auf das nächste Spiel vom Handy …</p>':'<div class="ar-row"><button type="button" class="ar-secondary" data-ar="pick">Anderes Spiel</button><button type="button" class="ar-primary" data-ar="restart">Nochmal!</button></div>'}</div>`);S.newBest=false;},900);
 }
@@ -617,7 +620,7 @@ root.addEventListener('click',e=>{
  if(a==='closescreen'){closeScreen();return;}
  if(a==='pick'){if(S.tv)return;pickScreen();return;}
  if(a==='rules'&&S.state){showScreen(`<div class="ar-card"><h2>${A.GAMES[S.game].icon} Regeln</h2><p class="ar-rules">${esc(A.GAMES[S.game].text)}</p><button type="button" class="ar-primary" data-ar="closescreen">Weiter</button></div>`);return;}
- if(a==='restart'&&S.game&&!S.tv){if(S.state&&!S.state.done&&S.inputs.length&&!confirm('Neu starten?'))return;start(S.game,S.names);return;}
+ if(a==='restart'&&S.game&&!S.tv){if(S.state&&!S.state.done&&S.inputs.length&&!confirm(S.challenge?'Neu starten? Ein abgebrochener Versuch zählt nicht.':'Neu starten?'))return;if(S.challenge)start(S.game,S.names,S.seed,{challenge:true});else start(S.game,S.names);return;}
  if(a==='tv'){if(S.tv)return;startCast();return;}
  if(a==='add'){const ol=$('ar-names');if(ol.children.length>=6)return;const li=document.createElement('li');li.innerHTML=`<input value="Spieler ${ol.children.length+1}" maxlength="24" aria-label="Spieler"><button type="button" class="ar-x" data-ar="del" aria-label="Spieler entfernen">✕</button>`;ol.append(li);li.querySelector('input').select();return;}
  if(a==='del'){const ol=$('ar-names');if(ol.children.length>1)b.closest('li').remove();return;}
@@ -648,5 +651,7 @@ function tvControl(){
 }
 trainingTiles();tvControl();setTimeout(()=>{trainingTiles();tvControl();},1500);
 if(/^#arcade-tv=([A-Za-z0-9]{6})$/.test(location.hash))setTimeout(()=>joinTv(location.hash.slice(11)),800);
-window.dartArcade={open:openPicker,start,joinTv,state:S};
+window.dartArcade={open:openPicker,start,joinTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
+ resultText:(game,p,s)=>UI[game]?.result?UI[game].result(p,s):p.score+' Punkte',
+ note(t){S.lbNote=t;const el=$('ar-lb-note');if(el)el.textContent=t;}};
 })();

@@ -1,4 +1,6 @@
-# VereinsDart Pro 0.68 – TV-Caller fertig eingebaut (Sprachpaket „Tyler“, 0–180, You require, Namen, Publikum)
+# VereinsDart Pro 0.69 – Arcade-Bestenliste und Wochen-Challenge (gleiche Partie für alle, 5 Versuche, nachgerechnete Ergebnisse)
+
+## VereinsDart Pro 0.68 – TV-Caller fertig eingebaut (Sprachpaket „Tyler“, 0–180, You require, Namen, Publikum)
 
 ## 0.67 – TV-Caller mit KI-Stimme (ElevenLabs), Hallen-Hall und Publikum
 
