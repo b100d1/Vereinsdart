@@ -201,3 +201,16 @@ body.silvester .club-tv-head h2{background:linear-gradient(90deg,#ffe58a,#ffd23f
 .home-recap[hidden],.home-badges[hidden],.home-live[hidden],.home-season[hidden],.home-arcade[hidden],.vs-bar[hidden],#live-ticker[hidden],#vm-table[hidden],#bd-box[hidden],#rc-story[hidden],#sv-overlay[hidden]{display:none!important}
 .bd-item .bd-medal{font-size:30px;color:inherit}
 .hb-medals .bd-medal{font-size:19px}
+/* Duell-Leiste unter die Spiel-Hinweise setzen */
+.vs-bar{top:112px;padding:4px 8px;font-size:12px}.vs-bar>span:not(.vs-x){min-width:80px}
+/* Live-Ticker auf großen Bildschirmen (TV) */
+@media (min-width:1200px){
+ #live-ticker{padding:24px 3vw 40px}
+ #live-ticker .lt-grid{grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:18px}
+ #live-ticker .lv-card{padding:18px 22px;border-radius:22px}
+ #live-ticker .lv-card header{font-size:15px}
+ #live-ticker .lv-name{font-size:30px}#live-ticker .lv-rest{font-size:64px;min-width:120px}
+ #live-ticker .lv-legs{font-size:26px;padding:4px 14px}
+ #live-ticker .lv-p small{font-size:15px}#live-ticker .lv-hits span,#live-ticker .lv-co{font-size:18px}
+ #live-ticker .lt-top strong{font-size:30px}#live-ticker .lt-tabs button{font-size:18px;padding:14px}
+}
