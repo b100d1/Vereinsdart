@@ -67,6 +67,15 @@ const callWords={180:'Hundertachtzig!',140:'Hundertvierzig',100:'Hundert'};
 function announce(who,darts,legsBefore){
  if(!callerOn()||!state)return;
  const p=state.players[who],sum=darts.reduce((a,h)=>a+h.score,0),parts=[];
+ const C=window.dartCaller;
+ if(C&&C.active()&&(state.mode==='x01'||state.mode==='high')){
+  if(state.done&&state.players.length>1){const w=state.players[state.winners[0]];C.call({type:'match',name:w?.name,id:w?.id});}
+  else if(state.done&&state.mode==='x01')C.call({type:'leg',name:p.name,id:p.id});
+  else if(state.mode==='x01'&&state.message==='Überworfen')C.call({type:'bust'});
+  else if(state.mode==='x01'&&p.legs>legsBefore)C.call({type:'leg',name:p.name,id:p.id});
+  else C.call({type:'score',value:sum,rest:state.mode==='x01'?p.score:0,name:p.name,id:p.id});
+  return;
+ }
  if(state.done){parts.push(state.winners.length>1?'Unentschieden.':state.players[state.winners[0]].name+' gewinnt!');}
  else if(state.mode==='x01'){
   if(state.message==='Überworfen')parts.push('Überworfen.');

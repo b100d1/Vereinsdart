@@ -1,3 +1,5 @@
+# VereinsDart Pro 0.67 – TV-Caller mit KI-Stimme (ElevenLabs), Hallen-Hall und Publikum
+
 # VereinsDart Pro 0.66 – 8 neue Arcade-Spiele (Scheiben-Invasion, Silvester-Feuerwerk, Drachenkampf, Tiefsee-Angeln, Bombenentschärfer, Turmbau, Tauziehen, Seeschlacht)
 
 ## 0.65 – Arcade: Meteorhagel, Dart-Rallye, Tresorknacker (0.65.1: neue Grafik)

@@ -1,0 +1,35 @@
+VereinsDart Pro 0.67 – TV-Caller 🎙️
+==================================
+
+Die App sagt jetzt an wie im Fernsehen: „One hundred… and eighty!“ mit Hallen-Hall und Publikum,
+„Peter, you require 32“, „Game shot, and the match!“ und beim Match-Start „Peter, to throw first. Game on!“.
+Die Stimme ist eine KI-Stimme (ElevenLabs), die ihr einmalig für den Verein erzeugt.
+
+Wo wird angesagt?
+- Im Match-Scorer (Turnier/Liga) und im Training (X01 und Highscore), auf dem Gerät, auf dem gescort wird.
+  Tipp: Tablet/Handy an eine Bluetooth-Box oder die TV-Lautsprecher hängen.
+- Einschalten wie bisher: „🔊 Spielstände ansagen“. Darunter: Stimme (TV-Caller oder Handy-Stimme),
+  Hallen-Hall, Lautstärke, Probe und „Offline speichern“.
+- Ohne Sprachpaket bleibt alles wie bisher (Handy-Stimme).
+
+EINMALIG EINRICHTEN (Admin, ca. 10 Minuten)
+1. Supabase: Migration supabase/0.67-dart_caller.sql einspielen (legt den Speicher „dart-caller“ an,
+   nur Admins dürfen schreiben).
+2. Konto bei elevenlabs.io anlegen (kostenloses Konto reicht: 10.000 Zeichen im Monat,
+   das Sprachpaket braucht ca. 3.300 Zeichen plus 3 Publikums-Geräusche).
+3. Bei ElevenLabs: Profil → API Keys → neuen Schlüssel erstellen und kopieren.
+4. In der App als Admin anmelden → 🔧 Admin → „🎙️ TV-Caller erzeugen“.
+5. Schlüssel einfügen → „Stimmen laden“ → Stimme wählen (Empfehlung: Daniel, britisch)
+   → Sprache (Englisch wie im TV oder Deutsch) → „▶️ Probe anhören“.
+6. Gefällt die Stimme: „🎙️ Sprachpaket erzeugen“. Dauert ein paar Minuten.
+   Bricht es ab, einfach nochmal drücken – es geht dort weiter, wo es aufgehört hat.
+7. Fertig. Alle Geräte laden das Paket automatisch.
+
+Neue Spieler dazugekommen? Einfach Schritt 4–6 wiederholen, dann sind auch die neuen Namen drin.
+
+Hinweise
+- Der API-Schlüssel wird nicht gespeichert und nur an ElevenLabs geschickt.
+- Lizenz: Beim kostenlosen ElevenLabs-Konto ist die Nutzung nach unserem Stand nur nicht-kommerziell
+  und mit Namensnennung erlaubt (steht in den Caller-Einstellungen). Bitte in den aktuellen
+  Bedingungen von ElevenLabs nachlesen. Für einen Vereinsabend sollte das passen.
+- Die Stimme ist eine KI-Stimme, keine Nachbildung eines echten TV-Callers.

@@ -16,6 +16,14 @@ window.submitFinalTurnScore=async function(value){
     const d1=Number(m.p1TotalScore||0)-before.t1,d2=Number(m.p2TotalScore||0)-before.t2;
     const who=d1>0?m.p1:d2>0?m.p2:null,delta=Math.max(d1,d2);
     const legWon=Number(m.p1Legs||0)>before.l1?m.p1:Number(m.p2Legs||0)>before.l2?m.p2:null;
+    const C=window.dartCaller;
+    if(C&&C.active()){
+      if(m.isFinished){const w=Number(m.p1Legs)>Number(m.p2Legs)?m.p1:m.p2;C.call({type:'match',name:w?.name,id:w?.id});}
+      else if(legWon)C.call({type:'leg',name:legWon.name,id:legWon.id});
+      else if(delta>0){const rest=who===m.p1?Number(m.p1Score):Number(m.p2Score);C.call({type:'score',value:delta,rest,name:who?.name,id:who?.id});}
+      else C.call({type:'bust'});
+      return r;
+    }
     const parts=[];
     if(m.isFinished){const w=Number(m.p1Legs)>Number(m.p2Legs)?m.p1:m.p2;parts.push(`Spiel gewonnen: ${w?.name||'Sieger'}.`);}
     else if(legWon){parts.push(`Leg gewonnen: ${legWon.name}.`);}
