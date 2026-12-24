@@ -1,16 +1,20 @@
-/* TV-Caller (0.67): Ansagen im Stil der TV-Übertragung mit einer KI-Stimme.
+/* TV-Caller (0.67/0.68): Ansagen im Stil der TV-Übertragung mit einer KI-Stimme.
+   0.68: Ein fertiges Sprachpaket („Tyler – Arena Announcer“, ElevenLabs) liegt der App unter /caller/tyler/ bei.
+   Ein im Admin-Bereich selbst erzeugtes Paket (Supabase) hat Vorrang.
    Ein Admin erzeugt die Sprachdateien einmalig mit ElevenLabs (eigener API-Schlüssel, wird nicht gespeichert)
    und lädt sie in den Supabase-Speicher (Bucket "dart-caller"). Alle Geräte laden das Sprachpaket von dort,
    speichern es offline und spielen es mit Hallen-Hall und Publikum ab.
    Ohne Sprachpaket bleibt alles wie bisher (Handy-Stimme). */
 (function(){
 'use strict';
-const BUCKET='dart-caller',MANIFEST='pack/manifest.json',CACHE='dartpro-caller-v1';
+const BUCKET='dart-caller',MANIFEST='pack/manifest.json',CACHE='dartpro-caller-v1',BUNDLE='/caller/tyler/manifest.json';
 const SPEAK_KEY='dartpro-speak-v1',VOICE_KEY='dartpro-caller-voice',HALL_KEY='dartpro-caller-hall',VOL_KEY='dartpro-caller-vol',MAN_KEY='dartpro-caller-manifest';
 const get=k=>{try{return localStorage.getItem(k);}catch(_){return null;}},set=(k,v)=>{try{localStorage.setItem(k,v);}catch(_){}};
 const IMPOSSIBLE=new Set([169,168,166,165,163,162,159]);
 const client=()=>window.publicClient||(typeof publicClient!=='undefined'?publicClient:null)||window.supabaseClient||(typeof supabaseClient!=='undefined'?supabaseClient:null);
 const publicUrl=path=>{const c=client();return c?c.storage.from(BUCKET).getPublicUrl(path).data.publicUrl:null;};
+// Mitgeliefertes Paket liegt direkt bei der App (manifest.base), selbst erzeugte Pakete im Supabase-Speicher
+const fileUrl=path=>manifest&&manifest.base?new URL(manifest.base+path,location.href).href:publicUrl(path);
 const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9äöüß ]/g,'').replace(/\s+/g,' ');
 
 // ---------------- Texte ----------------
@@ -64,13 +68,17 @@ async function cachedFetch(url){
 }
 async function buffer(key){
  if(buffers.has(key))return buffers.get(key);if(!manifest||!manifest.files||!manifest.files[key]||!audio())return null;
- const p=(async()=>{try{const url=publicUrl(manifest.files[key]);const data=await cachedFetch(url);return await ctx.decodeAudioData(data);}catch(e){buffers.delete(key);return null;}})();
+ const p=(async()=>{try{const url=fileUrl(manifest.files[key]);const data=await cachedFetch(url);return await ctx.decodeAudioData(data);}catch(e){buffers.delete(key);return null;}})();
  buffers.set(key,p);return p;
 }
+function useManifest(m){if(manifest?.version!==m.version){buffers.clear();try{caches.delete(CACHE);}catch(_){}}manifest=m;set(MAN_KEY,JSON.stringify(m));}
+async function fetchJson(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok){const e=Error('HTTP '+r.status);e.status=r.status;throw e;}return r.json();}
 async function loadManifest(){
- const url=publicUrl(MANIFEST);if(!url)return manifest;
- try{const r=await fetch(url+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const m=await r.json();if(m&&m.files){if(manifest?.version!==m.version){buffers.clear();try{await caches.delete(CACHE);}catch(_){}}manifest=m;set(MAN_KEY,JSON.stringify(m));}}
-  else if(r.status===400||r.status===404){manifest=null;set(MAN_KEY,'');}}catch(_){}
+ // 1. Ein im Admin-Bereich selbst erzeugtes Paket (Supabase) hat Vorrang
+ let own=false;const url=publicUrl(MANIFEST);
+ if(url){try{const m=await fetchJson(url+'?t='+Date.now());if(m&&m.files){useManifest(m);own=true;}}catch(e){if(!e.status&&manifest){renderSettings();return manifest;}}}
+ // 2. Sonst das mitgelieferte TV-Caller-Paket der App
+ if(!own){try{const m=await fetchJson(BUNDLE);if(m&&m.files){m.base=m.base||BUNDLE.replace(/manifest\.json$/,'');useManifest(m);}}catch(e){if(e.status){manifest=null;set(MAN_KEY,'');}}}
  renderSettings();return manifest;
 }
 function preload(){if(!manifest||loading)return loading;loading=(async()=>{const keys=Object.keys(manifest.files);for(let i=0;i<keys.length;i+=6)await Promise.all(keys.slice(i,i+6).map(buffer));})().finally(()=>{loading=null;});return loading;}
@@ -81,10 +89,10 @@ function fakeCrowd(at,dur,level){const c=ctx,len=Math.floor(c.sampleRate*dur),b=
 let queueEnd=0,token=0;
 async function play(keys,crowd){
  const c=audio();if(!c)return false;if(c.state==='suspended')try{await c.resume();}catch(_){}
- const my=++token,bufs=await Promise.all(keys.map(k=>k?buffer(k):null));if(my!==token)return true;
+ const my=++token,bufs=await Promise.all(keys.map(k=>k&&k!=='~'?buffer(k):null));if(my!==token)return true;
  let t=Math.max(c.currentTime+.05,queueEnd>c.currentTime+3?c.currentTime+.05:queueEnd);
  const start=t;
- bufs.forEach((b,i)=>{if(!b)return;const s=c.createBufferSource();s.buffer=b;route(s,1,1);s.start(t);t+=b.duration+(keys[i]&&keys[i].startsWith('name_')?.05:.12);});
+ bufs.forEach((b,i)=>{if(keys[i]==='~'){t+=.35;return;}if(!b)return;const s=c.createBufferSource();s.buffer=b;route(s,1,1);s.start(t);t+=b.duration+(keys[i]&&keys[i].startsWith('name_')?.05:.12);});
  queueEnd=t;
  if(crowd){const cb=await buffer(crowd.key);const at=start+(crowd.delay??.25);
   if(cb){const s=c.createBufferSource();s.buffer=cb;const g=c.createGain();g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(crowd.level??.6,at+.25);s.connect(g);route(g,1,.35);s.start(at);}
@@ -106,9 +114,9 @@ const Caller={
   const nm=nameKey(e.name,e.id),keys=[];let crowd=null;
   if(e.type==='score'){const v=Math.max(0,Math.min(180,Math.round(e.value||0)));keys.push('n'+v);
    if(v===180)crowd={key:'crowd_180',level:.75,delay:.15,sec:4};else if(v>=140)crowd={key:'crowd_cheer',level:.45,delay:.35,sec:2.2};
-   const r=Math.round(e.rest||0);if(r>1&&r<=170&&!IMPOSSIBLE.has(r)){keys.push(null);if(nm)keys.push(nm);keys.push('you_require','n'+r);}}
+   const r=Math.round(e.rest||0);if(r>1&&r<=170&&!IMPOSSIBLE.has(r)){keys.push('~');if(nm)keys.push(nm);if(manifest.files['r'+r])keys.push('r'+r);else keys.push('you_require','n'+r);}}
   else if(e.type==='bust')keys.push('n0');
-  else if(e.type==='leg'){keys.push('game_shot');if(nm)keys.push(nm);crowd={key:'crowd_cheer',level:.55,delay:.5,sec:2.5};}
+  else if(e.type==='leg'){keys.push(manifest.files.game_shot_leg?'game_shot_leg':'game_shot');if(nm)keys.push(nm);crowd={key:'crowd_cheer',level:.55,delay:.5,sec:2.5};}
   else if(e.type==='match'){keys.push('game_shot_match');if(nm)keys.push(nm);crowd={key:'crowd_match',level:.75,delay:.4,sec:5};}
   else if(e.type==='gameon'){if(nm){keys.push(nm,'to_throw_first');}else keys.push('game_on');}
   else return false;

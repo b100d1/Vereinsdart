@@ -1,4 +1,6 @@
-# VereinsDart Pro 0.67 – TV-Caller mit KI-Stimme (ElevenLabs), Hallen-Hall und Publikum
+# VereinsDart Pro 0.68 – TV-Caller fertig eingebaut (Sprachpaket „Tyler“, 0–180, You require, Namen, Publikum)
+
+## 0.67 – TV-Caller mit KI-Stimme (ElevenLabs), Hallen-Hall und Publikum
 
 # VereinsDart Pro 0.66 – 8 neue Arcade-Spiele (Scheiben-Invasion, Silvester-Feuerwerk, Drachenkampf, Tiefsee-Angeln, Bombenentschärfer, Turmbau, Tauziehen, Seeschlacht)
 
