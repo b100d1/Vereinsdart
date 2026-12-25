@@ -1,0 +1,1 @@
+.container:has(#view-tv[style*="block"]){max-width:1600px!important;width:100%}

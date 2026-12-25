@@ -1,0 +1,48 @@
+VereinsDart Pro 0.33 – Handykamera gründlich überarbeitet
+
+NEU
+• Leeres Referenzbild aus sieben verschiedenen, ruhigen Kamerabildern.
+• Prüfgitter nach dem vierten Kalibrierpunkt: Ringe und Feldgrenzen müssen passen.
+• Neue Pfeile müssen in zwei aufeinanderfolgenden Auswertungen dieselbe Form zeigen.
+• Vergleich mit dem zuletzt erfassten Zustand und dem leeren Board unterscheidet
+  hinzugekommene, überdeckte und entfernte Bildbereiche.
+• Überlappende Pfeile sind nicht mehr allein wegen gleichbleibender Gesamtfläche ausgeschlossen.
+• Manuell ergänzte Pfeile werden in den Vergleichszustand übernommen.
+• Empfindlichkeit Normal / Empfindlich / Robust unter Optionen.
+• Live-Differenzbild unter Optionen > Erkennungsbild anzeigen.
+• Eingefrorene Kamerabilder werden gemeldet und nicht mehrfach ausgewertet.
+• Erkennungsschwelle hängt nicht mehr vom Kontrast früherer heller Pfeile ab.
+• Unbestätigte Hintergrundänderungen werden nicht automatisch ins Leerbild übernommen.
+• Lernanzeige beschreibt die tatsächliche Funktion: Wahl zwischen vermuteten Pfeilenden.
+
+INSTALLATION UND ERSTER TEST
+1. ZIP entpacken; Inhalt mit index.html bei Netlify hochladen.
+2. App vollständig neu laden bzw. angebotenes Update übernehmen.
+3. Handykamera öffnen, leere Scheibe kalibrieren, grünes Prüfgitter kontrollieren.
+4. „Board ist leer · Starten“ drücken und warten, bis „Bereit“ erscheint.
+5. Einen Pfeil werfen und etwa eine Sekunde warten. Unsichere Kacheln korrigieren.
+6. Bei schwacher Kontur: Board leeren und unter Optionen „Empfindlich“ wählen.
+   Die App fragt vor einer neuen Leerbildaufnahme nach.
+7. Falls nichts erkannt wird: Erkennungsbild unter Optionen öffnen. Screenshot
+   mit diesem Bild und der Diagnosezeile aufnehmen. Hilfreich sind zusätzlich
+   Bilder der leeren Scheibe und nach dem ersten Pfeil aus derselben Kameraposition.
+
+PRÜFUNG
+27 Kamera-Regressionsfälle mit synthetischen Bildern bestanden, darunter Rauschen,
+Helligkeitswechsel, perspektivische Kalibrierung, alle 20 S/D/T-Felder, Überlappung,
+Teilentnahme, eingefrorenes Video, manuelles Ergänzen und Buchungssperren.
+14 vorhandene Trainingstests bestanden. Syntax aller 16 JavaScript-Dateien geprüft;
+beide HTML-Einstiegsseiten verweisen auf vorhandene Skripte.
+Kein erfolgreicher Browsertest: Chromium konnte in dieser Umgebung wegen einer
+Socket-Beschränkung nicht starten. Kein Test mit echter Handykamera oder Board.
+
+GRENZEN
+Die Erkennung ist weiterhin eine experimentelle Bilddifferenz-/Formanalyse mit
+kleinem Richtungsmodell, kein DeepDarts-Bildmodell. Schatten, verdeckte Spitzen,
+Kamerabewegung und unzureichende Auflösung können falsche oder fehlende Treffer
+verursachen. Unsichere Werte bleiben prüfpflichtig. Zwei vollständig verdeckte
+Pfeile lassen sich aus diesem einen Bild nicht zuverlässig auseinanderhalten.
+Kamera-PC, Turnierbuchungen und gemeinsame Lern-Schnittstellen wurden nicht ersetzt.
+
+Recherche und technische Einordnung: KAMERA-RECHERCHE-0.33.md
+Tests erneut ausführen: node verification/phone-camera.cjs

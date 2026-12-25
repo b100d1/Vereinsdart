@@ -1,0 +1,42 @@
+/* TV typography scales with display height; keep two players side by side. */
+.container:has(#view-tv[style*="block"]){max-width:100%!important}
+#view-tv{padding:clamp(12px,1.5vw,32px);font-variant-numeric:tabular-nums}
+#view-tv .club-tv-head{gap:12px;flex-wrap:wrap}
+#view-tv .club-tv-head h2{font-size:clamp(24px,2.4vw,46px)!important;margin:0}
+.tv-controls{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#view-tv .tv-controls label,#view-tv button,#view-tv select{font-size:clamp(16px,1.3vw,26px);min-height:44px}
+#view-tv select{background:#18232f;color:#fff;border:1px solid #718395;border-radius:8px;padding:8px}
+#club-tv-status{font-size:clamp(16px,1.2vw,24px);margin:8px 0 14px;color:#d4dfe8}
+#view-tv #club-tv-boards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#view-tv #club-tv-boards[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+#view-tv .club-tv-board{padding:clamp(12px,1.2vw,24px);min-width:0}
+#view-tv .club-tv-label{font-size:clamp(20px,2.5vh,32px);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#view-tv .tv-distance{float:none;font-size:clamp(18px,2.2vh,28px)}
+#view-tv .club-tv-players{gap:12px;margin-top:12px}
+#view-tv .tv-player{padding:clamp(10px,1vw,20px)}
+#view-tv .tv-turn{font-size:clamp(16px,2vh,26px);letter-spacing:.04em}
+#view-tv .tv-player h3{font-size:clamp(24px,3.5vh,46px);line-height:1.15;margin:8px 0;min-height:2.3em;overflow-wrap:anywhere}
+#view-tv .tv-player>strong{display:block;font-size:clamp(76px,12vh,160px);line-height:1.05;font-weight:900}
+#view-tv .club-tv-board p{font-size:clamp(18px,2.3vh,30px);line-height:1.35;margin:8px 0;color:#e1e8ef}
+#view-tv .tv-checkout{font-size:clamp(21px,2.8vh,36px);line-height:1.3;min-height:1.3em;overflow-wrap:anywhere;font-weight:700}
+#view-tv .tv-visit,#view-tv .tv-last{padding:10px 12px;margin-top:12px}
+#view-tv .tv-visit-head{font-size:clamp(18px,2.4vh,30px);line-height:1.3}
+#view-tv .tv-darts{margin-top:8px;gap:8px}
+#view-tv .tv-dart{padding:6px}
+#view-tv .tv-dart small{font-size:clamp(14px,1.8vh,23px)}
+#view-tv .tv-dart b{font-size:clamp(26px,4vh,52px);line-height:1.1;margin:5px 0}
+#view-tv .tv-dart span{font-size:clamp(14px,1.8vh,23px)}
+#view-tv .tv-last .tv-darts{display:none}
+#view-tv .tv-moment{font-size:clamp(20px,2.7vh,34px);padding:8px;margin-top:8px}
+#view-tv #club-tv-boards[data-count="1"] .club-tv-board{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+#view-tv #club-tv-boards[data-count="1"] .club-tv-label,#view-tv #club-tv-boards[data-count="1"] .club-tv-players,#view-tv #club-tv-boards[data-count="1"] .club-tv-board>p,#view-tv #club-tv-boards[data-count="1"] .club-tv-board>.tv-moment{grid-column:1/-1}
+#view-tv #club-tv-boards[data-count="1"] .tv-player h3{min-height:0;font-size:clamp(28px,4.5vh,60px)}
+#view-tv #club-tv-boards[data-count="1"] .tv-player>strong{font-size:clamp(88px,17vh,220px)}
+#view-tv #club-tv-boards[data-count="1"] .tv-last .tv-darts{display:grid}
+@media(max-width:850px){
+ #view-tv #club-tv-boards{grid-template-columns:minmax(0,1fr)}
+ #view-tv #club-tv-boards[data-count="1"] .club-tv-board{display:block}
+ #view-tv .tv-player h3{font-size:24px}
+ #view-tv .tv-player>strong,#view-tv #club-tv-boards[data-count="1"] .tv-player>strong{font-size:clamp(64px,16vw,110px)}
+ #view-tv .tv-controls{gap:8px}
+}

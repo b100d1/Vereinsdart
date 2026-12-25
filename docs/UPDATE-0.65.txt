@@ -1,0 +1,51 @@
+VereinsDart Pro 0.65 – Arcade
+
+WO: Reiter „Training“ → unter den Spielmodi der Block „🕹️ Arcade“.
+Eingabe per Tastatur (Single / Double / Triple, 1–20, Bull, Miss, Zurück), keine Kamera nötig.
+Läuft am Handy, Tablet (Tastatur rechts) und PC. Ohne Anmeldung, auch für Zuhause.
+
+SPIELE
+☄️ Meteorhagel (1–6 Spieler, gemeinsam gegen die Meteore)
+• Meteore mit Zahlen fallen auf die Stadt. Zahl treffen = Schaden (S 1, D 2, T 3).
+• Bull trifft den tiefsten Meteor, Bullseye zerstört ihn sofort. Lila Bull-Meteore sind besonders zäh.
+• Nach jeder Aufnahme sinken alle Meteore eine Reihe. Einschlag kostet Schild.
+• 10 Runden überleben = Stadt gerettet (+100 Bonus für alle). Schild 0 = verloren.
+
+🏁 Dart-Rallye (1–6 Spieler)
+• Jede Runde eine neue Turbo-Zahl (Mitte der Strecke).
+• Turbo-Zahl: S 2 Felder, D 4, T 6 (Nitro!). Bull 3, Bullseye 5. Jeder andere Treffer 1, Miss 0.
+• Nach der Runde, in der jemand 40 Felder schafft, ist Schluss. Wer am weitesten ist, gewinnt.
+
+🔐 Tresorknacker (1–6 Spieler, jeder knackt seinen eigenen Tresor)
+• Drei Schlösser mit Zahl und Pflicht-Ring: S+ (alles), D+ (Double oder Triple), T (nur Triple).
+• Alle drei offen = Tresor geknackt, Bonus, nächster Tresor wird schwerer (ab Stufe 4 mit Bull-Schloss).
+• Richtige Zahl, falscher Ring: nur „Klick“, kein Alarm. Daneben: Alarm +20 %.
+• Alarm 100 % = Tresor verloren, −20 Punkte. 10 Runden, meiste Beute gewinnt.
+
+AUF DEM TV ZEIGEN (zuhause)
+1. Am Handy das Spiel starten, Menü ☰ → „📺 Auf TV zeigen“. Es erscheint ein 6-stelliger Code.
+2. Am Fernseher die App im Browser öffnen → Mehr → TV → „🕹️ Arcade koppeln“ → Code eingeben.
+3. Der TV zeigt das Spiel groß mit allen Animationen, das Handy bleibt die Eingabe.
+   Zurücknehmen, Neustart und Spielwechsel werden sofort übernommen.
+
+SONST
+• Ton per 🔊 an/aus, Vollbild per ⛶. Tasten der Zahlen, die gerade etwas bringen, leuchten grün.
+• Bestwerte (Einzelspiel) werden auf dem Gerät gespeichert.
+• Tastatur am PC: D = Double, T = Triple, Rücktaste = Zurück.
+
+TECHNIK
+• Neue Dateien: arcade-core.js (Regeln), arcade.js (Grafik, Ton, TV), css/arcade.css.
+• Keine Datenbank-Änderung. Die TV-Kopplung nutzt Supabase-Realtime-Broadcast (keine Tabellen).
+• Tests: verification/arcade.cjs.
+
+0.65.1 – Neue Grafik
+• Meteorhagel: Nebel-Sternenhimmel mit Ringplanet, drehende Meteore mit glühenden Rissen und
+  Feuerschweif, Explosionen mit Druckwelle, Funken, Trümmern und Rauch, Mehrfach-Laser bei Double/
+  Triple, schwenkendes Geschütz, Stadt in drei Ebenen mit Wabenschild.
+• Dart-Rallye: Rennstrecke mit Asphalt, Curbs, Kiesbett, Bäumen, Feldschildern und Startboxen,
+  detaillierte Autos mit Scheinwerfern, Nitro-Flammen, Abgasrauch, Dreher mit Qualm, Führungskrone,
+  Neon-Anzeigetafel für die Turbo-Zahl, Konfetti im Ziel.
+• Tresorknacker: Tresorraum mit Lichtkegel, gebürstete Stahltür, die sich am Scharnier öffnet und
+  Goldbarren freigibt, Riegel fahren je geöffnetem Schloss ein, Zahlenscheiben drehen sich,
+  Münzfontäne, Rundumleuchte und Laserschranken je nach Alarmstufe.
+• Behoben: Tresor, der mit dem dritten Dart geknackt wurde, ging sofort wieder zu (keine Animation).

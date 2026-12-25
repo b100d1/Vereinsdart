@@ -1,0 +1,58 @@
+body.scoring-fixed{overflow:hidden!important;overscroll-behavior:none}
+#liveScorerOverlay{height:100dvh!important;width:100%;inset:0!important;overflow:hidden!important;padding:8px max(8px,calc((100vw - 840px)/2))!important;gap:6px!important;touch-action:manipulation}
+#liveScorerOverlay>.scorer-header{flex:0 0 38px!important;margin:0!important;padding:0!important;gap:8px;z-index:3}
+#liveScorerOverlay>.scorer-grid{flex:0 0 auto!important;margin:0!important;gap:8px!important}
+#liveScorerOverlay .scorer-card{padding:8px!important;min-height:0!important}
+#liveScorerOverlay .scorer-points{font-size:clamp(38px,9dvh,72px)!important;margin:3px 0!important}
+#liveScorerOverlay .scorer-legs{margin:3px 0!important}
+#liveScorerOverlay .scorer-stat-row{padding-top:4px!important}
+#liveScorerOverlay .scorer-checkout{min-height:16px;font-size:11px}
+#liveScorerOverlay>.scorer-input-section{flex:1 1 0!important;min-height:0!important;margin:0!important;display:flex;flex-direction:column}
+#liveScorerOverlay .single-dart-box{height:100%;min-height:0;gap:5px!important;display:flex;flex-direction:column}
+#liveScorerOverlay .dart-history-line{padding:7px!important;flex:0 0 auto}
+#liveScorerOverlay .multiplier-row{flex:0 0 38px;margin:0!important;gap:5px!important}
+#liveScorerOverlay .mult-btn{min-height:0!important;padding:4px!important}
+#liveScorerOverlay .dartboard-keypad{flex:1 1 0;min-height:0;grid-template-rows:repeat(5,minmax(0,1fr));gap:5px!important}
+#liveScorerOverlay .dartboard-keypad button{min-height:0!important;padding:2px!important;font-size:clamp(16px,3dvh,24px)!important}
+#liveScorerOverlay .keypad-grid{flex:1;min-height:0;grid-template-rows:repeat(4,minmax(0,1fr));gap:5px}
+#liveScorerOverlay .keypad-btn{padding:2px!important;min-height:0!important;font-size:clamp(17px,4dvh,30px)!important}
+#liveScorerOverlay .touch-score-preview{font-size:30px!important;padding:5px!important;min-height:36px}
+#liveScorerOverlay #dartPinPanel.unlocked{display:none!important}
+#liveScorerOverlay #dartPinPanel:not(.unlocked){flex:1 1 0!important;min-height:0;overflow:auto;order:2;margin:0!important}
+#scorerOptions{margin-left:auto;position:relative}
+#scorerOptions>summary{cursor:pointer;background:#23313c;border:1px solid #536675;border-radius:8px;padding:8px 10px;list-style:none;font-size:13px}
+#scorerOptionsContent{position:fixed;right:max(8px,calc((100vw - 840px)/2));top:52px;max-height:calc(100dvh - 65px);overflow:auto;width:min(420px,calc(100vw - 16px));box-sizing:border-box;background:#16232e;border:1px solid #637786;border-radius:12px;padding:14px;box-shadow:0 12px 50px #000a;z-index:10}
+#scorerOptions:not([open])>#scorerOptionsContent{display:none}
+#scorerOptionsContent>*{margin:0 0 12px!important}
+#liveScorerOverlay:not(.camera-on)>#cameraBoard1{display:none!important}
+#liveScorerOverlay.camera-on>#cameraBoard1{flex:1 1 0!important;min-height:0!important;overflow:auto;margin:0!important;padding:8px!important;border-radius:12px}
+#cameraBoard1>.camera-heading,#cameraBoard1 .camera-help,#cameraBoard1 #cameraControls>small{display:none!important}
+#cameraBoard1 #cameraTotal{font-size:36px!important}#cameraBoard1 #cameraStatus{padding:6px!important;margin:4px 0!important;font-size:12px!important}
+#cameraBoard1 #cameraRows{margin:5px 0!important}#cameraBoard1 button{padding:10px!important;margin-bottom:4px!important;min-height:40px!important}
+#dp-moment .dp-moment-card{max-height:96dvh;overflow:auto}
+#dp-result-stats table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;text-align:center}
+#dp-result-stats th,#dp-result-stats td{padding:7px;border-bottom:1px solid #526174;overflow-wrap:anywhere}
+#dp-result-stats p{font-size:12px;color:#b9c7d3}
+#tournamentDeparture[hidden]{display:none!important}#tournamentDeparture select{max-width:100%;margin:8px;padding:10px;background:#14212b;color:white}
+@media(max-height:600px){#liveScorerOverlay .scorer-stat-row{display:none}#liveScorerOverlay .scorer-points{font-size:36px!important}#liveScorerOverlay .scorer-card{padding:5px!important}#liveScorerOverlay .scorer-checkout{font-size:10px}#liveScorerOverlay .scorer-legs{font-size:10px}#liveScorerOverlay .scorer-input-section .btn-danger{min-height:28px!important}}
+@media(orientation:landscape) and (max-height:600px){#liveScorerOverlay{padding-left:42%!important}#liveScorerOverlay>.scorer-grid{position:absolute;left:8px;top:58px;width:calc(42% - 16px);grid-template-columns:1fr!important}#liveScorerOverlay>.scorer-header{position:absolute;left:8px;top:5px;right:8px;height:40px}#liveScorerOverlay>.scorer-input-section,#liveScorerOverlay.camera-on>#cameraBoard1{margin-top:44px!important}}
+#liveScorerOverlay>.scorer-input-section[hidden],#liveScorerOverlay.camera-on>.scorer-input-section,#liveScorerOverlay #dartPinPanel[hidden]{display:none!important}
+#dp-moment .dp-moment-card{background:#12202b!important}
+#scorerOptionsContent .camera-actions{display:flex;gap:8px}
+#scorerOptionsContent .camera-actions button{flex:1;min-height:44px;padding:8px;border:1px solid #526573;border-radius:8px;color:#fff;background:#253744;font:inherit;font-size:12px}
+#scorerOptionsContent .camera-actions button.active{background:#b4ef63;color:#17230d}
+
+#tournamentBoards[hidden], #tournamentBoardControls[hidden] { display: none !important; }
+#tournamentBoards h4 { margin: 2px 0 8px; }
+#tournamentBoards p { margin: 8px 0 0; }
+#tournamentBoards p:empty { display: none; }
+#tournamentBoardOverview, #tournamentBoardHint { color: var(--muted); }
+.tournament-board-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin: 12px 0; }
+.tournament-board-fields label { min-width: 0; display: grid; gap: 4px; }
+.tournament-board-fields select { min-width: 0; width: 100%; min-height: 42px; }
+.tournament-board-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tournament-board-actions button { min-height: 42px; }
+@media (max-width: 520px) {
+  .tournament-board-fields { grid-template-columns: minmax(0, 1fr); }
+  .tournament-board-actions button { flex: 1 1 auto; }
+}

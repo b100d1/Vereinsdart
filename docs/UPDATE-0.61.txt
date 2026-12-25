@@ -1,0 +1,40 @@
+VereinsDart Pro 0.61 – Bermuda Darts: Training, Turnier und TV-Rangliste
+
+REGELN (wie bei Dartsturm beschrieben)
+13 Runden: 12, 13, 14, beliebiges Doppel, 15, 16, 17, beliebiges Triple, 18, 19, 20, Bull,
+Bullseye. Pro Runde drei Darts. Treffer auf das Rundenziel zählen ihren Wert (Single,
+Doppel, Triple). Doppelrunde: jedes Doppel 1–20 (nicht Bullseye). Triplerunde: jedes Triple.
+Bull-Runde: Bull und Bullseye je 25. Bullseye-Runde: nur Bullseye, 50. Kein gültiger Treffer
+in der Aufnahme: Punktestand halbiert (abgerundet, 75 → 37; 0 bleibt 0). Höchste Summe gewinnt.
+Theoretisches Maximum 1.821.
+
+TRAINING
+• Neuer Modus „🔺 Bermuda“ (mit Mitspielern, Bots, Handykamera und Caller).
+• Rundenleiste mit allen 13 Zielen, aktuelles Ziel groß, Regel der Runde darunter.
+
+BERMUDA-TURNIER (Reiter „Turnier“, oben)
+• „Bermuda-Turnier anlegen“: Name, Mitspieler (Vereinsmitglieder und Gäste), 1–8 Boards,
+  Reihenfolge auslosen. Die Spieler werden gleichmäßig auf die Boards verteilt.
+• Am Board: wer am Wurf ist, Ziel und Regel der Runde, Schnelltasten für das Ziel
+  (z. B. S17 · D17 · T17 · Miss) und die volle Tastatur; „Rest als Miss buchen“.
+  Oder „Handykamera“: drei erkannte Darts werden als Aufnahme gebucht.
+• Live-Rangliste mit Platz, Punkten, Runde und letzter Aufnahme (+Punkte oder „halbiert“).
+• Letzte Aufnahme an einem Board zurücknehmen; Ersteller/Admin: beenden, wieder öffnen, löschen.
+• Der Server rechnet jede Aufnahme selbst nach und prüft die Reihenfolge am Board.
+
+TV (Reiter „Mehr“ → TV, oder „📺 Auf TV zeigen“)
+• Läuft ein Bermuda-Turnier und kein X01-Board, zeigt der TV automatisch die Bermuda-Ansicht;
+  Knopf „🔺 Bermuda-Rangliste“ / „Spielstände anzeigen“ schaltet um.
+• Große Rangliste mit Verlaufskurve, Rundenleiste, je Board: am Wurf, Ziel, Danach.
+• Einblendung „HALBIERT!“ bzw. „+60“ bei starken Aufnahmen; Platzwechsel werden animiert.
+• Nach dem Beenden: Siegertreppchen und höchste Aufnahme (12 Stunden lang).
+
+DATENBANK
+supabase/0.61-dart_bermuda.sql (Tabellen dart_bermuda_games, dart_bermuda_visits,
+Funktion dart_bermuda). Lesen für alle (wie der Turnierplan, damit der TV ohne Anmeldung
+läuft), Schreiben nur für angemeldete Mitglieder.
+
+PRÜFUNG
+node verification/bermuda.cjs (14 Fälle, u. a. Beispiel 36 → 18 → 74 → 106 → 53 und Maximum 1821).
+Server-Probelauf mit zurückgerollter Transaktion: Punkte für alle 806 Kombinationen identisch,
+Reihenfolge, ungültige Darts, Zurücknehmen und Beenden geprüft.

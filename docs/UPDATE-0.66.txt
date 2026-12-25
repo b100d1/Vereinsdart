@@ -1,0 +1,31 @@
+VereinsDart Pro 0.66 – 8 neue Arcade-Spiele
+==========================================
+
+Die Arcade hat jetzt 11 Spiele. Alle mit manueller Eingabe, auf dem Handy, im Training
+und im TV-Modus (über „🕹️ Arcade koppeln“).
+
+🐙 Scheiben-Invasion (1–6) – Aliens kriechen durch die Segmente auf den Bull-Reaktor zu.
+   Triff ihre Zahl, um sie zu zappen; Double/Triple werfen sie zurück. Bull = Schockwelle.
+   Kommen sie durch, kostet das ein Reaktor-Leben. 10 Runden überleben.
+🎆 Silvester-Feuerwerk (1–6) – Jeder Treffer startet eine Rakete. Je besser der Treffer,
+   desto größer das Feuerwerk (Fontäne, Kugelbombe, Goldregen, Mega-Rakete).
+   Die Wunschzahl zählt doppelt, Treffer in Folge geben Kombo-Bonus. Großes Finale nach Runde 10.
+🐉 Drachenkampf (1–6, gemeinsam) – Alle gegen einen Drachen. Die Schwachstelle auf der Brust
+   macht doppelten Schaden. Eine schwache Aufnahme (unter 25 Schaden) = Feueratem, −1 Herz.
+🎣 Tiefsee-Angeln (1–6) – Fische mit Zahlen. Kleine Fische mit jedem Treffer, große brauchen
+   Double, Haie Triple, der Riesenkrake beißt nur am Bull.
+💣 Bombenentschärfer (1–6) – Kabel in Reihenfolge durchtrennen, rote Kabel brauchen Double.
+   Jeder Dart zählt den Countdown runter. Bei 0 knallt es.
+🗼 Turmbau (1–6) – Kran-Zahlen bauen große Stockwerke. Drei Fehlwürfe in Folge = Einsturz.
+🪢 Tauziehen (2–6, zwei Teams) – Team Rot hat die obere Scheibenhälfte, Team Blau die untere.
+   Wer das Seil 8 Felder zu sich zieht, schickt die anderen in den Schlamm.
+🚢 Seeschlacht (genau 2) – Versteckte Flotten auf der Scheibe (Zahl + Ring). Treffer,
+   versenkt, „knapp daneben“. Bull = Radar, Bullseye = Volltreffer.
+
+Technik
+- Neue Dateien: arcade-core2.js (Regeln), arcade-games2.js (Grafik/Animation/Ton).
+- Keine Datenbank-Änderung nötig.
+- Tests: verification/arcade.cjs (13) und verification/arcade2.cjs (19) bestehen.
+
+Einspielen: ZIP wie gewohnt auf Netlify hochladen. Die App lädt das Update beim nächsten Öffnen
+(Service-Worker-Version arcade-066).

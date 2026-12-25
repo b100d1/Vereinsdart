@@ -1,0 +1,23 @@
+VereinsDart Pro 0.63 – Avatar: Figur, Kleider, Röcke, Tops, Jeans und Haarfarben
+
+NEU IM SPIND
+• Neuer Bereich „🧍 Figur“: „Klassisch“ oder „Mit Taille“ (kostenlos). Mit Taille wird der
+  Oberkörper samt jedem Oberteil schmaler geschnitten, Arme und Hände bleiben wie gewohnt.
+• Oberteile: Kleid (60), Das kleine Schwarze (70), Kleid Royalblau (65), Sommerkleid (55),
+  Trägertop (30, auch Weiß und Mint), Crop-Top (35), Bluse (40). Unter Kleidern wird keine Hose
+  gezeichnet.
+• „👖 Hose & Rock“: Schwarze Röhrenjeans mit Rissen (45), Helle Mom-Jeans (45), Faltenrock (40),
+  Faltenrock Rot (45), Jeans-Minirock (35).
+• Frisuren (kostenlos): Lange Wellen, Pferdeschwanz, Bob, Dutt.
+• Haarfarben (kostenlos): Blond, Rot, Hellbraun, Schwarz für Lange Mähne und Lange Wellen;
+  Blond, Rot, Schwarz für Pferdeschwanz und Bob; Dutt Blond.
+• Außerdem: Dirndl (80), Glitzerkleid (120, ab Level 3), Lederjacke (70), Strickpulli (45, auch
+  Hellblau), Leggings (30), High Heels (50, auch Schwarz), Stiefel (55), Ballerinas (30),
+  Haarreif mit Schleife (20), Sonnenhut (45), Wimpern & Lippenstift (20), Goldene Creolen (25),
+  Handtasche (40, auch Schwarz), Cocktail (35); Frisuren Zöpfe und Lange Locken (kostenlos,
+  in Blond/Rot bzw. Blond/Rot/Schwarz).
+• Alles Neue steht eine Woche lang auch unter „✨ Neu“.
+
+DATENBANK
+supabase/0.63-avatar-mode.sql: erlaubt den Bereich „body“ und legt die Artikel an.
+Bestehende Käufe und Outfits bleiben unverändert.

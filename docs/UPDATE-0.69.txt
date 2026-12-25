@@ -1,0 +1,38 @@
+VereinsDart Pro 0.69 – Arcade-Bestenliste und Wochen-Challenge
+================================================================
+
+NEU
+• 🏆 Vereins-Bestenliste für alle 9 Solo-Arcade-Spiele (Meteorhagel, Dart-Rallye,
+  Tresorknacker, Scheiben-Invasion, Silvester-Feuerwerk, Drachenkampf, Tiefsee-Angeln,
+  Bombenentschärfer, Turmbau). Pro Spiel die Top 10, bester Lauf je Spieler.
+• 🎯 Wochen-Challenge: Jede Woche (Montag bis Sonntag) wählt der Server ein Spiel aus.
+  Alle spielen genau dieselbe Partie mit denselben Meteoren, Tresoren, Fischen usw.
+  Jeder hat 5 Versuche, der beste zählt. Die Karte zeigt, wer führt und wie lange es noch läuft.
+• Die Sieger der Vorwoche stehen unter der Wochenliste.
+• Auf dem Ergebnis-Bildschirm siehst du sofort deinen Platz
+  („Challenge-Versuch 2/5 gewertet · du bist Platz 3“).
+• Offline gespielt? Das Ergebnis wird gespeichert, sobald du wieder online bist.
+
+SO GEHT’S
+1. In der App anmelden (Mitglied).
+2. 🕹️ Arcade öffnen. Ganz oben ist die goldene Karte „Wochen-Challenge“.
+3. „▶️ Challenge spielen“ startet die Partie der Woche. Wenn du sie zu Ende spielst,
+   zählt der Versuch. Ein Abbruch zählt nicht.
+4. „🏆 Bestenliste“ zeigt oben die Woche und darunter jedes Spiel als eigenes Symbol.
+5. Jedes Solo-Spiel, das ein angemeldetes Mitglied spielt, kommt automatisch in die ewige
+   Bestenliste. Spiele mit mehreren Spielern zählen nicht.
+
+FAIR PLAY
+Jedes Ergebnis wird mit allen Würfen gespeichert. Beim Anzeigen spielt die App die Partie
+selbst nach. Ein Eintrag, dessen Punkte nicht zu den Würfen passen, wird nicht gezeigt.
+Ob die eingetippten Würfe wirklich geworfen wurden, kann keine App prüfen. Hier zählt der
+Sportsgeist.
+
+TECHNIK
+• Neue Datei arcade-board.js
+• arcade.js und css/arcade.css angepasst
+• Supabase: supabase/0.69-dart_arcade.sql
+  – neue Tabelle dart_arcade_scores
+  – Funktion dart_arcade(), nur für Mitglieder
+• Ohne die Migration zeigt die Karte „Die Bestenliste ist auf dem Server noch nicht
+  eingerichtet“. Alles andere läuft normal.

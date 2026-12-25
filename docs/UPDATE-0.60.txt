@@ -1,0 +1,20 @@
+VereinsDart Pro 0.60 – Training mit Handykamera: alles sichtbar
+
+PROBLEM
+Die Trainings-Spielseite ist fest auf Bildschirmhöhe (seit 0.48, ohne Scrollen). Mit
+Handykamera wurde der ganze Kamerabereich in diese Seite gesetzt; was nicht passte, wurde
+unten abgeschnitten (auf einem 390 × 780-Handy lag „Letzte Eingabe zurück“ bei 863 px).
+Zusätzlich blieben die Zahlentasten der manuellen Eingabe sichtbar, obwohl die Kamera lief:
+eine Regel des Trainingslayouts überschrieb das Ausblenden.
+
+LÖSUNG (nur css/training-fixed.css)
+• Kamerabereich bekommt den freien Platz und scrollt in sich; Spielstand oben und die
+  Knöpfe unten (Zurück, Weiter, Caller) bleiben immer sichtbar.
+• Zahlentasten/Single-Double-Triple bei laufender Kamera ausgeblendet.
+• Kamerabild im Training höchstens 32 % der Bildschirmhöhe; kleine Trainingsscheibe,
+  doppelte Wurfanzeige und doppelte Spielerliste werden bei laufender Kamera ausgeblendet.
+• Ohne Kamera ändert sich nichts.
+
+GEPRÜFT
+Chromium mit simulierter Kamera, 390 × 780 und 360 × 640: Knöpfe unten sichtbar,
+Kamerabereich scrollbar, keine Skriptfehler.

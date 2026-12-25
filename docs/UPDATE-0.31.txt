@@ -1,0 +1,20 @@
+VereinsDart Pro 0.31 – Kameraansicht und Caller
+
+Handykamera: Livebild oben, darunter drei antippbare Wurfwerte, Aufnahmesumme,
+großer gebuchter Spielstand und Spielerleiste. Dunkle Vereinsfarben mit Limettengrün.
+Die Zahl in jeder Wurfkachel ist der Punktwert (z. B. 60); darunter steht T20.
+Unsichere Treffer zeigen ein Fragezeichen und müssen geprüft werden.
+Der gebuchte Rest verändert sich wie bisher erst nach Bestätigung durch das leere Board.
+
+Caller: In der Kameraansicht „Caller einschalten“ antippen. Sagt erkannte Felder
+und Korrekturen auf Deutsch an, auch in Botspielen und Training.
+Einstellung wird auf dem Gerät gespeichert. Stimme und Verfügbarkeit hängen
+vom Browser und den installierten Systemstimmen ab. Keine zusätzlichen Audiodateien.
+Beim Beenden, Neukalibrieren oder Wechsel in den Hintergrund werden Ansagen gestoppt.
+
+Installation: ZIP entpacken und den Inhalt mit index.html bei Netlify hochladen.
+Danach die App neu laden bzw. das angebotene PWA-Update übernehmen.
+
+Prüfung: JavaScript-Syntax und Caller-Logik automatisiert geprüft.
+Mobile Browseransicht konnte in der Arbeitsumgebung nicht gestartet werden.
+Echte Kameraerkennung und Audioausgabe bitte am Handy/Board testen.

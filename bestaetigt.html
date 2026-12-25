@@ -1,0 +1,16 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0d141c"><title>Willkommen bei DartPro</title><style>*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0d141c;color:#f4f6f8;font-family:system-ui,sans-serif}main{width:100%;max-width:540px;padding:36px 28px;border:1px solid #34434a;border-radius:24px;background:#18232f;text-align:center}.brand{font-size:13px;letter-spacing:.18em;color:#bcec87;font-weight:800}.icon{font-size:58px;margin:24px 0 12px}h1{font-size:clamp(30px,7vw,44px);line-height:1.1;margin:16px 0}p{font-size:18px;line-height:1.6;color:#d3dee8}a{display:block;padding:16px;background:#bcec87;color:#142211;border-radius:12px;font-weight:800;text-decoration:none;margin-top:24px}small{display:block;line-height:1.6;color:#aabac8;margin-top:20px}</style></head><body><main><div class="brand">VEREINSDART PRO</div><div class="icon" id="icon" aria-hidden="true">🎯</div><div role="status" aria-live="polite"><h1 id="title">Bestätigung wird geprüft …</h1><p id="message">Einen kurzen Moment bitte.</p></div><a href="/">Zur App · Anmelden</a><small>App bereits installiert? Öffne DartPro über das Symbol auf deinem Handy und melde dich dort an.</small><noscript>Bitte JavaScript aktivieren oder direkt in der App anmelden.</noscript></main><script>
+(async()=>{
+const hash=new URLSearchParams(location.hash.slice(1)),query=new URLSearchParams(location.search),token=hash.get('access_token');
+const fail=hash.has('error')||hash.has('error_code')||query.has('error')||query.has('error_code');
+history.replaceState(null,'',location.pathname);
+const show=(title,message,icon)=>{document.getElementById('title').textContent=title;document.getElementById('message').textContent=message;document.getElementById('icon').textContent=icon;};
+if(fail){show('Link nicht mehr gültig','Dieser Bestätigungslink ist abgelaufen oder wurde bereits verwendet. Falls du deine E-Mail schon bestätigt hast, melde dich in der App an. Andernfalls wende dich für eine neue Bestätigung an den Vereinsadmin.','↗');return;}
+if(!token){show('Weiter zu DartPro','Öffne zum Bestätigen den Link aus deiner E-Mail. Wenn du das bereits erledigt hast, kannst du dich jetzt in der App anmelden.','🎯');return;}
+try{
+const response=await fetch('https://lhqvvajuzzbtepfzwsqm.supabase.co/auth/v1/user',{headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxocXZ2YWp1enpidGVwZnp3c3FtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2MjMxNzUsImV4cCI6MjA5NzE5OTE3NX0.HeE8XjPqL94WVqJwsL7WkZDP-xZOyZW20A5I1NUIwXg',Authorization:'Bearer '+token},signal:AbortSignal.timeout(12000)});
+if(!response.ok)throw Error('verification');const user=await response.json();
+if(!user.email_confirmed_at)throw Error('verification');
+show('Jetzt bist du dabei!','Deine E-Mail-Adresse ist bestätigt. Mach in der App weiter und melde dich mit deiner E-Mail-Adresse und deinem Passwort an.','✓');
+}catch(_){show('Bestätigung nicht prüfbar','Wir konnten deine Bestätigung gerade nicht prüfen. Versuche, dich in der App anzumelden. Falls das nicht klappt, prüfe deine Verbindung und öffne den E-Mail-Link erneut.','↗');}
+})();
+</script></body></html>

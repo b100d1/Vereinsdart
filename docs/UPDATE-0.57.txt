@@ -1,0 +1,25 @@
+VereinsDart Pro 0.57 – Kamera: feste Belichtung und Einrichtungs-Check
+
+Vorbild: Fest installierte Systeme (Autodarts, Scolia) arbeiten mit fester Belichtung
+und gleichmäßigem Licht (LED-Ring). Ein Handy regelt dagegen laufend nach – jede
+Nachregelung sieht für den Bildvergleich wie eine Veränderung auf der Scheibe aus.
+
+NEU
+• Feste Belichtung: Beim Aufnehmen des leeren Boards hält die App Belichtung,
+  Weißabgleich und Fokus auf den aktuellen Werten fest, soweit der Browser das erlaubt
+  (in der Regel Chrome auf Android; Safari auf dem iPhone erlaubt es nicht). Bilder aus
+  der Umschaltphase gehen nicht in die Referenz ein. „Neu kalibrieren“ und das Schließen
+  der Kamera geben die Automatik wieder frei. Wird es im Raum deutlich heller oder
+  dunkler, bitte neu kalibrieren.
+• Einrichtungs-Check (Optionen → Handykamera): nach dem Einrichten mit ✓/⚠ und
+  konkretem Tipp:
+  – Auflösung: mindestens 2 Kamerapixel pro mm am fernen Scheibenrand
+    (Treble/Double sind 8 mm breit) – sonst „Handy näher“.
+  – Blickwinkel: Scheibe mindestens 55 % so hoch wie breit.
+  – Helligkeit 60–200, höchstens 2 % überstrahlt; Bildrauschen höchstens 8.
+  – Schatten: ab drei erkannten Darts, unter 30 % der Veränderung.
+  – Ob Belichtung/Weißabgleich/Fokus fixiert werden konnten.
+
+PRÜFUNG
+node verification/camera-settings.cjs (7 Fälle, nachgebaute Kameras).
+Alle übrigen Kameratests unverändert grün.

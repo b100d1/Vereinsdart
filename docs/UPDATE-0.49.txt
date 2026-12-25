@@ -1,0 +1,5 @@
+DartPro 0.49 – Training
+- Nach einer abgeschlossenen Aufnahme (3 Darts, Überworfen oder Leg-Ende) ist nach ca. 2 Sekunden automatisch der nächste Spieler dran. "Weiter" überspringt die Pause, "Letzte Eingabe zurück" funktioniert auch während der Pause.
+- Bots werfen danach ebenfalls automatisch weiter, ohne Bestätigung.
+- Caller im Training: neuer Knopf "🔊 Caller" unter der Eingabe. Ansage pro Aufnahme (Score, Rest ab 170, Überworfen, Leg/Spiel gewonnen, nächstes Ziel, wer als Nächstes dran ist).
+- Gleiche Einstellung wie "🔊 Spielstände ansagen"; ist der Kamera-Caller an, sagt er zusätzlich jeden Dart an.

@@ -1,0 +1,39 @@
+/* Change VERSION for every release. Never cache API calls or account data. */
+const VERSION = 'dartpro-pwa-20261224-paket-071';
+const OFFLINE = '/offline.html';
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(VERSION).then(cache => cache.addAll([OFFLINE, '/icons/icon-192.png'])));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith('dartpro-pwa-') && key !== VERSION) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)));
+  } else if (new URL(request.url).pathname === '/icons/icon-192.png') {
+    event.respondWith(caches.match('/icons/icon-192.png').then(cached => cached || fetch(request)));
+  }
+});
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
+  const title = String(data.title || 'DartPro').slice(0, 120);
+  const options = { body: String(data.body || '').slice(0, 300), tag: data.tag ? String(data.tag).slice(0, 80) : undefined, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: '/' } };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const window of windows) if ('focus' in window) return window.focus();
+    return self.clients.openWindow('/');
+  })());
+});

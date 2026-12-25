@@ -1,0 +1,166 @@
+VereinsDart Pro 0.38 – XP, Dart-Coins und Vereinsshop
+
+Startseite → Spind öffnen. Zwei persönliche Quests, drei kaufbare Rahmen und die gemeinsame Mission für 20 Aufnahmen ab 60 Punkten. Trainings im Trainingsbereich nach dem letzten Dart abschließen und gutschreiben. Abrechnung je Kalendertag in Europe/Berlin.
+
+VereinsDart Pro 0.37 – Vereinsabend
+
+Training: Kamera-Board-Check oder Gegen mein bestes Leg öffnen. Das Vergleichsleg nach dem Finish als persönliche Bestleistung speichern.
+Turnierscoring: Unter Optionen stehen Ausbullen und Kioskmodus. Die Zeitprognose in der Boardübersicht beginnt nach einer auf diesem Gerät vom Start bis zum Ende beobachteten Partie.
+
+VereinsDart Pro 0.36 – Turnierscoring und Vier-Board-Vollbild
+
+NEU: Version 0.31 – Caller und Kamera-Scorekarte. Siehe UPDATE-0.31.txt.
+
+VereinsDart Pro 0.35 – Perspektive, Spitzenkorrektur und manuell leeres Board
+
+1. ZIP entpacken. Den Ordner mit index.html in Netlify bereitstellen.
+2. Im Turnier die Partie zum Zählen freigeben und „Handykamera“ wählen.
+   Im Training zuerst das Spiel oder die Einzelübung starten und dann
+   „Handykamera“ wählen. Die Kamera ist bei allen Trainingsmodi, beim
+   klassischen Bot-Spiel und bei den Einzelübungen verfügbar.
+3. Bei seitlicher Kamera „Handy seitlich · 4 Punkte“ verwenden (Details in
+   UPDATE-0.35.txt). Handykamera öffnen und die automatische Ringkalibrierung prüfen (20 oben).
+   Die Scheibe gut ausleuchten und möglichst frontal vollständig mit Rand zeigen.
+   Falls das Netz nicht passt, vier Punkte manuell setzen: Außenkante des
+   Doppelrings bei D20, D6, D3, D11. Leere Scheibe bestätigen. Die Nachführung
+   und Bildstabilisierung gleichen leichte Bewegungen automatisch aus.
+4. Pfeile nacheinander werfen. Oben zeigt die App drei Dartkacheln mit Feld
+   und Einzelpunkten, die Aufnahmesumme und die zuletzt gebuchte Aufnahme.
+   Zum Prüfen oder Korrigieren auf die betreffende Dartkachel tippen.
+   Unter „Optionen“ kannst du Fehlwürfe und Abpraller über „Fehlwurf“
+   ergänzen, mit „Dart ergänzen“ ein fehlendes Feld eintragen, neu
+   kalibrieren oder den Eingabemodus wechseln. Das Spiel bucht
+   beim Herausziehen, sobald alle für die Aufnahme benötigten Felder feststehen.
+   Reine Fehlwurf-Aufnahmen bucht das Handy nach dem letzten Eintrag direkt.
+   Im Training bestätigt das Herausziehen auch den Aufnahmewechsel. Bei
+   Zielübungen zeigt die Kamera bei eindeutigen Treffern das nächste Ziel an.
+   „Manuell spielen“ beendet die Kamera und öffnet die normale Eingabe.
+5. Für das TV-Livebild im Turnier am Handy „Optionen“ öffnen und auf „Livebild für
+   TV freigeben“ tippen. Am TV auf der Startseite „TV-Ansicht“ wählen
+   oder direkt /?tv=1 öffnen. Unter „Boardkamera verbinden“ den Code vom
+   Handy eingeben. „Alle Boards“ oder das Board der Kamera auswählen. TV und Handy
+   möglichst im gleichen WLAN betreiben. Für inkompatible TV-Browser kann
+   ein Laptop mit aktuellem Browser per HDMI die TV-Ansicht öffnen.
+
+Die Handys teilen einen Lernstand über alle Turnierboards hinweg. Bei einer
+überprüften Feldkorrektur überträgt die App bis zu drei Zahlen zur Form und
+Lage des Darts sowie das bestätigte Feld, sofern das Feld einem erkannten
+Dartende zugeordnet werden kann. Der Server verarbeitet die Daten beim Buchen
+der Aufnahme und speichert nur die Modellwerte und einen Trefferzähler.
+Kamerabilder bleiben im Arbeitsspeicher. Licht und Kameraposition werden
+weiterhin am jeweiligen Handy berücksichtigt. Der TV empfängt das freigegebene
+Livebild ohne Ton. Der bisherige Kamera-PC ist separat unter Board 1 verfügbar.
+
+Im Training lernt das Handy bei gebuchten Aufnahmen lokal und verwendet den
+verfügbaren gemeinsamen Lernstand. Der geräteübergreifende Lernstand wird
+durch geprüfte Feldkorrekturen in Turnierpartien aktualisiert.
+
+Der Lernstand ist im Handykamera-Modus unter „Optionen“
+bei „Kamera-Lernstand“ sichtbar. Die App zeigt geprüfte Treffer für
+alle Geräte sowie den Zähler des aktuellen Geräts an.
+
+Vor dem Vereinsabend im Testmatch prüfen. Verdeckte Pfeile, nah beieinander
+liegende Treffer und wechselndes Licht können Feldkorrekturen erfordern.
+
+VereinsDart Pro 0.24 – Bedienung und Design
+
+Start zeigt deine nächste oder laufende Partie. Auf dem Handy sind Start,
+Turnier, Training und Getränke unten direkt erreichbar. Rangliste und TV
+stehen auf Start und unter „Mehr“. Konto und Spieler stehen unter „Mehr“.
+
+Im Turnierplan steht die nächste Partie vor der Gruppentabelle.
+„Boards verwalten“ öffnet die Auswahl zum Wechseln, Starten und Hinzufügen.
+Freie und belegte Boards sind jeweils beschriftet.
+
+Beim Scoring kannst du direkt zwischen „Einzelpfeile“ und „Aufnahme gesamt“
+wechseln. Bei Einzelpfeilen gibt es eigene Tasten für 25, Bull (50) und
+Fehlwurf. Korrekturen und Spielverlauf findest du unter „Optionen“.
+An Board 1 sitzt der Wechsel zwischen „Manuell“ und „Kamera“ unter der Eingabe.
+
+Installation: ZIP entpacken und den vollständigen Ordner mit index.html
+im bestehenden Netlify-Projekt hochladen. Danach die App neu laden und
+gegebenenfalls das verfügbare PWA-Update bestätigen.
+
+--- Frühere Versionen ---
+
+UPDATE 0.23 – 13.11.2026
+
+Start zeigt deine nächste oder laufende Partie und bietet direkten
+Zugriff auf Turnier, Training, Statistik und TV. Konto, Getränke,
+Spieler und weitere Funktionen findest du unter „Mehr“.
+
+Der Turnierplan zeigt den Fortschritt und die Boards. In der
+Board-Verwaltung kannst du eine Partie verschieben, an einer freien
+Scheibe starten oder ein Board hinzufügen. Berechtigte Mitglieder
+finden diese Aktionen unter „Partie auf anderes Board verschieben
+oder starten“.
+
+Beim Scoring stehen beide Spieler nebeneinander. Der aktive Spieler
+ist mit „Am Wurf“ markiert. Im Menü wechselst du zwischen Einzelpfeilen
+und Direkteingabe. An Board 1 liegt „Manuell / Kamera“ unter der Eingabe.
+
+Installation: ZIP entpacken und den vollständigen Ordner mit index.html
+im bestehenden Netlify-Projekt hochladen. Danach die App neu laden und
+gegebenenfalls das verfügbare PWA-Update bestätigen.
+
+--- Frühere Versionen ---
+
+UPDATE 0.21 – 12.11.2026
+
+Während des Turniers unter „Turnierboards“ die Partie und ein Zielboard
+auswählen. „Partie hier starten“ öffnet den Scorer direkt am Zielboard.
+„Board wechseln“ verschiebt die Partie. Bei einer laufenden Partie
+zuerst die aktuelle Aufnahme abschließen. Mit „Board hinzufügen“ wird
+die nächste Scheibe verfügbar. Die Turnierleitung und Admins können
+diese Aktionen durchführen.
+
+Die Gruppentabelle wertet die Partie weiterhin für ihre ausgeloste
+Gruppe. Spielstand, Legs und Dartstatistik bleiben beim Wechsel erhalten.
+Ein belegtes Board und Teilnehmer mit laufender Partie können nicht
+doppelt eingeplant werden. Die TV-Ansicht zeigt die tatsächliche Scheibe.
+
+Der Server für 0.21 ist freigeschaltet. Den ZIP-Inhalt entpacken und den
+Ordner mit index.html im bestehenden Netlify-Projekt hochladen.
+Danach die App neu laden und ein verfügbares PWA-Update bestätigen.
+
+--- Frühere Versionen ---
+UPDATE 0.20 – 04.11.2026
+Training mit Vereinsmitgliedern, acht Modi und kalibrierten Bots.
+Dieses vollständige Paket auf das bestehende Netlify-Projekt hochladen.
+Version 0.20 wurde veröffentlicht.
+Details: TRAINING-0.20.md
+
+--- Bisherige Anleitung ---
+DartPro Netlify 0.19 – Update vom 29.10.2026
+
+Historischer Stand der Version 0.19.
+Die Server-Erweiterung für den Teilnehmer-Ausstieg ist am 29.10.2026 nach
+expliziter Freigabe installiert und mit synthetischen Daten in einer vollständig
+zurückgerollten Transaktion auf dem echten Backend geprüft.
+Du musst nur noch dieses vollständige Webpaket auf Netlify bereitstellen.
+Kein SQL manuell ausführen. Bestehende echte Spielstände wurden nicht verändert.
+
+Neu:
+1. Board-Auslosung berücksichtigt letzte Boards und wiederholte Gruppenpaarungen.
+   Ohne Server-Erweiterung lokale Historie auf diesem Gerät, mit Erweiterung gemeinsam.
+   Eine Wiederholung ist bei wechselnder Teilnehmerzahl/Boardzahl nicht immer vermeidbar.
+2. Vorbereiteter Teilnehmer-Ausstieg durch Ersteller/Admin: fertige Matches bleiben
+   gewertet; offene Partien des Spielers entfallen. Bereits begonnene unvollständige
+   Matches werden ausdrücklich in der Bestätigung genannt und nicht als Sieg gewertet.
+   Andere Paarungen bleiben erhalten, ausgeschiedene Spieler qualifizieren sich nicht
+   neu für die Platzierungsrunde. Bereits angesetzte Platzierungsgruppen bleiben stabil.
+3. Nach Leg-/Matchende: Matchstatistik (AVG, Darts, Punkte, Legs und Checkout)
+   bis zur ausdrücklichen Bestätigung. Gilt auch im Bot-Training.
+4. Festes bildschirmfüllendes Scoring, Optionen im aufklappbaren Menü.
+
+Installation nach Prüfung: Den gesamten INHALT dieses ZIPs im bestehenden
+Netlify-Projekt bereitstellen, nicht nur index.html. Beide HTML-Einstiege sind identisch.
+App danach neu laden und gegebenenfalls verfügbares PWA-Update bestätigen.
+Kamera-PC 0.18 bleibt unverändert und muss für dieses Web-Update nicht ersetzt werden.
+
+Praxistest vor Vereinsabend: neues Testturnier auslosen, ein Leg beenden, Statistik
+bestätigen, Eingabemodus wechseln, Kamera/Manuell prüfen; einen
+Testspieler entfernen und den Plan auf einem zweiten Handy kontrollieren.
+
+0.35: „Board ist leer“ ist nach der Kalibrierung sichtbar. Dart auswählen und
+„Spitze im Bild korrigieren“ erlaubt die direkte Einstichpunktkorrektur.

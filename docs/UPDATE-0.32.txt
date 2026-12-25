@@ -1,0 +1,21 @@
+VereinsDart Pro 0.32 – Handykamera: Erkennung und Diagnose
+
+Isoliertes Bildrauschen wird vor Bewegungs- und Leerboardprüfung gefiltert.
+Größere zusammenhängende Pfeilbilder werden zugelassen. Änderungen ohne
+plausible Pfeilform erzeugen keine automatische Dartkachel.
+Eine Diagnose unter dem Status zeigt Bildunruhe, veränderte Pixel und
+Ablehnungsgründe. Analysefehler werden mit Fehlertext angezeigt.
+Unsichere Felder müssen weiterhin in der Dartkachel korrigiert werden.
+Das vorhandene Lernmodell ersetzt keine zuverlässige optische Erkennung.
+
+Installation: ZIP entpacken und den Inhalt mit index.html bei Netlify hochladen.
+App danach vollständig neu laden bzw. PWA-Update übernehmen.
+Leere Scheibe neu kalibrieren, Handy fest montieren und gleichmäßig beleuchten.
+Erst einen Pfeil werfen, etwa eine Sekunde warten und die Anzeige prüfen.
+Wenn nichts erkannt wird: Screenshot mit Kamerabild und Diagnosezeile aufnehmen.
+
+Prüfung: JavaScript-Syntax und synthetische Regressionstests für Bildrauschen,
+Helligkeitsänderung, größeren Pfeil, drei Pfeile, doppelte Erfassung,
+Herausziehen und großflächige Verdeckung bestanden.
+Keine Validierung mit echten Kameraaufnahmen oder einem physischen Board.
+Änderung betrifft die Handykamera, nicht die externe Kamera-PC-Erkennung.

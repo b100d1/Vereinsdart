@@ -1,0 +1,66 @@
+DartPro 0.50 – Avatare, Level für alle, Korrekturen
+
+Neu
+- Vereinsshop im Spind: 14 Rahmen (9 neue, z. B. Feuerwerk und Regenbogen animiert) und Ganzkörper-Avatare.
+  Grundlook (Haut, Frisur, Trikot, Jeans, Sneaker) ist gratis. Dazu über 40 Kleidungsstücke für Coins:
+  Kopf (Wikingerhelm, Bierhelm, Krone …), Gesicht (Schnauzer, Pilotenbrille …), Oberteil (Hawaiihemd, Smoking,
+  Walk-on-Glitzerjacke …), Hose (Lederhose, Golfhose …), Schuhe (Plüsch-Puschen, Goldene Schuhe …) und
+  „In der Hand“ (Bierkrug, Bratwurst, Quietscheente, Riesen-Dartpfeil, Pokal …). Einige Teile erst ab einem Level.
+  Antippen = anprobieren, gekauft wird erst nach Bestätigung. Hut, Gesicht und Hand-Teil lassen sich ablegen.
+- Avatar und Rahmen erscheinen in der TV-Ansicht und auf den Spielerkarten im Spiel.
+- Level aller Spieler ist für alle sichtbar: TV-Ansicht, Spielerkarten, Turnierübersicht, Gruppentabellen,
+  Spielerauswahl und Statistik.
+- Einzelpfeil-Korrektur (alle): Im Spiel einen Pfeil (Dart 1/2/3) antippen und neu eingeben. Nach dem 3. Pfeil
+  wird die Aufnahme ca. 2 Sekunden gehalten („✓ Jetzt speichern“ speichert sofort). Tippt der nächste Spieler
+  schon, wird automatisch gespeichert und sein Pfeil übernommen.
+- Admin: Spiele nachträglich bearbeiten. Spiel öffnen (beendete Spiele: „Korrigieren“) → Optionen →
+  „✏️ Aufnahme bearbeiten“ → Aufnahme antippen → richtige Punktzahl (bzw. Darts beim Checkout) + Grund.
+  Alle späteren Aufnahmen, Average, Ergebnisbuchung und Rangliste werden automatisch neu berechnet.
+  Leg-Gewinner und Endstand bleiben gleich; wenn eine Änderung den Spielverlauf ändern würde, weist die App
+  auf „Zurücksetzen & weiterzählen“ hin. Archivierte Turniere bleiben unverändert.
+
+Behoben
+- TV-Ansicht zeigte kurzzeitig einen falschen Namen/eine andere Begegnung: Spiele werden jetzt in fester
+  Spielplan-Reihenfolge geladen (vorher wechselte die Reihenfolge nach jeder gespeicherten Aufnahme).
+- Rahmen sind jetzt auch auf der aktiven Spielerkarte sichtbar.
+
+Server (bereits eingespielt): dart_rewards.catalog, dart_rewards.avatar, dart_rewards.level(),
+dart_rewards_account (buy/equip/unequip + Avatar), dart_rewards_boards (+avatars), dart_rewards_levels(),
+dartpro_pin.edit_match + dart_correct_match ('visits'/'edit'). RLS für interne dart_rewards-Tabellen aktiviert.
+Neue Dateien: js/avatar.js, js/match-edit.js, css/v050.css.
+
+0.51 (Nachbesserung)
+- Jeder Spieler hat jetzt sofort einen Avatar (Grundlook aus Vereinstrikot, Jeans, Sneaker; Haut und Frisur
+  je Spieler unterschiedlich). Gekaufte Teile ersetzen den Grundlook.
+- Avatar, Rahmen und Level werden auch beim Zählen auf Handys ohne Mitgliedsanmeldung geladen.
+- Avatar auf der Spielerkarte größer und auch auf kleineren Handys sichtbar.
+
+0.52 – Shop-Erweiterung
+- Neue Kategorien: Haustiere (Goldfisch, Katze, Dackel, Papagei), Kartenhintergründe (Kneipe, Strand, Stadion, Weltall),
+  Spitznamen/Titel (feste Liste), Namensfarben (Eisblau, Neonpink, Gold, Feuer, Regenbogen),
+  Walk-on-Sounds (Kneipenglocke, 8-Bit-Held, Trommelwirbel, Stadion-Hupe, Fanfare), Siegerjubel (Konfetti, Bierdusche,
+  Geldregen, Feuerwerk) und 180-Effekte (Pfeilregen, Flammen, Blitze, Explosion).
+- Mehr Kleidung: u. a. Pudelmütze, Piratenhut, Sombrero, Einhorn-Horn, Vollbart, Herzchenbrille, Fußballtrikot,
+  Ritterrüstung, Astronautenanzug, Bademantel, Schottenrock, Pyjamahose, Pizzastück, Schaumstoff-Finger, Vereinsfahne.
+- Saison-Artikel (nur in ihrer Zeit kaufbar, danach behält man sie): Weihnachten 20.11.–31.12., Karneval 1.–17.2., Sommer 1.6.–31.7.
+- Angebot der Woche: jede Woche ein anderes Teil 30 % günstiger (gleich für alle, Preis prüft der Server).
+- TV: Walk-on-Sound beim Start der eigenen Begegnung (einmal „🔇 Ton aktivieren“ auf dem TV antippen),
+  Siegerjubel beim Matchgewinn, 180-Effekt auf der Spielerkarte. Titel, Namensfarbe und Hintergrund auch beim Zählen.
+- Im Spind: Sounds und Effekte lassen sich mit „▶ Vorführen“ ausprobieren.
+Neue Dateien: js/shop-fx.js, css/shop-fx.css. Server: Migration dartpro_052_shop_more (bereits eingespielt).
+
+0.53 – Automatischer Shop
+- Neu der Woche (automatisch, Server): jede Kalenderwoche 3 neue Farbvarianten bestehender Teile + 1 neuer Titel,
+  im Spind mit „NEU“ markiert und im Reiter „✨ Neu“ gesammelt.
+- Rabatt-Automatik (Server, nicht kombinierbar, bester Rabatt gilt): Tagesdeal −40 % (1 Teil pro Tag),
+  Angebot der Woche −30 %, Donnerstags-Vereinsrabatt −15 % auf alles, Wochenend-Aktion −20 % auf eine Kategorie (Fr–So).
+- Neue Motive können direkt aus dem Shop-Katalog gezeichnet werden (ohne App-Update). Motive werden in der App
+  auf einfache Formen gefiltert (keine Skripte/Links/Bilder), die Datenbank prüft das zusätzlich.
+- Geplante Aufgabe: Claude zeichnet jeden Monatsersten 4 neue Motive und stellt sie in den Shop (Push-Meldung).
+Server: Migration dartpro_053_auto_shop (bereits eingespielt).
+
+0.54
+- Startseite: eigener Avatar (mit Rahmen und Hintergrund) neben „Hallo, …!“, Antippen öffnet den Spind.
+
+0.55
+- Level-Abzeichen jetzt auch in der Vereins-Rangliste und in der Monats-/Saisonrangliste.

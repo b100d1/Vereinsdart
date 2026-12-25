@@ -1,0 +1,11 @@
+Live-TV-Update, 24.09.2026
+Drei einzelne Treffer (S/D/T, Bull, Miss), aktuelle und letzte Aufnahme,
+Checkout-Wege nach verbleibenden Darts, aktiver Spieler, 180/High-Score,
+Überworfen, Leg-/Matchgewinn und nächstes Spiel. Manuelle Aufnahmen zeigen die Summe.
+ZIP entpacken und den gesamten Inhalt bei Netlify als Update hochladen.
+Zähler-Handys und Zuschauer-Geräte anschließend neu laden und gegebenenfalls
+angezeigte App-Updates aktivieren. Die Anzeige unter TV-Modus öffnen.
+Prüfung: JavaScript-Syntax und simulierte Eingabe-/Anzeigezustände erfolgreich.
+Ein echter Test mit angemeldeten Geräten und visuelle Browserprüfung stehen aus.
+
+25.09.2026: Große TV-Schrift, volle Bildschirmbreite und Board-Großansicht.

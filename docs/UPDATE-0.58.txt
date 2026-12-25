@@ -1,0 +1,31 @@
+VereinsDart Pro 0.58 – Vereins-KI, Schritt 1: Trainingsbeispiele sammeln
+
+Ziel: ein eigenes kleines neuronales Netz, das Pfeilspitzen im Kamerabild findet
+(Vorbild: DeepDarts, Dartsmind). Dafür braucht es echte, beschriftete Beispiele.
+
+NEU
+• Optionen → Handykamera → „Vereins-KI · Trainingsbeispiele“: freiwillige Spende,
+  pro Mitglied ein- und ausschaltbar (Einwilligung mit Rückfrage).
+• Pro gebuchtem Dart wird gespeichert: ein Bildausschnitt der Scheibe vorher | nachher
+  (je 128 × 128 Pixel, JPEG), Spitzenposition, Feld, erkannte Spitze, App-Version.
+  – „tap“: Spitze im Bild angetippt → genaue Beschriftung (am wertvollsten).
+  – „confirmed“: sicher erkannt und ohne Korrektur gebucht → Spitze ungefähr, Feld bestätigt.
+  – Feld nur in der Kachel geändert → kein Beispiel (echte Spitze unbekannt).
+• Widerruf löscht alle eigenen Bilder und Beschriftungen sofort.
+• Speicher: privater Supabase-Bucket „dart-tip-samples“; jedes Mitglied hat nur Zugriff
+  auf den eigenen Ordner, Auswertung nur durch Admins. Höchstens 300 Beispiele pro Tag
+  und Mitglied, höchstens 100 KB pro Bild.
+• Datenbank: supabase/0.58-dart_ai_samples.sql einmal ausführen.
+
+DATENSCHUTZ (bitte im Verein klären)
+Gespeichert werden nur Ausschnitte der Dartscheibe, verknüpft mit dem Mitgliedskonto
+(für Widerruf/Löschung). Einwilligung freiwillig, jederzeit widerrufbar. Zweck nur
+Training der Spitzenerkennung. Den Hinweistext ggf. in die Datenschutzerklärung übernehmen.
+
+NÄCHSTE SCHRITTE
+2. Training, sobald genug Beispiele da sind (Richtwert: ab ca. 2.000 „tap“-Beispielen
+   aus mehreren Kameraaufstellungen).
+3. Modell im Browser ausführen; die bisherige Erkennung bleibt als Rückfallebene.
+
+PRÜFUNG
+node verification/camera-samples.cjs (6 Fälle, nachgebauter Server).

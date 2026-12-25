@@ -1,0 +1,37 @@
+VereinsDart Pro 0.68 – TV-Caller ist fertig eingebaut 🎙️
+=========================================================
+
+Der TV-Caller ist jetzt in der App drin. Ihr müsst nichts einrichten:
+kein ElevenLabs-Schlüssel, keine Supabase-Migration, kein Admin-Klick.
+
+Die Stimme: „Tyler – Arena Announcer“ (KI-Stimme von ElevenLabs), englisch im Stil
+einer TV-Übertragung. Es ist keine Kopie eines echten TV-Callers.
+
+Was wird angesagt?
+- Jede Aufnahme 0 bis 180: „One hundred… and eighty!“, „Sixty.“, „No score.“ (bei Bust).
+  Ab 100 aufgeregter, ab 140 lautstark, dazu Publikums-Jubel; bei 180 tobt die Halle.
+- Der Rest, wenn man auschecken kann (2–170): „Daniel, you require eighty-one.“
+- Leg gewonnen: „Game shot, and the leg! Daniel“ mit Jubel.
+- Match gewonnen: „Game shot, and the match! Daniel“ mit großem Jubel.
+- Match-Start: „Daniel, to throw first. Game on!“
+- Spielernamen: Daniel, Jan K., Stefan, Patrick S., Patrick Dammaschk, Lutz, Dennis, Kim,
+  OLI96 (gesprochen „Oli“), Jannik, Maxe, Micha, Piwko, Patze, Wolleck, Jan.P, Liria.
+  Neue Spieler ohne eigene Ansage: Der Rest wird trotzdem angesagt, nur ohne Namen.
+
+So schaltet ihr ihn ein (auf dem Gerät, auf dem gescort wird)
+1. „🔊 Spielstände ansagen“ einschalten.
+2. Darunter im Kasten „🎙️ TV-Caller“: Stimme = TV-Caller (ist voreingestellt).
+3. „▶️ Probe: 180“ drücken – dann hört ihr, ob der Ton geht.
+4. Empfohlen: „⬇️ Offline speichern“ – dann sind alle Ansagen auf dem Gerät
+   und es gibt keine Verzögerung, auch bei schlechtem WLAN.
+5. Hallen-Hall und Lautstärke nach Geschmack. Tablet an eine Bluetooth-Box
+   oder den TV hängen – dann klingt es wie in der Halle.
+
+Gilt im Match-Scorer (Turnier/Liga) und im Training (X01, Highscore).
+
+Technik
+- Sprachpaket liegt in der App unter /caller/tyler/ (359 Dateien, ca. 7 MB, wird erst
+  beim Anhören bzw. „Offline speichern“ geladen).
+- Wer später im Admin-Bereich ein eigenes Paket erzeugt (z. B. auf Deutsch), überschreibt
+  das mitgelieferte. Dafür braucht es dann die Migration 0.67-dart_caller.sql.
+- Stimme erzeugt mit ElevenLabs.
