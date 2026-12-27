@@ -136,7 +136,8 @@ body.tv-active #ds-bg,#view-tv:fullscreen~#ds-bg{opacity:.08}
 .ds-rec{position:absolute;right:6px;top:5px;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f5c542}
 
 /* 5: Navi-Leuchtpunkt + Hüpfen */
-.nav-tabs{position:relative}
+@media(min-width:701px){.nav-tabs{position:relative}}
+@media(max-width:700px){.nav-tabs{position:fixed !important;left:0;right:0;bottom:0;top:auto;z-index:1500}}
 .ds-pill{position:absolute;left:0;bottom:3px;width:28px;height:4px;border-radius:4px;background:#9be894;box-shadow:0 0 12px #62d35b,0 0 24px rgba(98,211,91,.6);transition:transform .45s cubic-bezier(.3,1.4,.5,1),opacity .3s;z-index:3;pointer-events:none}
 .ds-bounce .club-icon{animation:ds-bounce .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes ds-bounce{0%{transform:scale(1)}35%{transform:scale(1.28) translateY(-3px)}100%{transform:scale(1)}}
