@@ -8,8 +8,9 @@
     ['default','frame','Standard',0,1],['club','frame','Vereinsrahmen',0,2],['mint','frame','Mintlinie',30,1],
     ['retro','frame','Retro-Oche',60,1],['flood','frame','Flutlicht',100,1]
   ].map(([item,slot,label,price,level])=>({item,slot,label,price,level}));
-  const TABS = [['new','✨ Neu'],['frame','🖼️ Rahmen'],['skin','🙂 Haut'],['body','🧍 Figur'],['hair','💇 Frisur'],['hat','🎩 Kopf'],['face','🕶️ Gesicht'],['top','👕 Oberteil'],['pants','👖 Hose & Rock'],['shoes','👟 Schuhe'],['extra','🍺 In der Hand'],['pet','🐶 Haustier'],['bg','🏟️ Hintergrund'],['title','🏷️ Titel'],['namecolor','🎨 Namensfarbe'],['sound','🔊 Walk-on'],['cheer','🎉 Siegerjubel'],['fx180','💥 180-Effekt']];
-  const REMOVABLE=['hat','face','extra','pet','bg','title','namecolor','sound','cheer','fx180'];
+  const TABS = [['new','✨ Neu'],['frame','🖼️ Rahmen'],['skin','🙂 Haut'],['body','🧍 Figur'],['hair','💇 Frisur'],['hat','🎩 Kopf'],['face','🕶️ Gesicht'],['top','👕 Oberteil'],['pants','👖 Hose & Rock'],['shoes','👟 Schuhe'],['extra','🍺 In der Hand'],['pet','🐶 Haustier'],['bg','🏟️ Hintergrund'],['title','🏷️ Titel'],['namecolor','🎨 Namensfarbe'],['sound','🔊 Walk-on & Einlaufmusik'],['callerline','🎙️ Caller-Spruch'],['dart','🎯 Pfeil-Design'],['cheer','🎉 Siegerjubel'],['fx180','💥 180-Effekt']];
+  const REMOVABLE=['hat','face','extra','pet','bg','title','namecolor','sound','cheer','fx180','callerline','dart'];
+  const WEAR=['frame','bg','title','namecolor','sound','cheer','fx180','callerline','dart'],PLAYABLE=['sound','cheer','fx180','callerline'];
   const SEASON_ICON={xmas:'🎄',karneval:'🎭',sommer:'☀️'};
   const fmtMd=md=>md?String(md%100).padStart(2,'0')+'.'+String(Math.floor(md/100)).padStart(2,'0')+'.':'';
   const VIEW = {pet:'-4 50 128 150',frame:null,skin:'0 -6 120 100',body:'8 62 104 84',hair:'8 -16 104 96',hat:'4 -18 112 100',face:'20 18 80 64',top:'6 60 108 92',pants:'18 108 84 90',shoes:'26 156 68 40',extra:'40 40 80 110'};
@@ -47,7 +48,7 @@
   el('.rw-items').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;selected=b.dataset.item;const c=catalog().find(x=>x.item===selected);if(c&&c.slot!=='frame')trial[c.slot]=c.item;message('');render();if(c)demo(c);});
   function demo(c){
     if(!window.dartFx)return;
-    if(c.slot==='sound'){window.dartFx.unlock();window.dartFx.play(c.item);}
+    if(c.slot==='sound'||c.slot==='callerline'){window.dartFx.unlock();window.dartFx.stopMusic?.();window.dartFx.play(c.item,{max:c.slot==='sound'?8:0});}
     else if(c.slot==='cheer')window.dartFx.effect(c.item,el('.rw-preview'),{duration:3500,text:'🏆 Sieg!'});
     else if(c.slot==='fx180')window.dartFx.effect(c.item,el('.rw-preview'),{duration:3000});
   }
@@ -74,7 +75,8 @@
     if(c.slot==='bg')return `<span class="rw-swatch rw-bgswatch" data-bg="${esc(c.item)}"></span>`;
     if(c.slot==='title')return `<span class="rw-titlechip">${esc(c.label)}</span>`;
     if(c.slot==='namecolor')return `<span class="rw-swatch" data-nc="${esc(c.item)}"><span class="pname">Name</span></span>`;
-    if(['sound','cheer','fx180'].includes(c.slot))return `<span class="rw-icon">${window.dartFx?.ICONS[c.item]||'✨'}</span>`;
+    if(c.slot==='dart')return `<span class="rw-dartthumb">${window.dartFx?.dart?.(c.item,'rw-dartic')||'🎯'}</span>`;
+    if(PLAYABLE.includes(c.slot))return `<span class="rw-icon">${window.dartFx?.ICONS[c.item]||'✨'}</span>`;
     const look={...ownLook(),[c.slot]:c.item};
     if(c.slot!=='hat'&&c.slot!=='extra')delete look.hat;
     if(c.slot==='face')delete look.extra;
@@ -123,12 +125,12 @@
     const preview=el('.rw-preview');preview.dataset.frame=frameIds().has(previewFrame)?previewFrame:'default';
     const shown={...ownLook(),...trial};
     el('.rw-figure').innerHTML=A&&hasAvatars?A.svg(shown,{label:name,items:meta()}):'';
-    window.dartFx?.decorate(preview,shown);el('.rw-ptitle').innerHTML=window.dartFx?.title(shown,'p-title')||'';
+    window.dartFx?.decorate(preview,shown);el('.rw-ptitle').innerHTML=(window.dartFx?.title(shown,'p-title')||'')+(window.dartFx?.dart?.(shown,'rw-pdart')||'');
     el('.rw-figure').hidden=!(A&&hasAvatars);
     preview.querySelector('strong').innerHTML='<span class="pname">'+esc(name)+'</span> <span class="lv-badge">Lv '+level+'</span>';
     el('.rw-items').innerHTML=items.map(c=>{
       const own=owned(c),on=equippedItem(c.slot)===c.item,locked=level<c.level,pr=priceOf(c),deal=pr!==c.price;
-      const state=on?(['frame','bg','title','namecolor','sound','cheer','fx180'].includes(c.slot)?'✓ Aktiv':'✓ Angezogen'):own?(c.price?'Im Spind':'Gratis'):locked?'🔒 Ab Level '+c.level:(deal?`<s>${c.price}</s> ${pr} Coins`:pr+' Coins');
+      const state=on?(WEAR.includes(c.slot)?'✓ Aktiv':'✓ Angezogen'):own?(c.price?'Im Spind':'Gratis'):locked?'🔒 Ab Level '+c.level:(deal?`<s>${c.price}</s> ${pr} Coins`:pr+' Coins');
       const tag=deal&&!own?`<em class="rw-tag rw-deal">−${dealOf(c).pct} %</em>`:c.isnew&&!own?'<em class="rw-tag rw-new">NEU</em>':c.season&&!own?`<em class="rw-tag">${SEASON_ICON[c.season]||'⏳'} bis ${fmtMd(c.until)}</em>`:'';
       return `<button type="button" class="rw-item${on?' is-on':''}${locked&&!own?' is-locked':''}" data-item="${esc(c.item)}" aria-pressed="${String(current?.item===c.item)}">${tag}<span class="rw-thumb">${thumb(c)}</span><b>${esc(c.label)}</b><small>${state}</small></button>`;
     }).join('');
@@ -137,14 +139,14 @@
     if(!current){action.textContent='Teil auswählen';action.disabled=true;}
     else{
       const own=owned(current),on=equippedItem(current.slot)===current.item,locked=level<current.level,pr=priceOf(current);
-      const wear=['frame','bg','title','namecolor','sound','cheer','fx180'].includes(current.slot),what=wear?'Aktivieren':'Anziehen';
+      const wear=WEAR.includes(current.slot),what=wear?'Aktivieren':'Anziehen';
       el('.rw-sub').textContent=current.label+(on?' · aktiv':own?' · in deinem Spind':locked?' · ab Level '+current.level:' · '+pr+' Coins');
       action.textContent=on?(wear?'Aktiv':'Angezogen'):own?what:locked?'Ab Level '+current.level:pr+' Coins · Kaufen & '+(wear?'aktivieren':'anziehen');
       action.disabled=busy||on||(!own&&(locked||data.coins<pr));
       if(!own&&!locked&&data.coins<pr)el('.rw-sub').textContent+=' · dir fehlen '+(pr-data.coins)+' Coins';
     }
     remove.hidden=!(REMOVABLE.includes(slotNow)&&data.avatar?.[slotNow]);remove.disabled=busy;
-    el('.rw-play').hidden=!(current&&['sound','cheer','fx180'].includes(current.slot));
+    el('.rw-play').hidden=!(current&&PLAYABLE.includes(current.slot));
   }
   async function rpc(action,payload={}) {
     const {data:value,error}=await supabaseClient.rpc('dart_rewards_account',{action,payload});

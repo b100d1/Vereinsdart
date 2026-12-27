@@ -1,10 +1,22 @@
-/* DartPro 0.52 – Show-Artikel aus dem Vereinsshop: Titel, Namensfarben, Kartenhintergründe,
+/* DartPro 0.52 (+0.72 Einlauf-Songs, Caller-Sprüche, Pfeil-Designs, neue Effekte) – Show-Artikel aus dem Vereinsshop: Titel, Namensfarben, Kartenhintergründe,
    Walk-on-Sounds (WebAudio, keine Audiodateien), Siegerjubel und 180-Effekte für TV und Spielerkarte. */
 (function(){
 'use strict';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TITLES={title_rookie:'Frischling',title_late:'Spätzünder',title_bulldozer:'Der Bulldozer',title_bull:'Bullseye-Jäger',title_legend:'Kneipenlegende',title_madhouse:'Doppel-1-Spezialist',title_doctor:'Doktor Doppel',title_sniper:'Scharfschütze',title_triple:'Triple-König',title_machine:'Die Maschine',title_boss:'Der Chef',title_santa:'Weihnachtswerfer'};
-const ICONS={snd_bell:'🔔',snd_arcade:'👾',snd_drum:'🥁',snd_horn:'📯',snd_fanfare:'🎺',snd_jingle:'🛷',cheer_confetti:'🎉',cheer_beer:'🍺',cheer_money:'💰',cheer_fireworks:'🎆',cheer_snow:'❄️',fx_darts:'🎯',fx_flames:'🔥',fx_lightning:'⚡',fx_explosion:'💥'};
+const ICONS={snd_bell:'🔔',snd_arcade:'👾',snd_drum:'🥁',snd_horn:'📯',snd_fanfare:'🎺',snd_jingle:'🛷',cheer_confetti:'🎉',cheer_beer:'🍺',cheer_money:'💰',cheer_fireworks:'🎆',cheer_snow:'❄️',fx_darts:'🎯',fx_flames:'🔥',fx_lightning:'⚡',fx_explosion:'💥',
+ wo_rock:'🎸',wo_edm:'🎧',wo_hiphop:'🎤',wo_party:'🍻',wo_synth:'🌆',wo_western:'🤠',wo_metal:'🤘',wo_epic:'🏛️',
+ cl_letsplay:'🎙️',cl_gameon:'🎙️',cl_machine:'🤖',cl_champion:'👑',cl_sniper:'🎯',cl_ice:'🧊',cl_bites:'🐍',cl_legend:'🌟',
+ cheer_gold:'🪙',cheer_balloons:'🎈',cheer_hearts:'💖',cheer_laser:'🔦',fx_neon:'💡',fx_shockwave:'🌊',fx_meteor:'☄️'};
+// 0.72: echte Audiodateien (selbst erzeugt, keine fremden Lieder): Einlauf-Songs und Caller-Sprüche
+const FILES={};['rock','edm','hiphop','party','synth','western','metal','epic'].forEach(k=>FILES['wo_'+k]='audio/walkon/wo_'+k+'.mp3');
+['letsplay','gameon','machine','champion','sniper','ice','bites','legend'].forEach(k=>FILES['cl_'+k]='audio/walkon/cl_'+k+'.mp3');
+// Pfeil-Designs: Flight (Farbe oder Streifen), Schaft, Barrel, Spitze – ohne SVG-IDs, damit mehrere Pfeile auf einer Seite sicher funktionieren
+const DARTS={dart_classic:['#d7263d','#222','#9aa0a8','#ccc'],dart_ice:['#7fd8ff','#e8f7ff','#b8c4cc','#fff'],dart_toxic:['#7cff3a','#1b1b1b','#3a3f44','#c9ff9a'],dart_stealth:['#2b2b2b','#111','#3a3a3a','#666'],dart_flag:[['#111','#dd0000','#ffce00'],'#111','#b8a24a','#ddd'],dart_flame:[['#ff6d00','#ffd54f','#d50000'],'#2a0c00','#5a2a12','#ffb300'],dart_gold:['#ffd54f','#a67c00','#f2c230','#fff6c2'],dart_rainbow:[['#ff4f4f','#ffe94f','#43d9ad','#4fb3ff'],'#222','#c0c6cc','#fff']};
+const BANDS={3:['8.7,10.7 22,2 36.2,10.7','2,15 8.7,10.7 36.2,10.7 40,13 40,17 36.2,19.3 8.7,19.3','36.2,19.3 22,28 8.7,19.3'],4:['12,8.5 22,2 32.6,8.5','2,15 12,8.5 32.6,8.5 40,13 40,15','2,15 40,15 40,17 32.6,21.5 12,21.5','32.6,21.5 22,28 12,21.5']};
+function dart(look,cls='fx-dartic'){const id=typeof look==='string'?look:look?.dart;const d=ok(id)&&DARTS[id];if(!d)return '';const [f,sh,b,t]=d;
+ const flight=Array.isArray(f)?f.map((c,i)=>`<polygon points="${BANDS[f.length][i]}" fill="${c}"/>`).join('')+'<path d="M2 15 L22 2 L40 13 L40 17 L22 28 Z" fill="none" stroke="#0006" stroke-width="1"/>':`<path d="M2 15 L22 2 L40 13 L40 17 L22 28 Z" fill="${f}" stroke="#0006" stroke-width="1"/>`;
+ return `<svg class="${cls}" viewBox="0 0 120 30" aria-hidden="true">${flight}<rect x="38" y="12.5" width="26" height="5" rx="1.5" fill="${sh}"/><rect x="62" y="9" width="34" height="12" rx="4" fill="${b}"/><g stroke="#0004" stroke-width="1.4"><line x1="70" y1="9.5" x2="70" y2="20.5"/><line x1="76" y1="9.5" x2="76" y2="20.5"/><line x1="82" y1="9.5" x2="82" y2="20.5"/><line x1="88" y1="9.5" x2="88" y2="20.5"/></g><path d="M96 12 L118 15 L96 18 Z" fill="${t}"/></svg>`;}
 const ok=v=>typeof v==='string'&&/^[a-z0-9_]+$/.test(v);
 
 // ---------------- Sound ----------------
@@ -39,7 +51,24 @@ const SOUNDS={
  snd_fanfare:c=>{[[67,0,.16],[67,.18,.16],[67,.36,.16],[72,.54,.7],[71,1.3,.2],[72,1.5,.9]].forEach(([n,t,d])=>{tone(c,{f:N(n),t,d,type:'square',v:.08,attack:.02});tone(c,{f:N(n-12),t,d,type:'triangle',v:.12,attack:.02});});return 2.5;},
  snd_jingle:c=>{[[76,0],[76,.2],[76,.4],[76,.8],[76,1],[76,1.2],[76,1.6],[79,1.8],[72,2],[74,2.2],[76,2.4]].forEach(([n,t])=>{tone(c,{f:N(n),t,d:.25,type:'triangle',v:.16});noise(c,{t,d:.12,v:.06,hp:6000});});return 3;}
 };
-function play(id){
+const buffers=new Map();
+function loadFile(id){
+ if(!buffers.has(id)){const c=ac();buffers.set(id,!c?Promise.resolve(null):fetch(FILES[id]).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>new Promise((res,rej)=>c.decodeAudioData(b,res,rej))).catch(()=>{buffers.delete(id);return null;}));}
+ return buffers.get(id);
+}
+let current=null;
+// Spielt eine Datei; max = Höchstdauer in Sekunden (Einlauf-Songs werden in der Show ausgeblendet)
+async function playFile(id,{max=0,vol=1}={}){
+ const c=ac();if(!c)return;const buf=await loadFile(id);if(!buf)return;
+ const src=c.createBufferSource(),g=c.createGain();src.buffer=buf;g.gain.value=vol;src.connect(g).connect(master(c));
+ const dur=max&&max<buf.duration?max:buf.duration,t=c.currentTime;
+ if(dur<buf.duration){g.gain.setValueAtTime(vol,t+dur-.6);g.gain.linearRampToValueAtTime(0.0001,t+dur);}
+ src.start(t);src.stop(t+dur+.05);const h={src,g};if(id.startsWith('wo_'))current=h;
+ await new Promise(r=>{src.onended=r;setTimeout(r,(dur+.3)*1000);});
+}
+function stopMusic(){try{if(current){const c=ac();current.g.gain.setTargetAtTime(0.0001,c.currentTime,.15);current.src.stop(c.currentTime+.6);}}catch(_){}current=null;}
+function play(id,opts){
+ if(ok(id)&&FILES[id])return playFile(id,opts).catch(()=>{});
  if(!ok(id)||!SOUNDS[id])return Promise.resolve();
  const c=ac();if(!c)return Promise.resolve();
  try{const d=SOUNDS[id](c);return new Promise(r=>setTimeout(r,d*1000));}catch(_){return Promise.resolve();}
@@ -67,6 +96,13 @@ const EFFECTS={
  fx_darts:L=>{particles(L,26,p=>{p.className='fx-dart';p.innerHTML='<svg viewBox="0 0 20 60"><path d="M10 60 l-2 -12 h4z" fill="#9aa0a8"/><rect x="7" y="22" width="6" height="26" rx="2" fill="#2a5bd7"/><path d="M10 22 l-8 -18 l8 6 l8 -6z" fill="#d7263d"/></svg>';p.style.cssText=`left:${rnd(0,95)}%;animation-delay:${rnd(0,1.2)}s;animation-duration:${rnd(.9,1.6)}s`;});banner(L,'180!');},
  fx_flames:L=>{particles(L,70,p=>{p.className='fx-flame';const s=rnd(18,46);p.style.cssText=`left:${rnd(-5,100)}%;width:${s}px;height:${s*1.4}px;animation-delay:${rnd(0,1.4)}s;animation-duration:${rnd(1,1.8)}s`;});banner(L,'180!','fx-hot');},
  fx_lightning:L=>{const f=document.createElement('i');f.className='fx-flash';L.append(f);for(let k=0;k<4;k++){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 40 100');s.setAttribute('class','fx-bolt');s.style.cssText=`left:${10+k*22}%;animation-delay:${k*.25}s`;s.innerHTML='<path d="M24 0 L6 52 H20 L12 100 L36 38 H22 Z" fill="#fff6a0" stroke="#ffd23f" stroke-width="2"/>';L.append(s);}banner(L,'180!','fx-volt');},
+ cheer_gold:L=>{particles(L,80,p=>{p.className='fx-coin fx-goldbar';p.textContent='';p.style.cssText=`left:${rnd(0,100)}%;animation-delay:${rnd(0,1.8)}s;animation-duration:${rnd(1.6,2.8)}s;--r:${rnd(-200,200)}deg`;});particles(L,40,p=>{p.className='fx-glint';p.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,100)}%;animation-delay:${rnd(0,2.5)}s`;});},
+ cheer_balloons:L=>particles(L,34,p=>{const col=COLORS[Math.floor(rnd(0,COLORS.length))],s=rnd(34,60);p.className='fx-balloon';p.style.cssText=`left:${rnd(0,92)}%;width:${s}px;height:${s*1.2}px;background:radial-gradient(circle at 35% 30%,#fff9,${col} 40%);color:${col};animation-delay:${rnd(0,1.6)}s;animation-duration:${rnd(3,4.6)}s;--x:${rnd(-40,40)}px`;}),
+ cheer_hearts:L=>particles(L,60,p=>{p.className='fx-heart';p.textContent=['💖','❤️','💕','💗'][Math.floor(rnd(0,4))];p.style.cssText=`left:${rnd(0,100)}%;font-size:${rnd(18,40)}px;animation-delay:${rnd(0,1.8)}s;animation-duration:${rnd(2.2,3.6)}s;--x:${rnd(-50,50)}px`;}),
+ cheer_laser:L=>{for(let k=0;k<10;k++){const b=document.createElement('i');b.className='fx-laser';b.style.cssText=`left:${5+k*10}%;background:linear-gradient(transparent,${COLORS[k%COLORS.length]});--a:${rnd(-35,35)}deg;animation-delay:${k*.08}s`;L.append(b);}const h=document.createElement('i');h.className='fx-haze';L.append(h);},
+ fx_neon:L=>{const b=document.createElement('b');b.className='fx-banner fx-neon';b.textContent='180';L.append(b);const f=document.createElement('i');f.className='fx-neonframe';L.append(f);},
+ fx_shockwave:L=>{for(let k=0;k<4;k++){const r=document.createElement('i');r.className='fx-ring fx-wave';r.style.animationDelay=k*.22+'s';L.append(r);}banner(L,'180!','fx-boom');L.classList.add('fx-shake');},
+ fx_meteor:L=>{particles(L,18,p=>{p.className='fx-meteor';p.style.cssText=`left:${rnd(10,110)}%;animation-delay:${rnd(0,1.4)}s;animation-duration:${rnd(.7,1.2)}s`;});banner(L,'180!','fx-hot');},
  fx_explosion:L=>{const r=document.createElement('i');r.className='fx-ring';L.append(r);particles(L,48,(p,i)=>{const a=i/48*Math.PI*2,d=rnd(80,220);p.className='fx-spark fx-big';p.style.cssText=`left:50%;top:50%;background:${i%2?'#ff8a3d':'#ffd23f'};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;});banner(L,'180!','fx-boom');L.classList.add('fx-shake');}
 };
 function effect(id,target,{duration=5200,text}={}){
@@ -120,7 +156,7 @@ function tvWatch(){
   if(live&&!live.isFinished&&primed&&!played.has(live.id)&&(window.dartTournamentCore?.active?.(live)||Number(live.p1Darts)+Number(live.p2Darts)===0)){
    played.add(live.id);
    const looks=[R.avatar(live.p1.id),R.avatar(live.p2.id)];
-   if(looks.some(l=>l?.sound))queue.push({board,live,looks});
+   if(window.dartWalkOn?.enabled?.()||looks.some(l=>l?.sound))queue.push({board,live,looks});
   }else if(live&&!primed)played.add(live.id);
  }
  if(!primed){primed=true;games.forEach(m=>{const v=m.live_visit;if(v&&v.kind==='completed')fxSeen.add(m.id+':'+v.revision);});return;}
@@ -130,6 +166,7 @@ function findBoard(board){return document.querySelector(`#club-tv-boards [data-d
 function findCard(board,id){const sec=findBoard(board);return sec?.querySelector(`.tv-player[data-player="${CSS.escape(String(id))}"]`)||null;}
 let chain=Promise.resolve();
 function walkOn({board,live,looks}){
+ if(window.dartWalkOn?.enabled?.()){chain=chain.then(()=>window.dartWalkOn.show({board,live,looks}).catch(e=>console.warn('Einlauf-Show:',e.message)));return;}
  chain=chain.then(async()=>{
   for(const i of [0,1]){
    const look=looks[i],p=live['p'+(i+1)];if(!look?.sound)continue;
@@ -149,5 +186,5 @@ function tvSoundButton(){
 }
 setInterval(()=>{try{tvSoundButton();tvWatch();}catch(e){console.warn('Shop-Effekte:',e.message);}},1200);
 
-window.dartFx={play,effect,attrs,title,decorate,TITLES,ICONS,unlock,sounds:Object.keys(SOUNDS)};
+window.dartFx={play,effect,attrs,title,decorate,dart,stopMusic,loadFile,TITLES,ICONS,DARTS,FILES,unlock,isUnlocked:()=>unlocked,sounds:Object.keys(SOUNDS).concat(Object.keys(FILES))};
 })();
