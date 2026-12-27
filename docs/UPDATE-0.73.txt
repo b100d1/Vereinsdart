@@ -8,7 +8,7 @@ NEU
   Wochenbonus +100 XP / +40 Coins. Ziele passen sich an. Doppel-Heatmap, Wochenvergleich.
   Übungsergebnisse trägt jeder selbst ein (wie beim übrigen Training).
 - Geister-Duell gegen das eigene beste Leg bzw. den eigenen Bestwert-Bot.
-- Wochen-Report: montags 8 Uhr Push mit der Woche, Tippen öffnet direkt den Trainer.
+- Wochen-Report: montags 9 Uhr Push (Sommerzeit 10 Uhr) mit der Woche, Tippen öffnet direkt den Trainer.
 - Tippspiel: Zuschauer tippen bis zum ersten Dart, richtiger Tipp +10 Coins. TV zeigt „68 % tippen auf …“.
 - Coin-Wetten: Spieler setzen 10–100 Coins auf sich selbst; gewertet wird der kleinere Einsatz. Kein Echtgeld.
 - Vereinsliga mit Auf- und Abstieg: monatlich, 2 hoch / 2 runter, Start Dezember 2026.
