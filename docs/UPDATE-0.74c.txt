@@ -1,0 +1,8 @@
+VereinsDart Pro 0.74c – Vereinsliga fairer
+
+- Start-Einteilung der Liga jetzt nach Elo-Wertung (berücksichtigt die Gegnerstärke) statt reiner Siegquote.
+- Für die 1. Liga zum Start mindestens 8 Spiele in den 120 Tagen vor Dezember 2026 – wenige Glücksspiele reichen nicht mehr.
+- Testkonten (Name beginnt mit "Test") zählen nicht in der Liga.
+- Spieler ohne Spiel im laufenden Monat erscheinen grau mit dem Hinweis "noch kein Spiel im <Monat>".
+- Erklärtext unter der Tabelle: es zählen nur Spiele des laufenden Monats, jede Saison startet bei 0.
+- Keine Datenbank-Änderung nötig.

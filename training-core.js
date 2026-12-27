@@ -18,8 +18,8 @@ const modes={
 function hit(base,mult=1){if(!Number.isInteger(base)||![0,25,...ring].includes(base)||![1,2,3].includes(mult)||(base===25&&mult===3))throw Error('Ungültiger Dart');return {base,mult:base?mult:1,score:base*mult,label:!base?'Miss':base===25?(mult===2?'Bullseye':'Bull'):['','S','D','T'][mult]+base};}
 const hits=[hit(0),...ring.flatMap(n=>[1,2,3].map(m=>hit(n,m))),hit(25),hit(25,2)];
 const doubleRate=avg=>Math.max(.06,Math.min(.65,.06+(avg-20)*.0059));
-function aimed(base,mult,avg,rng=Math.random){
- const p=mult===2?doubleRate(avg):mult===3?Math.min(.78,.08+(avg-20)*.006):Math.min(.96,.35+(avg-20)*.0061);
+function aimed(base,mult,avg,rng=Math.random,prof){
+ const p=mult===2?(prof&&prof.dbl?prof.dbl:doubleRate(avg)):mult===3?Math.min(.78,.08+(avg-20)*.006):Math.min(.96,.35+(avg-20)*.0061);
  if(rng()<p)return hit(base,mult);
  const r=rng();if(r<.38)return hit(0);if(r<.8)return hit(base,mult===1?1:1);
  if(base===25)return hit(ring[Math.floor(rng()*20)],1);
@@ -29,11 +29,11 @@ const weightCache=new Map();
 function scoring(mean,rng){const k=Math.round(mean*100);let w=weightCache.get(k);if(!w){let lo=-2,hi=2;for(let i=0;i<45;i++){let t=(lo+hi)/2,z=0,s=0;for(const h of hits){const v=Math.exp(t*h.score);z+=v;s+=v*h.score;}if(s/z<mean/3)lo=t;else hi=t;}w=hits.map(h=>Math.exp((lo+hi)/2*h.score));const z=w.reduce((a,b)=>a+b);w=w.map(v=>v/z);weightCache.set(k,w);}let r=rng();for(let i=0;i<w.length;i++){r-=w[i];if(r<=0)return hits[i];}return hits[hits.length-1];}
 function xAim(rest,finish){if(finish==='straight'&&rest<=20)return [rest,1];if(rest===50||rest<=40&&rest%2===0)return [rest/2,2];if(rest<62){const n=rest>40?rest-40:(rest%2?1:rest-32);return [Math.max(1,Math.min(20,n)),1];}return null;}
 function scoreMean(avg,finish,start=501){const tables=root.dartBotCalibration;const rows=tables?.[finish]?.[start];if(!rows)return Math.min(175,avg*1.25);const low=Math.max(20,Math.min(115,Math.floor(avg/5)*5)),t=(avg-low)/5;return rows[(low-20)/5]*(1-t)+rows[(low-20)/5+1]*t;}
-function botVisit(rest,avg,finish,rng=Math.random,start=501,overrideMean){
+function botVisit(rest,avg,finish,rng=Math.random,start=501,overrideMean,prof){
  avg=Math.max(20,Math.min(120,avg));let remaining=rest,total=0,attempts=0,made=0;const thrown=[],details=[];
  const mean=overrideMean??scoreMean(avg,finish,start); // Fixed skill; never compensate for earlier scores.
  for(let i=0;i<3;i++){const aim=xAim(remaining,finish);const trying=finish==='double'&&aim?.[1]===2&&aim[0]*2===remaining;
- const h=aim?aimed(...aim,avg,rng):scoring(mean,rng);if(trying)attempts++;details.push(h);thrown.push(h.label);remaining-=h.score;
+ const h=aim?aimed(aim[0],aim[1],avg,rng,prof):scoring(mean,rng);if(trying)attempts++;details.push(h);thrown.push(h.label);remaining-=h.score;
  if(remaining<0||finish==='double'&&(remaining===1||remaining===0&&h.mult!==2))return {score:0,darts:i+1,bust:true,finish:false,thrown,details,attempts,made};
  total+=h.score;if(!remaining){made=trying?1:0;return {score:total,darts:i+1,bust:false,finish:true,thrown,details,attempts,made};}}
  return {score:total,darts:3,bust:false,finish:false,thrown,details,attempts,made};
@@ -63,7 +63,7 @@ function dart(s,h){if(s.done)throw Error('Training beendet');h=hit(h.base,h.mult
  else if(s.mode==='bermuda'&&s.visit.length===3){const r=B.visit(p.score,s.round,s.visit);p.score=r.score;p.lastGain=r.gained;s.message=r.halved?'Halbiert!':r.valid?'+'+r.gained:'Kein Treffer';}
  else if(s.mode==='bobs'&&s.visit.length===3){const n=s.round===21?25:s.round,count=s.visit.filter(h=>h.base===n&&h.mult===2).length;p.score+=count?count*n*2:-n*2;}
  if(!s.done&&s.visit.length===3)endRound(s);return s;}
-function botDarts(s,rng=Math.random){const p=s.players[s.turn];if(s.mode==='x01')return botVisit(p.score,p.avg,s.finish,rng,s.start).details;
+function botDarts(s,rng=Math.random){const p=s.players[s.turn];if(s.mode==='x01')return botVisit(p.score,p.avg,s.finish,rng,s.start,undefined,p.prof).details;
  if(s.mode==='checkout')return botVisit(s.visit.length?p.rest:s.checkouts[s.round-1],p.avg,'double',rng,501).details.slice(0,3-s.visit.length);
  const temp=JSON.parse(JSON.stringify(s)),out=[];const turn=s.turn,round=s.round;
  while(out.length<3&&!temp.done&&temp.turn===turn&&temp.round===round){const q=temp.players[turn];let base,mult=1;

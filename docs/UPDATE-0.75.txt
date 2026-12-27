@@ -1,0 +1,14 @@
+VereinsDart Pro 0.75 – Gegen die Profis
+
+- Neuer Bereich "Gegen die Profis" im Training (aufklappbar, über der Modus-Auswahl):
+  15 Bots echter Dartprofis in vier Stufen – Herausforderer, Top 16, Weltspitze, Legende.
+  Sherrock (Ø 85), Greaves (88), Pietreczko (90), Clemens (91), Wright (92), Schindler (93), Smith (95),
+  Cross (95), Bunting (96), Price (97), Rock (97), van Gerwen (98), Humphries (99), Littler (101), Taylor (103).
+- Jeder Profi hat einen eigenen Average UND eine eigene Doppelquote (34–46 %). Die Bots sind per Simulation
+  (6000 Legs je Profi) so kalibriert, dass sie im Schnitt genau ihren angegebenen Average spielen.
+- 501 Double Out, Best of 1/3/5/7 wählbar.
+- Siege, Niederlagen und bestes Ergebnis je Profi werden auf dem Gerät gespeichert; Sieg-Meldung nach dem Match.
+- Im Profi-Trainer (Reiter "Geist") neue Karte "Gegen die Profis".
+- Werte sind gerundete Richtwerte nach öffentlich bekannten Turnier-Statistiken, keine offiziellen Daten.
+  Nur zur internen Vereinsnutzung gedacht.
+- Keine Datenbank-Änderung.

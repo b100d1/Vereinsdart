@@ -1,0 +1,15 @@
+VereinsDart Pro 0.75b – Training schöner
+
+Auswahlseite:
+- Kopfbereich "Training" in Vereinsgrün mit drehender Dartscheibe im Hintergrund.
+- Dashboard: Wochenplan-Ring, Trainingstage diese Woche, geschlagene Profis.
+- Schnellstart-Kacheln: Mein Plan (Profi-Trainer), Profis, Bestes Leg.
+- Jeder Spielmodus hat eine eigene Farbe und einen Untertitel; der gewählte Modus leuchtet mit Haken.
+- Start-Bereich als Karte, großer grüner Start-Knopf.
+
+Spielseite:
+- Hintergrund mit grünem Lichtschein, Spieler am Wurf grün hervorgehoben mit pulsierendem Punkt.
+- Die drei Darts der Aufnahme als Felder (Single grau, Doppel grün, Triple rot, Miss dunkelrot).
+- Single/Double/Triple farbig wie die Felder auf der Scheibe.
+- Zahlentasten im Dartscheiben-Look (abwechselnd dunkel/hell mit rotem bzw. grünem Rand), Bull-Taste wie das Bull.
+Nur Darstellung, Spiellogik unverändert. Keine Datenbank-Änderung.

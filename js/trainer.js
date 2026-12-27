@@ -233,7 +233,8 @@ function tabWeek(){
 function tabGhost(){
  const g=data.best_leg,b=data.best||{},av=b.avg?Math.round(b.avg):null;
  return `<div class="tp-ghost"><div class="tp-gcard"><span>👻</span><b>Gegen dein bestes Leg</b><p>${g?`Dein schnellstes Vereinsleg: <b>${g.visits} Aufnahmen</b> (≈ ${g.darts} Darts) vom ${new Date(g.at).toLocaleDateString('de-DE')}. Du spielst 501 und siehst nach jeder Aufnahme, ob du vor oder hinter deinem Geist liegst.`:'Noch kein komplettes 501-Leg erfasst. Es zählt deine gespeicherte Bestleistung auf diesem Gerät.'}</p><button type="button" class="btn-sm btn-primary" data-tp="ghost">Geister-Duell starten</button></div>
- <div class="tp-gcard"><span>🤖</span><b>Gegen deinen Bestschnitt</b><p>${av?`Ein Bot spielt mit <b>Ø ${av}</b> – deinem besten Spiel-Average. Best of 3 über 501.`:'Sobald ein Spiel mit Average erfasst ist, spielt hier ein Bot mit deinem Bestschnitt.'}</p><button type="button" class="btn-sm btn-secondary" data-tp="ghostbot"${av?'':' disabled'}>Duell starten</button></div></div>`;
+ <div class="tp-gcard"><span>🤖</span><b>Gegen deinen Bestschnitt</b><p>${av?`Ein Bot spielt mit <b>Ø ${av}</b> – deinem besten Spiel-Average. Best of 3 über 501.`:'Sobald ein Spiel mit Average erfasst ist, spielt hier ein Bot mit deinem Bestschnitt.'}</p><button type="button" class="btn-sm btn-secondary" data-tp="ghostbot"${av?'':' disabled'}>Duell starten</button></div>
+ <div class="tp-gcard"><span>🏆</span><b>Gegen die Profis</b><p>Littler, van Gerwen, Humphries, Schindler & Co. – 15 Profi-Bots mit eigenem Average und eigener Doppelquote.</p><button type="button" class="btn-sm btn-secondary" data-tp="pros">Profi auswählen</button></div></div>`;
 }
 function renderBox(){
  if(box.hidden)return;
