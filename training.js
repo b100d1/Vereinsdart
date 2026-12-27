@@ -41,7 +41,7 @@ function prepare(o={}){
  if(state&&!state.done&&!confirm('Laufendes Training durch die Übung aus dem Trainingsplan ersetzen?'))return false;
  setMode(o.mode||'x01');if(o.range&&$('tr-range'))$('tr-range').value=o.range;
  roster=[{id:'guest:self',name:'Du',bot:false}];
- if(o.bot)roster.push({id:crypto.randomUUID(),name:o.botName||'Bot',avg:Math.max(20,Math.min(120,Math.round(o.bot))),bot:true});
+ if(o.bot)roster.push({id:crypto.randomUUID(),name:o.botName||'Bot',avg:Math.max(20,Math.min(120,Math.round(o.bot))),bot:true,...(o.prof?{prof:o.prof}:{})});
  renderRoster();
  try{state=C.create(o.mode||'x01',roster,{start:501,finish:'double',bestOf:o.bestOf||1,range:o.range||'mixed'});}catch(e){$('tr-error').textContent=e.message;return false;}
  history=[];pending=false;last=[];screen='game';$('tr-error').textContent='';persist();render();schedule();return true;
