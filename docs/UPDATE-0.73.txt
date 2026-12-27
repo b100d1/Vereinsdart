@@ -1,0 +1,24 @@
+VereinsDart Pro 0.73 – TV 1880 Edition
+======================================
+
+NEU
+- Profi-Trainer: erkennt pro Spieler die Schwächen (Scoring, erste 9 Darts, Doppelquote je Feld,
+  Checkout-Bereiche, Stellen, Treffer im Segment) im Vergleich zum Verein und baut daraus einen
+  Wochenplan mit 3 Einheiten. Häkchen, +20 XP / +6 Coins je Übung (max. 6 am Tag),
+  Wochenbonus +100 XP / +40 Coins. Ziele passen sich an. Doppel-Heatmap, Wochenvergleich.
+  Übungsergebnisse trägt jeder selbst ein (wie beim übrigen Training).
+- Geister-Duell gegen das eigene beste Leg bzw. den eigenen Bestwert-Bot.
+- Wochen-Report: montags 9 Uhr Push (Sommerzeit 10 Uhr) mit der Woche, Tippen öffnet direkt den Trainer.
+- Tippspiel: Zuschauer tippen bis zum ersten Dart, richtiger Tipp +10 Coins. TV zeigt „68 % tippen auf …“.
+- Coin-Wetten: Spieler setzen 10–100 Coins auf sich selbst; gewertet wird der kleinere Einsatz. Kein Echtgeld.
+- Vereinsliga mit Auf- und Abstieg: monatlich, 2 hoch / 2 runter, Start Dezember 2026.
+- Kopfgeld auf den Tabellenführer (30 Tage): wer ihn schlägt, kassiert Coins und 60 XP.
+- Bestmarken-Alarm auf dem TV bei persönlichem Rekord (Average/Checkout).
+- Highlight-Reel am Abendende mit Caller: 180er, Checkout, Average, knappstes Spiel, Rekorde, Spieler des Abends.
+
+DESIGN
+- Komplett neu im Vereinsdesign TV 1880 Klein Ilsede: Grün-Weiß, Vereinswappen in Kopfzeile,
+  Startkarte, TV, Einlauf-Show und als App-Symbol. Neue Schriften (lokal, ohne Google).
+
+HINWEIS
+- App-Symbol: Wer die App installiert hat, sieht das neue Symbol evtl. erst nach Neuinstallation.

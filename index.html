@@ -3,53 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>VereinsDart Pro</title>
+    <title>TV 1880 Dart · VereinsDart Pro</title>
     
     <!-- Supabase Live-Bibliothek laden -->
     <script src="/vendor/supabase-2.116.0.js"></script>
-<script src="/tournament-core.js?v=021"></script>
-<script src="/bot-calibration.js?v=020"></script>
-<script src="/bermuda-core.js?v=061"></script>
-<script src="/training-core.js?v=071"></script>
-<script src="/stats-core.js?v=071"></script>
-<script src="/arcade-core.js?v=066"></script>
-<script src="/arcade-core2.js?v=066"></script>
+<script src="/tournament-core.js?v=074"></script>
+<script src="/bot-calibration.js?v=074"></script>
+<script src="/bermuda-core.js?v=074"></script>
+<script src="/training-core.js?v=074"></script>
+<script src="/stats-core.js?v=074"></script>
+<script src="/arcade-core.js?v=074"></script>
+<script src="/arcade-core2.js?v=074"></script>
 
-    <link rel="stylesheet" href="/css/base.css?v=038b">
-<meta name="theme-color" content="#0d1117">
-
-
+    <link rel="stylesheet" href="/css/base.css?v=074">
+<meta name="theme-color" content="#14451c">
 
 
 
-<meta name="theme-color" content="#0d1117">
+
+
+<meta name="theme-color" content="#14451c">
 
 
 
-<meta name="theme-color" content="#101915">
+<meta name="theme-color" content="#14451c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DartPro">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
-<link rel="stylesheet" href="/pwa.css"><link rel="stylesheet" href="/css/tv-container.css?v=038b">
+<link rel="stylesheet" href="/pwa.css"><link rel="stylesheet" href="/css/tv-container.css?v=074">
 
-<link rel="stylesheet" href="/tournament-update.css?v=021">
-<link rel="stylesheet" href="/training.css?v=020">
-<link rel="stylesheet" href="/css/training-fixed.css?v=060">
-<link rel="stylesheet" href="/css/bermuda.css?v=0611">
-<link rel="stylesheet" href="/css/stats.css?v=0641">
-<link rel="stylesheet" href="/css/arcade.css?v=071">
-<link rel="stylesheet" href="/css/v071.css?v=071">
-<link rel="stylesheet" href="/css/v072.css?v=072">
-<link rel="stylesheet" href="/club-layout.css?v=024">
+<link rel="stylesheet" href="/tournament-update.css?v=074">
+<link rel="stylesheet" href="/training.css?v=074">
+<link rel="stylesheet" href="/css/training-fixed.css?v=074">
+<link rel="stylesheet" href="/css/bermuda.css?v=074">
+<link rel="stylesheet" href="/css/stats.css?v=074">
+<link rel="stylesheet" href="/css/arcade.css?v=074">
+<link rel="stylesheet" href="/css/v071.css?v=074">
+<link rel="stylesheet" href="/css/v072.css?v=074">
+<link rel="stylesheet" href="/css/v073.css?v=074">
+<link rel="stylesheet" href="/club-layout.css?v=074">
 </head>
 <body>
 
 <div class="container">
     <header class="brand-header">
-      <div class="brand-lockup"><svg class="brand-icon" viewBox="0 0 52 52" fill="none" aria-hidden="true"><rect x="1" y="1" width="50" height="50" rx="14" fill="#1e2c21"/><circle cx="26" cy="26" r="16" stroke="currentColor" stroke-width="1.5"/><circle cx="26" cy="26" r="10" stroke="currentColor" stroke-width="1.5"/><circle cx="26" cy="26" r="3" fill="currentColor"/><path d="M26 7v6M26 39v6M7 26h6M39 26h6" stroke="currentColor" stroke-width="1.5"/></svg><div><div class="brand-name">VereinsDart <span>Pro</span></div></div></div>
+      <div class="brand-lockup"><img class="brand-crest" src="/icons/club-logo.svg" alt="TV 1880" width="48" height="48"><div><div class="brand-name">TV 1880 <span>Dart</span></div><div class="brand-sub">VereinsDart Pro</div></div></div>
       <div class="brand-status"><div class="subtitle" id="globalStatus">Verbindung wird aufgebaut …</div></div>
     </header>
 
@@ -310,7 +311,7 @@
 <div class="dp-toast" id="dp-toast" hidden role="status" aria-live="polite" aria-atomic="true"><strong id="dp-toast-title"></strong><span id="dp-toast-detail"></span></div>
 
 <footer class="app-footer">DARTPRO / CLUB EDITION</footer>
-<link rel="stylesheet" href="/css/layout-tweaks.css?v=038b">
+<link rel="stylesheet" href="/css/layout-tweaks.css?v=074">
 <dialog id="dartAuthDialog" aria-labelledby="dartAuthTitle" aria-describedby="dartAuthHint">
   <h3 id="dartAuthTitle">Sicher anmelden</h3>
   <p id="dartAuthHint">Mit deinem persönlichen Konto anmelden. Mitglieder buchen Getränke, erstellen Turniere und spielen gegen Bots. Zum Zählen bestätigt einer der beiden Spieler seine Spiel-PIN auf dem Zählhandy.</p>
@@ -405,93 +406,100 @@
     </div>
 </div>
 
-<script src="/js/match-rules.js?v=050"></script>
+<script src="/js/match-rules.js?v=074"></script>
 
-<script src="/js/helpers.js?v=055"></script>
+<script src="/js/helpers.js?v=074"></script>
 
 
-<script src="/js/round-robin.js?v=038b"></script>
+<script src="/js/round-robin.js?v=074"></script>
 
-<script src="/js/match-effects.js?v=038b"></script>
-<script src="/js/checkout.js?v=038b"></script>
-<script src="/js/scoring-hits.js?v=038b"></script>
-<script src="/js/connection-recovery.js?v=038b"></script>
+<script src="/js/match-effects.js?v=074"></script>
+<script src="/js/checkout.js?v=074"></script>
+<script src="/js/scoring-hits.js?v=074"></script>
+<script src="/js/connection-recovery.js?v=074"></script>
 
-<script src="/js/board-draw.js?v=050"></script>
-<script src="/js/partial-visits.js?v=050"></script>
-<script src="/js/debt-settlement.js?v=038b"></script>
-<script src="/js/auth.js?v=038b"></script>
+<script src="/js/board-draw.js?v=074"></script>
+<script src="/js/partial-visits.js?v=074"></script>
+<script src="/js/debt-settlement.js?v=074"></script>
+<script src="/js/auth.js?v=074"></script>
 
-<script src="/js/payment-destination.js?v=038b"></script>
-<link rel="stylesheet" href="/css/payment-report.css?v=048">
-<script src="/js/payment-report.js?v=048"></script>
-<script src="/js/admin-tools.js?v=048"></script>
-<script src="/js/month-report.js?v=048"></script>
+<script src="/js/payment-destination.js?v=074"></script>
+<link rel="stylesheet" href="/css/payment-report.css?v=074">
+<script src="/js/payment-report.js?v=074"></script>
+<script src="/js/admin-tools.js?v=074"></script>
+<script src="/js/month-report.js?v=074"></script>
 
-<link rel="stylesheet" href="/css/auth-pin.css?v=038b">
-<script src="/js/pin-scoring.js?v=038b"></script>
-<script src="/js/switchview-hook.js?v=038b"></script>
-<link rel="stylesheet" href="/css/club-view.css?v=038b">
-<script src="/js/club-features.js?v=072"></script>
-<script src="/js/bar-notice.js?v=038b"></script>
-<link rel="stylesheet" href="/css/live-alerts.css?v=038b">
-<script src="/js/live-alerts.js?v=038b"></script>
-<script src="/js/push.js?v=048"></script>
-<script src="/js/results-data.js?v=048"></script>
-<script src="/js/hall-of-fame.js?v=048"></script>
-<script src="/js/player-insights.js?v=048"></script>
-<script src="/js/stats.js?v=0641"></script>
-<script src="/js/birthdays.js?v=048"></script>
-<script src="/js/event-import.js?v=048"></script>
-<script src="/js/season-certificates.js?v=048"></script>
-<script src="/js/evening-recap.js?v=048"></script>
-<script src="/js/admin-panel.js?v=048"></script>
-<script src="/js/kasse.js?v=048"></script>
-<script src="/js/speak.js?v=067"></script>
-<script src="/js/display.js?v=048"></script>
-<script src="/js/quests.js?v=048"></script>
+<link rel="stylesheet" href="/css/auth-pin.css?v=074">
+<script src="/js/pin-scoring.js?v=074"></script>
+<script src="/js/switchview-hook.js?v=074"></script>
+<link rel="stylesheet" href="/css/club-view.css?v=074">
+<script src="/js/club-features.js?v=074"></script>
+<script src="/js/bar-notice.js?v=074"></script>
+<link rel="stylesheet" href="/css/live-alerts.css?v=074">
+<script src="/js/live-alerts.js?v=074"></script>
+<script src="/js/push.js?v=074"></script>
+<script src="/js/results-data.js?v=074"></script>
+<script src="/js/hall-of-fame.js?v=074"></script>
+<script src="/js/player-insights.js?v=074"></script>
+<script src="/js/stats.js?v=074"></script>
+<script src="/js/birthdays.js?v=074"></script>
+<script src="/js/event-import.js?v=074"></script>
+<script src="/js/season-certificates.js?v=074"></script>
+<script src="/js/evening-recap.js?v=074"></script>
+<script src="/js/admin-panel.js?v=074"></script>
+<script src="/js/kasse.js?v=074"></script>
+<script src="/js/speak.js?v=074"></script>
+<script src="/js/display.js?v=074"></script>
+<script src="/js/quests.js?v=074"></script>
 <script src="/pwa.js"></script>
-<link rel="stylesheet" href="/css/tv-large-screen.css?v=038b">
-<link rel="stylesheet" href="/css/club-extras.css?v=038b">
-<script src="/js/club-extras.js?v=038b"></script>
-<link rel="stylesheet" href="/css/growth.css?v=038b">
-<script src="/js/growth-core.js?v=038b"></script>
-<script src="/js/growth-ui.js?v=038b"></script>
-<script src="/camera-board1.js?v=026"></script><script src="match-correction.js?v=20261009-correction"></script>
-<script src="/tournament-update.js?v=024"></script>
-<script src="/training.js?v=071"></script>
-<script src="/js/training-layout.js?v=071"></script>
-<script src="/tournament-boards.js?v=036"></script>
-<script src="/club-layout.js?v=024"></script>
-<script src="/bermuda.js?v=061"></script>
-<script src="/phone-camera-core.js?v=062"></script>
-<script src="/phone-camera-tv.js?v=027"></script>
-<script src="/camera-caller.js?v=031"></script>
-<script src="/caller-pro.js?v=068"></script>
-<script src="/phone-camera-tracking.js?v=035"></script>
-<script src="/phone-camera-settings.js?v=062"></script>
-<script src="/phone-camera-samples.js?v=058"></script>
-<script src="/phone-camera.js?v=062"></script>
-<link rel="stylesheet" href="/camera-score.css?v=031">
-<link rel="stylesheet" href="/tv-overview.css?v=037">
-<script src="/club-evening.js?v=037"></script>
-<link rel="stylesheet" href="/rewards.css?v=052">
-<link rel="stylesheet" href="/css/v050.css?v=050">
-<link rel="stylesheet" href="/css/shop-fx.css?v=055">
-<script src="/js/avatar.js?v=063"></script>
-<script src="/js/shop-fx.js?v=072"></script>
-<script src="/rewards.js?v=072"></script>
-<script src="/arcade.js?v=071"></script>
-<script src="/arcade-games2.js?v=066"></script>
-<script src="/arcade-board.js?v=071"></script>
-<script src="/arcade-versus.js?v=071"></script>
-<script src="/js/club-live.js?v=071"></script>
-<script src="/js/club-season.js?v=071"></script>
-<script src="/js/badges.js?v=071"></script>
-<script src="/js/recap.js?v=071"></script>
-<script src="/js/silvester.js?v=071"></script>
-<script src="/js/rivals.js?v=072"></script>
-<script src="/js/walkon-show.js?v=072"></script>
-<script src="/js/match-edit.js?v=050"></script>
+<link rel="stylesheet" href="/css/tv-large-screen.css?v=074">
+<link rel="stylesheet" href="/css/club-extras.css?v=074">
+<script src="/js/club-extras.js?v=074"></script>
+<link rel="stylesheet" href="/css/growth.css?v=074">
+<script src="/js/growth-core.js?v=074"></script>
+<script src="/js/growth-ui.js?v=074"></script>
+<script src="/camera-board1.js?v=074"></script><script src="match-correction.js?v=074"></script>
+<script src="/tournament-update.js?v=074"></script>
+<script src="/training.js?v=074"></script>
+<script src="/js/training-layout.js?v=074"></script>
+<script src="/tournament-boards.js?v=074"></script>
+<script src="/club-layout.js?v=074"></script>
+<script src="/bermuda.js?v=074"></script>
+<script src="/phone-camera-core.js?v=074"></script>
+<script src="/phone-camera-tv.js?v=074"></script>
+<script src="/camera-caller.js?v=074"></script>
+<script src="/caller-pro.js?v=074"></script>
+<script src="/phone-camera-tracking.js?v=074"></script>
+<script src="/phone-camera-settings.js?v=074"></script>
+<script src="/phone-camera-samples.js?v=074"></script>
+<script src="/phone-camera.js?v=074"></script>
+<link rel="stylesheet" href="/camera-score.css?v=074">
+<link rel="stylesheet" href="/tv-overview.css?v=074">
+<script src="/club-evening.js?v=074"></script>
+<link rel="stylesheet" href="/rewards.css?v=074">
+<link rel="stylesheet" href="/css/v050.css?v=074">
+<link rel="stylesheet" href="/css/shop-fx.css?v=074">
+<script src="/js/avatar.js?v=074"></script>
+<script src="/js/shop-fx.js?v=074"></script>
+<script src="/rewards.js?v=074"></script>
+<script src="/arcade.js?v=074"></script>
+<script src="/arcade-games2.js?v=074"></script>
+<script src="/arcade-board.js?v=074"></script>
+<script src="/arcade-versus.js?v=074"></script>
+<script src="/js/club-live.js?v=074"></script>
+<script src="/js/club-season.js?v=074"></script>
+<script src="/js/badges.js?v=074"></script>
+<script src="/js/recap.js?v=074"></script>
+<script src="/js/silvester.js?v=074"></script>
+<script src="/js/rivals.js?v=074"></script>
+<script src="/js/walkon-show.js?v=074"></script>
+<script src="/js/trainer.js?v=074"></script>
+<script src="/js/league.js?v=074"></script>
+<script src="/js/club-tipps.js?v=074"></script>
+<script src="/js/design-074.js?v=074"></script>
+<script src="/js/design-074b.js?v=074"></script>
+<script src="/js/match-edit.js?v=074"></script>
+<link rel="stylesheet" href="/css/theme-1880.css?v=074">
+<link rel="stylesheet" href="/css/design-074.css?v=074">
 </body>
 </html>

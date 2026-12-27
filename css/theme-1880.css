@@ -1,0 +1,118 @@
+/* DartPro 0.73 – Vereinsdesign TV 1880.
+   Wird als letztes Stylesheet geladen und legt ein einheitliches Design über die ganze App:
+   Vereinsgrün und Weiß wie auf tv-klein-ilsede.de, Weinrot aus dem Wappen als Akzent, ruhiges Anthrazit, Barlow Condensed für Überschriften,
+   Inter für Text. Selbst gehostete Schriften (SIL Open Font License, siehe /fonts). */
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-display:swap;src:url(/fonts/inter-latin-700-normal.woff2) format('woff2')}
+
+:root{
+ --club:#2f9a3c;--club-2:#4cc456;--club-deep:#14451c;--club-ink:#0b1f0d;--wine:#8e1b22;--wine-rgb:142,27,34;--medal:#f5c542;
+ --gold:#62d35b;--gold-2:#9be894;--gold-rgb:98,211,91;--club-rgb:47,154,60;
+ --bg:#0b0d12;--bg-2:#10131a;--card:#151a22;--card-2:#1a202a;--border:#262d38;--border-2:#323a47;
+ --text:#f5f2ec;--muted:#a3abb8;--muted-2:#7c8594;
+ --mint:var(--gold);--cyan:var(--gold);--amber:var(--gold);--pink:#ff7a7f;
+ --bm-lime:var(--gold);--st-c1:var(--gold);--st-up:#5fc27a;--st-down:#ff7a7f;--v7-mint:var(--gold);--v7-gold:var(--gold);
+ --radius:18px;--radius-s:12px;
+ --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 14px 34px rgba(0,0,0,.38);
+ --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+ --font-h:'Barlow Condensed','Inter',system-ui,sans-serif;
+}
+html{background:var(--bg)}
+body{font-family:var(--font);color:var(--text);background:
+ radial-gradient(1100px 520px at 50% -180px,rgba(var(--club-rgb),.30),transparent 70%),
+ radial-gradient(700px 400px at 110% 30%,rgba(var(--gold-rgb),.05),transparent 70%),
+ linear-gradient(180deg,#0e1016 0%,var(--bg) 40%) fixed !important;
+ -webkit-font-smoothing:antialiased;letter-spacing:.005em}
+h1,h2,h3,.brand-name,.view-intro h3{font-family:var(--font-h);letter-spacing:.01em}
+::selection{background:rgba(var(--club-rgb),.6);color:#fff}
+
+/* ---------- Kopfzeile mit Wappen ---------- */
+.brand-header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px 12px !important;background:none !important;border:0 !important}
+.brand-lockup{display:flex;align-items:center;gap:12px}
+.brand-crest{width:48px;height:48px;flex:0 0 48px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45)) drop-shadow(0 0 16px rgba(var(--gold-rgb),.35));transition:transform .4s cubic-bezier(.2,.9,.3,1.3)}
+.brand-lockup:hover .brand-crest{transform:rotate(-6deg) scale(1.06)}
+.brand-name{font-size:1.55rem !important;font-weight:800 !important;line-height:1 !important;color:#fff !important;text-transform:uppercase;letter-spacing:.03em !important}
+.brand-name span{color:var(--gold) !important;-webkit-text-fill-color:var(--gold) !important;background:none !important}
+.brand-sub{font-size:.7rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.brand-status .subtitle{font-size:.72rem !important;color:var(--muted) !important;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:999px;padding:5px 10px}
+
+/* ---------- Karten ---------- */
+.home-live,.home-tipps,.home-league,.home-season,.home-rival,.home-trainer,.home-arcade,.quests-card,.home-badges,.home-recap,
+.settings-box,.db-player-list,.view-intro,.vm-card,.rv-card,.tp-card,.stats-card,.card{
+ background:linear-gradient(180deg,var(--card-2),var(--card)) !important;border:1px solid var(--border) !important;border-radius:var(--radius) !important;box-shadow:var(--shadow) !important}
+#view-home{display:flex;flex-direction:column;gap:14px}
+#view-home>*{margin-top:0 !important;margin-bottom:0 !important}
+#view-home>#homeMatch{order:0}#view-home>.home-live{order:1}#view-home>.home-trainer{order:2}#view-home>.home-tipps{order:3}
+#view-home>.home-league{order:4}#view-home>.home-season{order:5}#view-home>.home-rival{order:6}#view-home>.home-arcade{order:7}
+#view-home>.quests-card{order:8}#view-home>.home-badges{order:9}#view-home>.home-recap{order:10}#view-home>.home-links{order:11}
+.home-live,.home-tipps,.home-league,.home-season,.home-rival,.home-trainer{padding:16px !important}
+.rv-head,.vm-head,.hl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.rv-head small,.vm-head small,.hl-head small,.home-season .vm-head small,.tp-hc-copy small{font-family:var(--font-h);font-size:.95rem !important;font-weight:700 !important;letter-spacing:.08em !important;text-transform:uppercase;color:var(--gold) !important}
+.rv-head span,.vm-head span{font-size:.75rem;color:var(--muted)}
+
+/* ---------- Hero „Meine Partie“ ---------- */
+#homeMatch{position:relative;overflow:hidden;border-radius:22px !important;border:1px solid rgba(var(--club-rgb),.55) !important;
+ background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.14),transparent 55%),linear-gradient(150deg,#3aa845 0%,#1d6a28 50%,#0e2d13 100%) !important;
+ box-shadow:0 20px 50px rgba(var(--club-rgb),.25),0 1px 0 rgba(255,255,255,.08) inset !important}
+#homeMatch::after{content:'';position:absolute;right:-60px;bottom:-70px;width:260px;height:260px;background:url(/icons/club-logo.svg) center/contain no-repeat;opacity:.14;transform:rotate(-12deg);pointer-events:none}
+#homeMatch .home-board-art{opacity:.22 !important;filter:grayscale(1)}
+#homeGreeting{font-size:2.3rem !important;font-weight:800 !important;text-transform:uppercase;letter-spacing:.02em;color:#fff !important;line-height:1 !important}
+#homeMatchLabel{display:inline-block;background:rgba(0,0,0,.28) !important;border:1px solid rgba(255,255,255,.12);color:#fff !important;border-radius:999px;padding:4px 10px;font-size:.72rem;font-weight:600}
+#homeMatchTitle{font-size:1.6rem !important;color:#fff !important}
+#homeMatchInfo{color:rgba(255,255,255,.75) !important}
+#homeMatch .btn-primary{background:#fff !important;color:#14451c !important;box-shadow:0 8px 22px rgba(0,0,0,.3) !important}
+
+/* ---------- Buttons ---------- */
+.btn-primary,button.btn-primary{background:linear-gradient(180deg,#72dc6a,#4cbf4f) !important;color:#0b1f0d !important;border:1px solid rgba(255,255,255,.1) !important;box-shadow:0 6px 18px rgba(var(--club-rgb),.35),0 1px 0 rgba(255,255,255,.18) inset !important;font-weight:700 !important;border-radius:12px !important}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-secondary,button.btn-secondary{background:rgba(255,255,255,.05) !important;color:var(--text) !important;border:1px solid var(--border-2) !important;border-radius:12px !important;font-weight:600 !important}
+.btn-secondary:hover{border-color:rgba(var(--gold-rgb),.5) !important;color:#fff !important}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold) !important;outline-offset:2px}
+input,select,textarea{background:#0f1218 !important;color:var(--text) !important;border:1px solid var(--border-2) !important;border-radius:10px !important}
+
+/* ---------- Navigation ---------- */
+.nav-tabs{background:rgba(14,16,22,.82) !important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--border) !important}
+.nav-tabs button{font-family:var(--font);font-weight:600 !important;color:var(--muted) !important;background:none !important;border:0 !important}
+.nav-tabs button.active,.nav-tabs button[aria-current],.nav-tabs button:hover{color:#fff !important}
+.nav-tabs button.active{background:linear-gradient(180deg,rgba(var(--club-rgb),.55),rgba(var(--club-rgb),.25)) !important;box-shadow:inset 0 -2px 0 var(--gold) !important;border-radius:12px !important}
+
+/* ---------- Schnellzugriff ---------- */
+.home-links{display:grid !important;grid-template-columns:1fr 1fr;gap:10px !important}
+.home-links button{background:linear-gradient(180deg,var(--card-2),var(--card)) !important;border:1px solid var(--border) !important;border-radius:16px !important;text-align:left;padding:14px !important;transition:transform .15s,border-color .15s}
+.home-links button:hover{transform:translateY(-2px);border-color:rgba(var(--gold-rgb),.45) !important}
+.home-links strong{font-family:var(--font-h);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em;color:#fff}
+.home-links span{color:var(--muted)}
+
+/* ---------- Ranglisten/Tabellen ---------- */
+.vm-top li,.lg-mini li{border-radius:12px}
+.vm-top li:first-child{background:linear-gradient(90deg,rgba(var(--gold-rgb),.22),rgba(var(--gold-rgb),.04)) !important;border-color:rgba(var(--gold-rgb),.35) !important}
+table{border-color:var(--border) !important}
+th{color:var(--muted) !important;font-weight:600 !important;text-transform:uppercase;font-size:.72rem;letter-spacing:.06em}
+
+/* ---------- Abschnittsköpfe in Ansichten ---------- */
+.view-intro{padding:16px 18px !important;position:relative;overflow:hidden}
+.view-intro::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--gold),var(--club))}
+.view-intro h3{font-size:1.6rem !important;text-transform:uppercase;color:#fff !important;margin:0 0 4px !important}
+.view-intro p{color:var(--muted) !important;margin:0 !important}
+
+/* ---------- Fußzeile ---------- */
+.app-footer{font-family:var(--font-h);letter-spacing:.2em;text-transform:uppercase;color:var(--muted-2) !important;display:flex;flex-direction:column;align-items:center;gap:8px}
+.app-footer::before{content:'';width:54px;height:54px;background:url(/icons/club-logo.svg) center/contain no-repeat;opacity:.85}
+
+/* ---------- Installationsleiste ---------- */
+.dp-install-bar{background:linear-gradient(90deg,#14451c,#0e1a10) !important;border-bottom:1px solid rgba(var(--club-rgb),.5) !important}
+
+/* ---------- TV ---------- */
+#view-tv{background:radial-gradient(1400px 600px at 50% -200px,rgba(var(--club-rgb),.28),transparent 70%)}
+.club-tv-board{border-radius:20px !important;border:1px solid var(--border-2) !important;background:linear-gradient(180deg,#171c25,#11151c) !important}
+#view-tv{position:relative}
+.tv-crest{position:absolute;top:6px;right:8px;width:clamp(54px,5vw,90px);height:auto;z-index:5;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5));pointer-events:none}
+#wo-show::after{content:'';position:absolute;top:22px;left:26px;width:clamp(60px,7vw,120px);aspect-ratio:1;background:url(/icons/club-logo.svg) center/contain no-repeat;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6));z-index:3;pointer-events:none}
+
+/* Bewegung reduzieren */
+@media (prefers-reduced-motion:reduce){.brand-crest,.home-links button{transition:none}}

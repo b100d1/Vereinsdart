@@ -30,5 +30,5 @@
 #view-tv:fullscreen #club-tv-boards[data-count="4"] .tv-dart b { margin: 0; font-size: 2.5vh; }
 #view-tv:fullscreen #club-tv-boards[data-count="4"] .tv-dart :is(small,span) { display: none; }
 #view-tv #club-tv-boards[data-count="4"] .deciding-leg { border-color: #e7bc65; box-shadow: inset 0 0 0 2px #e7bc65; }
-#tr-ghost-panel { padding: 12px; margin-block: 10px; border: 1px solid var(--mint,#b4ef63); border-radius: 8px; }
+#tr-ghost-panel { padding: 12px; margin-block: 10px; border: 1px solid var(--mint,#62d35b); border-radius: 8px; }
 #tr-ghost-panel[hidden], .check-controls[hidden] { display: none !important; }

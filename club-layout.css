@@ -12,7 +12,7 @@ body { background: var(--bg) !important; }
   padding: 16px;
   margin-bottom: 12px;
   background: var(--card);
-  border: 1px solid #86a95b;
+  border: 1px solid #9a9793;
   border-radius: 14px;
 }
 #homeMatchLabel {
@@ -107,7 +107,7 @@ body { background: var(--bg) !important; }
 #boardsContainer .gp-overview { background: var(--card); border-color: var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
 #boardsContainer .gp-phases { margin: 0 0 10px; gap: 6px; }
 #boardsContainer .gp-phases button { display: grid; min-height: 44px; padding: 8px; text-align: center; }
-#boardsContainer .gp-phases button.selected { background: var(--mint); color: #14200e; }
+#boardsContainer .gp-phases button.selected { background: var(--mint); color: #191a21; }
 #boardsContainer .gp-grid { gap: 10px; }
 #boardsContainer .gp-card { background: var(--card); border-radius: 12px; padding: 12px; }
 #boardsContainer .gp-card h4 { font-size: 18px; }
@@ -117,7 +117,7 @@ body { background: var(--bg) !important; }
 #liveScorerOverlay { background: var(--bg) !important; padding-bottom: max(8px, env(safe-area-inset-bottom)) !important; }
 #liveScorerOverlay .scorer-card { background: var(--card) !important; }
 #liveScorerOverlay .scorer-card.active {
-  background: #1c2a24 !important;
+  background: #24252c !important;
   border-color: var(--mint) !important;
   box-shadow: none !important;
 }
@@ -151,11 +151,11 @@ body { background: var(--bg) !important; }
 #liveScorerOverlay .mult-btn:is(.active-single, .active-double, .active-triple) {
   background: var(--mint) !important;
   border-color: var(--mint) !important;
-  color: #14200e !important;
+  color: #191a21 !important;
 }
 #liveScorerOverlay .dartboard-keypad .special-key { grid-column: span 2; font-size: 13px !important; }
 #liveScorerOverlay .keypad-grid .action-submit,
-#liveScorerOverlay .keypad-grid .action-submit:not(:disabled):hover { background: var(--mint) !important; border-color: var(--mint) !important; color: #14200e !important; }
+#liveScorerOverlay .keypad-grid .action-submit:not(:disabled):hover { background: var(--mint) !important; border-color: var(--mint) !important; color: #191a21 !important; }
 #liveScorerOverlay > .camera-actions {
   order: 6;
   flex: 0 0 auto;
@@ -174,7 +174,7 @@ body { background: var(--bg) !important; }
   border: 1px solid var(--border);
   font-size: 13px;
 }
-#liveScorerOverlay > .camera-actions button.active { background: var(--mint); color: #14200e; border-color: var(--mint); }
+#liveScorerOverlay > .camera-actions button.active { background: var(--mint); color: #191a21; border-color: var(--mint); }
 @media (max-height: 470px) {
   #liveScorerOverlay .multiplier-row { flex-basis: 36px; }
   #liveScorerOverlay > .camera-actions button { min-height: 36px; }
@@ -188,11 +188,11 @@ body.scoring-fixed .nav-tabs { visibility: hidden; }
 }
 
 :root {
-  --bg: #101915;
-  --card: #1a2620;
-  --border: #34463c;
-  --muted: #acbdb1;
-  --mint: #c1f47b;
+  --bg: #0c0f14;
+  --card: #161b23;
+  --border: #2c3340;
+  --muted: #bbb8b4;
+  --mint: #62d35b;
   --text: #f2f6ef;
 }
 body {
@@ -210,7 +210,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
 .brand-status .subtitle { margin: 0; text-align: right; }
 .nav-tabs {
   overflow: visible;
-  background: #15211a !important;
+  background: #1c1d24 !important;
   border-color: var(--border);
 }
 .nav-tabs > button, .club-nav-more > summary {
@@ -225,14 +225,14 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
 }
 .club-icon { display: block; font-size: 22px; line-height: 1; font-weight: 500; }
 .nav-tabs > button.active, .club-nav-more.is-current > summary {
-  background: #293e26 !important;
+  background: #34353c !important;
   color: var(--mint) !important;
   box-shadow: none !important;
   border-radius: 10px !important;
 }
-.club-nav-menu { grid-template-columns: 1fr 1fr; border-color: #56705e; }
+.club-nav-menu { grid-template-columns: 1fr 1fr; border-color: #6a6763; }
 .club-nav-menu > button { white-space: normal; min-width: 0; }
-.club-nav-menu > button.active { background: #30452d !important; color: var(--mint) !important; }
+.club-nav-menu > button.active { background: #3b3c43 !important; color: var(--mint) !important; }
 .club-nav-menu .admin-bar { margin-top: 6px; }
 
 #view-home { max-width: 820px; }
@@ -243,9 +243,9 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
   padding: clamp(20px, 5vw, 40px);
   margin: 0 0 16px;
   min-height: 225px;
-  border: 1px solid #4c6a4b;
+  border: 1px solid #625f5b;
   border-radius: 22px;
-  background: radial-gradient(ellipse at top right, #2c4530, #1b2b21 55%, #17241c);
+  background: radial-gradient(ellipse at top right, #3a3b42, #24252c 55%, #1e1f26);
 }
 .home-match-copy { position: relative; z-index: 1; max-width: 500px; }
 #view-home #homeGreeting {
@@ -257,10 +257,10 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
 }
 #homeMatchLabel { color: var(--mint); font-size: 12px; letter-spacing: .08em; }
 #homeMatchTitle { color: var(--text); text-align: left; font-size: clamp(20px, 5vw, 26px) !important; }
-#homeMatchInfo { color: #c2d0c5; line-height: 1.55; margin: 8px 0 18px; }
+#homeMatchInfo { color: #cfccc8; line-height: 1.55; margin: 8px 0 18px; }
 #homeMatchAction { width: fit-content; max-width: 100%; min-width: 144px; min-height: 47px; padding-inline: 20px; }
 @media (max-width: 480px) {
-  #homeMatch { background: linear-gradient(105deg, #17241c 25%, #253a2b); }
+  #homeMatch { background: linear-gradient(105deg, #1e1f26 25%, #313239); }
 }
 .home-board-art {
   position: absolute;
@@ -272,8 +272,8 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
   opacity: .35;
   transform: rotate(9deg);
   background:
-    radial-gradient(circle, #b6e885 0 3%, #70985e 3.3% 7%, transparent 7.2% 33%, #84a26c 33.5% 36%, transparent 36.5% 59%, #84a26c 59.5% 63%, #253a2b 63.5% 70%, transparent 70.5%),
-    repeating-conic-gradient(#6f896b 0 1deg, #233a2b 1deg 18deg, #6f896b 18deg 19deg, #384f38 19deg 36deg);
+    radial-gradient(circle, #62d35b 0 3%, #8a8783 3.3% 7%, transparent 7.2% 33%, #979490 33.5% 36%, transparent 36.5% 59%, #979490 59.5% 63%, #313239 63.5% 70%, transparent 70.5%),
+    repeating-conic-gradient(#827f7b 0 1deg, #303138 1deg 18deg, #827f7b 18deg 19deg, #45464d 19deg 36deg);
 }
 .home-links { gap: 10px; }
 .home-links button {
@@ -294,15 +294,15 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
   width: 34px;
   height: 34px;
   color: var(--mint);
-  background: #293e2b;
+  background: #35363d;
   border-radius: 9px;
 }
 .home-links strong { font-size: clamp(13px, 3.7vw, 17px); }
 .home-links button span:not(.club-icon) { font-size: 11px; margin-top: 4px; }
-.home-links button:hover { border-color: #779c70; }
+.home-links button:hover { border-color: #908d89; }
 #homeMatchAction, #tournamentCreate, #boardsContainer .gp-next button, #tr-go {
   background: var(--mint) !important;
-  color: #14200e !important;
+  color: #191a21 !important;
   font-weight: 750;
 }
 .tournament-heading { display: flex; align-items: flex-start; flex-wrap: wrap; justify-content: space-between; gap: 8px 14px; }
@@ -319,7 +319,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
 #tr-setup h4 { margin: 0 0 12px; }
 
 #liveScorerOverlay .scorer-card.active .scorer-points { color: var(--mint); }
-#liveScorerOverlay .scorer-turn { background: #365130; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
+#liveScorerOverlay .scorer-turn { background: #44454c; padding: 2px 6px; border-radius: 5px; white-space: nowrap; }
 #liveScorerOverlay .scorer-player > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 #liveScorerOverlay #liveMatchTitle { color: var(--text) !important; }
 #liveScorerOverlay .input-mode-tabs {
@@ -331,11 +331,11 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
   min-height: 40px;
   padding: 4px;
   border-radius: 8px !important;
-  color: #c9d6cb;
+  color: #d5d2ce;
 }
 #liveScorerOverlay .mode-tab-btn.active {
-  background: #334b2f !important;
-  border-color: #6b905a !important;
+  background: #404148 !important;
+  border-color: #83807c !important;
   color: var(--mint) !important;
 }
 #liveScorerOverlay .single-dart-box { flex: 1 1 0; height: auto; }
@@ -343,14 +343,14 @@ button:focus-visible, summary:focus-visible, select:focus-visible, input:focus-v
   grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-template-rows: repeat(5, minmax(0, 1fr));
 }
-#liveScorerOverlay .dartboard-keypad .special-key { background: #2a392f !important; }
+#liveScorerOverlay .dartboard-keypad .special-key { background: #32333a !important; }
 #liveScorerOverlay .dartboard-keypad .bull-outer { grid-column: span 1; }
 #liveScorerOverlay .dartboard-keypad .bull-inner { color: var(--mint); }
 #liveScorerOverlay #inputBoxManual .keypad-grid { flex: 1 1 0; height: auto; }
 #liveScorerOverlay .keypad-grid .action-submit { border-color: var(--mint) !important; box-shadow: none !important; }
 @media (max-width: 700px) {
   body { padding-bottom: calc(78px + env(safe-area-inset-bottom)) !important; }
-  .nav-tabs { background: #15211a !important; }
+  .nav-tabs { background: #1c1d24 !important; }
   .nav-tabs > button.active { box-shadow: none !important; }
   .home-links button { column-gap: 7px; grid-template-columns: 30px minmax(0, 1fr); padding: 9px; }
   .home-links button .club-icon { width: 30px; height: 30px; }

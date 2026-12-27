@@ -1,3 +1,7 @@
+# VereinsDart Pro 0.74 – Design-Update: Spielerkarte, Steckbrief, TV-Laufband, Pausenschleife
+
+# VereinsDart Pro 0.73 – Profi-Trainer, Tippspiel, Liga, TV-1880-Design
+
 # VereinsDart Pro 0.72 – Rivalen, Einlaufmusik & neuer Shop
 
 Siehe docs/UPDATE-0.72.txt.

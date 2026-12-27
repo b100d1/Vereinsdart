@@ -23,7 +23,7 @@ const nextYear=()=>{const b=berlinParts();return b.m===12?b.y+1:b.y;};
 // ---------- Feuerwerk (Canvas, ohne Mausereignisse) ----------
 const cv=document.createElement('canvas');cv.id='sv-fireworks';cv.setAttribute('aria-hidden','true');document.body.append(cv);
 const g=cv.getContext('2d');let parts=[],rockets=[],running=0,until=0,raf=0;
-const COLORS=['#ffd23f','#ff7eb6','#6cc3ff','#b7ed65','#ffffff','#ff9b42','#c99bff'];
+const COLORS=['#ffd23f','#ff7eb6','#6cc3ff','#62d35b','#ffffff','#ff9b42','#c99bff'];
 function size(){const r=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*r;cv.height=innerHeight*r;g.setTransform(r,0,0,r,0,0);}
 addEventListener('resize',size);size();
 function rocket(){const x=innerWidth*(.15+Math.random()*.7);rockets.push({x,y:innerHeight,vx:(Math.random()-.5)*1.5,vy:-(innerHeight/70)*(0.85+Math.random()*.3),c:COLORS[Math.floor(Math.random()*COLORS.length)],t:0});}

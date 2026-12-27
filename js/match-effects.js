@@ -50,7 +50,7 @@
     if(!reduced){
       for(let i=0;i<(kind==='match'?34:18);i++){
         const p=document.createElement('i');
-        const colors=kind==='match'?['#efc777','#fff2cd','#b4ef63']:kind==='maximum'?['#a5d2df','#f4f6f8','#b4ef63']:['#b4ef63','#dff6bd','#6b9b49'];
+        const colors=kind==='match'?['#efc777','#fff2cd','#62d35b']:kind==='maximum'?['#a5d2df','#f4f6f8','#62d35b']:['#62d35b','#edeae6','#888581'];
         p.style.setProperty('--x',((i*37+11)%100)+'%');p.style.setProperty('--particle',colors[i%3]);
         p.style.setProperty('--time',(1.8+(i%7)*.17)+'s');p.style.setProperty('--delay',((i%5)*.09)+'s');
         p.style.setProperty('--drift',((i%2?1:-1)*(20+i%6*13))+'px');p.style.setProperty('--spin',((i%2?1:-1)*270)+'deg');byId('dp-particles').append(p);

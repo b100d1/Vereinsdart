@@ -1,17 +1,32 @@
 {
   "id": "/",
-  "name": "VereinsDart Pro",
-  "short_name": "DartPro",
+  "name": "TV 1880 Dart · VereinsDart Pro",
+  "short_name": "TV 1880 Dart",
   "lang": "de",
   "description": "Dein Verein. Dein Spiel. Spielstände, Turniere und Getränkedeckel.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#10171d",
-  "theme_color": "#10171d",
+  "background_color": "#0b0d12",
+  "theme_color": "#14451c",
   "icons": [
-    {"src":"/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
-    {"src":"/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
-    {"src":"/icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
