@@ -1,0 +1,24 @@
+VereinsDart Pro 0.74 – Design-Update TV 1880
+============================================
+
+STARTSEITE
+- Spielerbereich im grünen Kopfbereich: Kartenwert, Level, Form-Kurve der letzten 10 Spiele, Ligaplatz.
+  Nach einem neuen persönlichen Bestwert leuchtet die Form golden.
+- Jede Karte mit eigenem Look: Trainer als Taktiktafel, Tippspiel als Wettschein, Kopfgeld als
+  Steckbrief „GESUCHT“, Liga mit Flutlicht, Erzrivale im VS-Design, Vereinsmeisterschaft mit Pokalglanz.
+- Langsam drehendes Lichtboard im Hintergrund, Zahlen zählen beim Öffnen hoch.
+- Navigation mit Linien-Symbolen, grünem Leuchtstrich und kurzer Vibration.
+- Startanimation: Dart fliegt ins Wappen (einmal pro Sitzung).
+
+SPIELERKARTE
+- Sammelkarte für jeden Spieler (Bronze, Silber, Gold, Holo) mit 6 Werten aus den echten Turnierspielen:
+  Scoring, Doppel, Finish, Siege, Konstanz, Form. Tippen dreht die Karte um (echte Zahlen).
+- Radar-Diagramm im Vergleich zum Vereinsschnitt.
+- „Als Bild teilen“ – direkt in WhatsApp schicken.
+
+TV
+- Laufband wie im Sportfernsehen: Kopfgeld, 180er, höchstes Finish, Bestmarken, Ligaführer, nächste Paarungen.
+- Pausenschleife „Gleich geht's los“, sobald 20 Sekunden kein Spiel läuft: Wappen, nächste Paarungen,
+  Ligatabelle, Spieler in Topform, Steckbrief. Knopf „Pausenschleife“ zum Starten von Hand.
+
+Keine Datenbank-Änderung nötig.
