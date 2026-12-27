@@ -1,0 +1,9 @@
+VereinsDart Pro 0.75c – Getränkeseite neu
+
+- Eine Karte pro Mitglied: großer Name, Figur, offener Betrag (rot = offen, grün = 0 €).
+- Für jedes Getränk eine große Taste mit Symbol, Name und Preis – ein Tipp + Bestätigen bucht.
+- Eigene Karte immer oben und grün hervorgehoben; Suchfeld ab 7 Mitgliedern.
+- "Getränke buchen" steht jetzt oben, die offenen Beträge darunter.
+- Nach dem Buchen kurze grüne Meldung statt Hinweisfenster.
+- Weniger Text: kurze Kopfzeile ("Daniel · Admin" + Aktualisieren), Untertitel "Antippen, buchen, Prost."
+- Rechte, Sicherheitsabfrage und Server-Buchung unverändert. Keine Datenbank-Änderung.
