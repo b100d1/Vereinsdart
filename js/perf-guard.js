@@ -15,3 +15,5 @@ if(tc&&tc.set)Object.defineProperty(Node.prototype,'textContent',{configurable:t
   if((c.length===1&&c[0].nodeType===3&&c[0].data===s)||(c.length===0&&s===''))return;}
  tc.set.call(this,v);}});
 })();
+/* Statusanzeige: voller Text beim Antippen (die Anzeige selbst bleibt einzeilig) */
+document.addEventListener('click',e=>{const s=e.target.closest?.('#globalStatus');document.querySelectorAll('#globalStatus.open').forEach(x=>{if(x!==s)x.classList.remove('open')});if(s)s.classList.toggle('open');});

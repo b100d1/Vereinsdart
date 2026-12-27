@@ -1,0 +1,17 @@
+VereinsDart Pro 0.75g – Startseite springt nicht mehr, Scoring speichert schneller
+
+Startseite
+- Ursache des Ruckelns: Die Statusanzeige oben rechts ("Daten geladen" / Hinweise) wechselte ihren Text und
+  brach dabei auf bis zu 4 Zeilen um – die ganze Seite sprang alle paar Sekunden ~30 px runter und wieder hoch.
+  Jetzt immer einzeilig mit fester Breite, langer Text mit "…" (antippen zeigt alles).
+- Grüner Begrüßungsbereich reserviert seinen Platz von Anfang an (kein Sprung beim Öffnen, wenn Kacheln nachladen).
+- Silvester-Feuerwerk-Ebene liegt nur noch über dem Bildschirm, während wirklich Feuerwerk läuft.
+- Hintergrund-Dartscheibe steht still; Live-Karten blenden nicht bei jeder Aktualisierung neu ein.
+- Messung Layout-Sprünge: 0,426 -> 0,009.
+
+Scoring
+- Dart für Dart: Korrekturfenster nach dem 3. Dart von 1,8 s auf 0,8 s (Pfeil antippen zum Ändern und
+  "✓ Jetzt speichern" bleiben). Nach dem 3. Dart bis gespeichert: 1,9 s -> 0,7 s.
+- Gesamtpunktzahl: Eingabe wartet nicht mehr auf das Laden des Änderungsprotokolls -> nur noch eine Anfrage
+  (bei 250 ms Netz: 0,53 s -> 0,26 s).
+- Server war nicht das Problem (Speicherfunktion Ø 10 ms, Server in Paris). Keine Datenbank-Änderung.
