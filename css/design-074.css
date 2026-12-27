@@ -222,7 +222,7 @@ body.tv-active #ds-bg,#view-tv:fullscreen~#ds-bg{opacity:.08}
 
 /* 0.75 Gegen die Profis */
 .pro-hub{margin:12px 0;border:1px solid rgba(98,211,91,.35);border-radius:18px;background:linear-gradient(160deg,rgba(47,154,60,.16),rgba(10,14,12,.6));overflow:hidden}
-.pro-head{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px}
+.pro-head{appearance:none;-webkit-appearance:none;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;line-height:inherit;min-height:0;min-width:0;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px}
 .pro-head .pro-trophy{font-size:1.6rem}.pro-head b{display:block;font-family:var(--font-h);font-size:1.15rem;text-transform:uppercase;letter-spacing:.03em}
 .pro-head small{color:var(--muted,#9aa5ae);font-size:.78rem}.pro-head i{margin-left:auto;font-style:normal;color:#62d35b}
 .pro-body{padding:0 12px 14px}.pro-bo{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted,#9aa5ae);margin-bottom:6px}
@@ -230,7 +230,7 @@ body.tv-active #ds-bg,#view-tv:fullscreen~#ds-bg{opacity:.08}
 .pro-bo button.on{background:#2f9a3c !important;border-color:#62d35b !important;color:#fff !important}
 .pro-tier{margin:14px 2px 6px;font-family:var(--font-h);text-transform:uppercase;letter-spacing:.12em;font-size:.8rem;color:#9be894}.pro-tier.t3{color:#f5c542}.pro-tier.t4{color:#e7b8ff}
 .pro-grid{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:700px){.pro-grid{grid-template-columns:1fr 1fr}}
-.pro-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:#10141b;border:1px solid var(--border,#2a313b);transition:transform .15s,border-color .15s}
+.pro-card{appearance:none;-webkit-appearance:none;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;line-height:inherit;min-height:0;min-width:0;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:#10141b;border:1px solid var(--border,#2a313b);transition:transform .15s,border-color .15s}
 .pro-card:active{transform:scale(.98)}.pro-card:hover{border-color:#62d35b}
 .pro-card.won{border-color:rgba(98,211,91,.6);background:linear-gradient(90deg,rgba(47,154,60,.18),#10141b 60%)}
 .pro-ava{position:relative;flex:0 0 52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-h);font-weight:800;font-size:1.2rem;background:radial-gradient(circle at 35% 30%,#3b8d45,#14451c);border:2px solid #62d35b}

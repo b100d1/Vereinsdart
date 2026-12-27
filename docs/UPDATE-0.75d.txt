@@ -1,0 +1,14 @@
+VereinsDart Pro 0.75d – flüssigeres Scrollen
+
+Ursache: Fast alle Karten hatten einen Weichzeichner (Milchglas-Effekt) über der sich drehenden,
+leuchtenden Hintergrund-Dartscheibe. Das Handy musste dadurch bei jedem Bild alles neu berechnen.
+
+- Weichzeichner auf Karten und Navigationsleiste entfernt (Karten sind ohnehin undurchsichtig – optisch gleich).
+- Hintergrund-Dartscheibe dreht weiter, aber ohne Leuchtfilter und ohne 20 einzeln pulsierende Felder.
+- Dartscheibe im Trainings-Kopf steht still.
+- Tasten-Styles von Training, Profis und Getränken technisch vereinfacht.
+- Wer am Handy "Bewegung reduzieren" eingestellt hat, bekommt keine Dauer-Animationen mehr.
+
+Messung (Handy-Tempo simuliert, Wischgesten): Startseite von Ø 21,6 ms auf 17,0 ms pro Bild,
+Ruckler (Bilder > 34 ms) von 10 auf 1. Getränke und Training ebenfalls auf ~60 Bilder/Sekunde.
+Keine Datenbank-Änderung.

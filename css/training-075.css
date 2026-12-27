@@ -16,7 +16,7 @@
 .trd-plan svg{width:58px;height:58px;transform:rotate(-90deg)}.trd-plan circle{fill:none;stroke-width:6}.trd-plan .bg{stroke:#232b35}.trd-plan .fg{stroke:#62d35b;stroke-linecap:round;transition:stroke-dashoffset .8s}
 .trd-plan b{position:absolute;top:31px;font-family:var(--font-h);font-size:1.05rem}
 .trd-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.trd-quick button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px;border-radius:16px;
+.trd-quick button{appearance:none;-webkit-appearance:none;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;line-height:inherit;min-height:0;min-width:0;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:12px;border-radius:16px;
  background:linear-gradient(150deg,rgba(47,154,60,.25),rgba(18,24,32,.9));border:1px solid rgba(98,211,91,.3);transition:transform .15s}
 .trd-quick button:active{transform:scale(.97)}.trd-quick span{font-size:1.4rem}.trd-quick b{font-size:.9rem;margin-top:2px}.trd-quick small{font-size:.68rem;color:var(--muted,#9aa5ae)}
 .trd-quick button[data-trq=pros]{background:linear-gradient(150deg,rgba(245,197,66,.22),rgba(18,24,32,.9));border-color:rgba(245,197,66,.35)}
