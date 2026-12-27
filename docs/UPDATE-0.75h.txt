@@ -1,0 +1,16 @@
+VereinsDart Pro 0.75h – Startseite: Hänger im Hintergrund beseitigt
+
+Gemessen mit Profiler auf simuliertem Mittelklasse-Handy (CPU 6x langsamer), 30 s auf der Startseite:
+- Blockierte Zeit: 445 ms -> 5 ms
+- Arbeit nach jeder Daten-Aktualisierung: 770 ms -> 101 ms
+
+Ursachen und Lösung
+1. Datums-/Zahlenformatierer: Die App baute ~40 pro Sekunde neu (je Spielergebnis, je Buchung, bei jeder
+   Aktualisierung). Auf iPhones besonders teuer -> alle paar Sekunden Hänger beim Scrollen.
+   Jetzt einmal bauen, dann wiederverwenden (js/perf-guard.js). Alle 66 geprüften Datums-/Zahlenformate identisch.
+2. Getränketabelle wurde alle paar Sekunden im Hintergrund komplett neu gebaut, auch auf der Startseite.
+   Jetzt nur, wenn die Getränkeseite offen ist – beim Öffnen sofort frisch (js/perf-lazy.js).
+3. Grafikfilter auf dem Handy entfernt (Schatten-Filter auf Figur/Logo/Symbolen, Graustufen-Filter der
+   Hintergrund-Dartscheibe, Masken in der Tippspiel-Karte, fixierte Hintergrundscheibe) – Safari malt solche
+   Flächen beim Scrollen teils neu.
+Keine Datenbank-Änderung.

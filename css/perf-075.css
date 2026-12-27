@@ -37,3 +37,15 @@
 .home-live,.home-live .lv-card{animation:none!important}
 /* 5) Begrüßungsbereich: Platz für nachgeladene Kacheln/Spind von Anfang an reservieren (kein Sprung beim Öffnen) */
 @media(max-width:600px){#homeMatch{min-height:397px}}
+
+/* 0.75h – Grafikfilter auf der Startseite entfernen (Safari/iPhone malt gefilterte Flächen beim Scrollen teils neu).
+   Ersatz ohne Filter: Schatten per box-shadow/opacity, optisch nahezu gleich. */
+@media(max-width:900px){
+ #ds-bg{display:none!important}
+ #homeMatch .home-board-art{filter:none!important;opacity:.14!important}
+ #homeMatch svg,#homeAvatar,#homeAvatar *{filter:none!important}
+ .brand-crest{filter:none!important}
+ .nav-tabs .ic{filter:none!important}
+ .home-tipps,.home-tipps *{-webkit-mask:none!important;mask:none!important}
+ .home-trainer *{filter:none!important}
+}
