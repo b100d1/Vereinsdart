@@ -61,7 +61,7 @@ function renderCard(){
  if(!games){load().then(g=>{if(g)renderCard();}).catch(()=>{});return;}
  const r=compute();if(!r||!r.cur){card.hidden=true;return;}
  const me=Number(window.dartAuth.playerId),p=place(me),c=r.cur,t=p?.league==='2. Liga'?c.t2:c.t1;
- const k=JSON.stringify([c.key,p,t.slice(0,4).map(x=>[x.id,x.pts])]);if(k===key)return;key=k;
+ const k=JSON.stringify([c.key,p,t.slice(0,4).map(x=>[x.id,x.pts,nameOf(x.id)])]);if(k===key)return;key=k;
  card.hidden=false;
  const end=new Date(new Date(nextKey(c.key)+'-01')-1),left=Math.max(0,Math.ceil((end-Date.now())/864e5));
  card.innerHTML=`<div class="rv-head"><small>🏆 Vereinsliga · ${esc(mname(c.key))}</small><span>noch ${left} ${left===1?'Tag':'Tage'}</span></div>

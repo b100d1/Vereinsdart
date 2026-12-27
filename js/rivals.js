@@ -46,7 +46,7 @@ function opponents(id,list=games||[]){
 function nemesis(id,list){const all=opponents(id,list);all.sort((x,y)=>y.games-x.games||Math.abs(x.wins-x.losses)-Math.abs(y.wins-y.losses));return all[0]||null;}
 function streakText(r,aName,bName){
  if(!r.streak)return r.games?'Letztes Spiel unentschieden':'';
- const who=r.streakBy==='W'?aName:bName;return `${who} hat die letzten ${r.streak===1?'Partie':r.streak+' Partien'} gewonnen${r.streak>=3?' 🔥':''}`;
+ const who=r.streakBy==='W'?aName:bName;if(r.streak===1)return `${who} ${who==='Du'?'hast':'hat'} das letzte Duell gewonnen`;return `${who} ${who==='Du'?'hast':'hat'} die letzten ${r.streak} Partien gewonnen${r.streak>=3?' 🔥':''}`;
 }
 const chips=r=>r.last.map(x=>`<i class="rv-chip ${x.r}" title="${fmtDay(x.at)} · ${x.legs}">${x.r==='W'?'S':x.r==='L'?'N':'U'}</i>`).join('');
 
@@ -59,7 +59,7 @@ function renderCard(){
  if(!games){load().then(g=>{if(g)renderCard();}).catch(()=>{});return;}
  const me=Number(window.dartAuth.playerId),r=nemesis(me);
  if(!r||r.games<2){card.hidden=true;return;}
- const key=JSON.stringify([r.b,r.games,r.wins,r.losses,r.streak]);if(key===cardKey)return;cardKey=key;
+ const key=JSON.stringify([r.b,r.games,r.wins,r.losses,r.streak,nameOf(me),nameOf(r.b)]);if(key===cardKey)return;cardKey=key;
  const myName=nameOf(me),op=nameOf(r.b),lead=r.wins>r.losses?'Du führst':r.wins<r.losses?op+' führt':'Ausgeglichen';
  card.hidden=false;
  card.innerHTML=`<div class="rv-head"><small>⚔️ Dein Erzrivale</small><span>${r.games} Duelle</span></div>
