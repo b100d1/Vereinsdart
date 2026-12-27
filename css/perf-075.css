@@ -15,3 +15,8 @@
 #tp-box,#lg-box,#rv-box{-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}
 /* Wer "Bewegung reduzieren" eingestellt hat: keine Dauer-Animationen */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important;animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#ds-bg svg{animation:none!important}}
+
+/* 0.75e: Live-Puls ohne Schatten-Animation (Schatten neu zeichnen = teuer). Ein Rahmen-Ring auf eigener Ebene blendet nur ein/aus. */
+.home-live{animation:none!important;box-shadow:none!important;position:relative}
+.home-live::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:2px solid rgba(255,80,90,.55);opacity:0;will-change:opacity;animation:ds-live2 2.4s ease-out infinite}
+@keyframes ds-live2{0%{opacity:.9}70%,100%{opacity:0}}
