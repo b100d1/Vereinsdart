@@ -3,7 +3,7 @@
    gefilterten Hintergrund-Dartscheibe -> jedes Bild musste neu gerechnet werden. Hier: Blur auf Karten aus
    (die Karten sind ohnehin undurchsichtig), Hintergrund ohne Filter und als eigene GPU-Ebene, Dauer-Effekte reduziert. */
 .admin-bar,.settings-box,.db-player-list,.board-section,.scorer-card,.starter-box,.dart-history-line,.touch-score-preview,.live-eval-card,.hm-tile{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.hm-tile{background:rgba(0,0,0,.32)!important}
+.hm-tile:not(.hm-ovr){background:rgba(0,0,0,.32)!important}
 .nav-tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,17,23,.97)!important}
 /* Hintergrund-Dartscheibe: nur noch Drehung auf eigener Ebene, kein Filter, kein Leuchten pro Segment */
 #ds-bg{will-change:transform;contain:strict}
