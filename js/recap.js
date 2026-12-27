@@ -95,15 +95,15 @@ function close(){clearTimeout(timer);box.hidden=true;document.body.classList.rem
 function image(){
  const r=R,W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1b2440');bg.addColorStop(.55,'#0d1322');bg.addColorStop(1,'#2a1630');g.fillStyle=bg;g.fillRect(0,0,W,H);
- for(let i=0;i<70;i++){g.fillStyle=['#ffd23f','#b7ed65','#6cc3ff','#ff7eb6'][i%4];g.globalAlpha=.25+.5*((i*37)%10)/10;g.beginPath();g.arc((i*197)%W,(i*131)%380+20,2+(i%4),0,7);g.fill();}g.globalAlpha=1;
+ for(let i=0;i<70;i++){g.fillStyle=['#ffd23f','#62d35b','#6cc3ff','#ff7eb6'][i%4];g.globalAlpha=.25+.5*((i*37)%10)/10;g.beginPath();g.arc((i*197)%W,(i*131)%380+20,2+(i%4),0,7);g.fill();}g.globalAlpha=1;
  const T=(t,x,y,size,color='#fff',weight='800',align='center')=>{g.font=`${weight} ${size}px system-ui,-apple-system,Segoe UI,sans-serif`;g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y);};
  T(r.period.type==='year'?'JAHRESRÜCKBLICK':'MONATSRÜCKBLICK',W/2,120,40,'#ffd23f');
- const tg=g.createLinearGradient(200,0,880,0);tg.addColorStop(0,'#b7ed65');tg.addColorStop(.5,'#6cc3ff');tg.addColorStop(1,'#ff7eb6');T(r.period.label,W/2,230,110,tg,'900');
+ const tg=g.createLinearGradient(200,0,880,0);tg.addColorStop(0,'#62d35b');tg.addColorStop(.5,'#6cc3ff');tg.addColorStop(1,'#ff7eb6');T(r.period.label,W/2,230,110,tg,'900');
  T(club(),W/2,295,38,'#c8d4e8','600');
  const c=r.club,cells=[[c.evenings,'Spielabende'],[c.games,'Spiele'],[c.legs,'Legs'],[c.darts,'Darts']];
  cells.forEach(([v,l],i)=>{const x=150+i*260;g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.roundRect(x-115,345,230,170,26);g.fill();T(num(v),x,440,64,'#fff','900');T(l,x,485,28,'#8fa0b8','600');});
  let y=600;
- const line=(icon,label,name,val)=>{g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.roundRect(80,y,920,112,24);g.fill();T(icon,140,y+75,54,'#fff','400');T(label,200,y+45,28,'#8fa0b8','600','left');T(name,200,y+88,40,'#fff','800','left');T(String(val),960,y+72,42,'#b7ed65','900','right');y+=128;};
+ const line=(icon,label,name,val)=>{g.fillStyle='rgba(255,255,255,.07)';g.beginPath();g.roundRect(80,y,920,112,24);g.fill();T(icon,140,y+75,54,'#fff','400');T(label,200,y+45,28,'#8fa0b8','600','left');T(name,200,y+88,40,'#fff','800','left');T(String(val),960,y+72,42,'#62d35b','900','right');y+=128;};
  if(r.mvp)line('👑',r.period.type==='year'?'Spieler des Jahres':'Spieler des Monats',r.mvp.name,r.mvp.wins+' Siege');
  if(r.bestAvg)line('📈','Bester Average',r.bestAvg.name,f1(r.bestAvg.v));
  if(r.bestCo)line('💥','Höchster Checkout',r.bestCo.name,r.bestCo.v);

@@ -20,8 +20,8 @@ function spark(values){
   if(values.length<2){return null;}
   const min=Math.min(...values),max=Math.max(...values),span=max-min||1,step=(w-2*pad)/(values.length-1);
   const pts=values.map((v,i)=>[pad+i*step,hgt-pad-(v-min)/span*(hgt-2*pad)]);
-  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#b4ef63');line.setAttribute('stroke-width','2.5');svg.append(line);
-  const last=pts[pts.length-1],dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);dot.setAttribute('r','4');dot.setAttribute('fill','#b4ef63');svg.append(dot);
+  const line=document.createElementNS(ns,'polyline');line.setAttribute('points',pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' '));line.setAttribute('fill','none');line.setAttribute('stroke','#62d35b');line.setAttribute('stroke-width','2.5');svg.append(line);
+  const last=pts[pts.length-1],dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',last[0]);dot.setAttribute('cy',last[1]);dot.setAttribute('r','4');dot.setAttribute('fill','#62d35b');svg.append(dot);
   return svg;
 }
 function badges(id,games,elo){

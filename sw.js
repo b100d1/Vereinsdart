@@ -1,5 +1,5 @@
 /* Change VERSION for every release. Never cache API calls or account data. */
-const VERSION = 'dartpro-pwa-20261227-paket-072';
+const VERSION = 'dartpro-pwa-20261228-paket-073';
 const OFFLINE = '/offline.html';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll([OFFLINE, '/icons/icon-192.png'])));
@@ -26,14 +26,15 @@ self.addEventListener('push', event => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch (_) { data = { body: event.data ? event.data.text() : '' }; }
   const title = String(data.title || 'DartPro').slice(0, 120);
-  const options = { body: String(data.body || '').slice(0, 300), tag: data.tag ? String(data.tag).slice(0, 80) : undefined, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: '/' } };
+  const options = { body: String(data.body || '').slice(0, 300), tag: data.tag ? String(data.tag).slice(0, 80) : undefined, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: typeof data.url === 'string' && data.url.startsWith('/') && !data.url.startsWith('//') ? data.url.slice(0, 200) : '/' } };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
   event.waitUntil((async () => {
+    const url = event.notification.data?.url || '/';
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const window of windows) if ('focus' in window) return window.focus();
-    return self.clients.openWindow('/');
+    for (const window of windows) if ('focus' in window) { if (url !== '/' && 'navigate' in window) { try { await window.navigate(url); } catch (_) {} } return window.focus(); }
+    return self.clients.openWindow(url);
   })());
 });

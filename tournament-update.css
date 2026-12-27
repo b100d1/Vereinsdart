@@ -40,7 +40,7 @@ body.scoring-fixed{overflow:hidden!important;overscroll-behavior:none}
 #dp-moment .dp-moment-card{background:#12202b!important}
 #scorerOptionsContent .camera-actions{display:flex;gap:8px}
 #scorerOptionsContent .camera-actions button{flex:1;min-height:44px;padding:8px;border:1px solid #526573;border-radius:8px;color:#fff;background:#253744;font:inherit;font-size:12px}
-#scorerOptionsContent .camera-actions button.active{background:#b4ef63;color:#17230d}
+#scorerOptionsContent .camera-actions button.active{background:#62d35b;color:#1c1d24}
 
 #tournamentBoards[hidden], #tournamentBoardControls[hidden] { display: none !important; }
 #tournamentBoards h4 { margin: 2px 0 8px; }

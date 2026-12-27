@@ -1,11 +1,11 @@
 .pay-report{margin-top:12px;display:grid;gap:10px}
-.pay-reported{margin:0;padding:10px 12px;border:1px solid #b4ef63;border-radius:10px;background:#213525;color:#e8f6d6;font-size:14px;line-height:1.45}
-.debt-card.has-report{border-color:#b4ef63}
+.pay-reported{margin:0;padding:10px 12px;border:1px solid #62d35b;border-radius:10px;background:#2c2d34;color:#f2efeb;font-size:14px;line-height:1.45}
+.debt-card.has-report{border-color:#62d35b}
 .pay-report-button{min-height:44px}
 .debt-card.debt-level-warn{border-left:4px solid #f2c14e}
 .debt-card.debt-level-high{border-left:4px solid #ff6b5e}
-.debt-top{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#1f2a22;color:#e8f6d6;font-size:14px;line-height:1.45}
-.admin-tools-box{margin-top:16px;padding:14px;border:1px solid #2d3a30;border-radius:12px;display:grid;gap:10px}
+.debt-top{margin:8px 0 12px;padding:10px 12px;border-radius:10px;background:#25262d;color:#f2efeb;font-size:14px;line-height:1.45}
+.admin-tools-box{margin-top:16px;padding:14px;border:1px solid #34353c;border-radius:12px;display:grid;gap:10px}
 .admin-tools-box h4{margin:0}
 .admin-tools-box label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .admin-tools-box input[type=number]{width:90px}
@@ -32,7 +32,7 @@ html.theme-light img,html.theme-light video,html.theme-light canvas,html.theme-l
 .insights-line{font-weight:bold;margin:.4rem 0}
 .insights-spark{width:100%;max-width:420px;height:auto;display:block}
 .insights-badges{display:flex;flex-wrap:wrap;gap:.4rem}
-.insights-badge{padding:.25rem .55rem;border-radius:999px;background:#25312a;color:#c3ea92;font-size:.85rem}
+.insights-badge{padding:.25rem .55rem;border-radius:999px;background:#2c2d34;color:#d9d6d2;font-size:.85rem}
 .insights-duels{margin:.2rem 0 0 1.1rem;padding:0}
 .kasse-players{display:flex;flex-wrap:wrap;gap:.2rem .8rem}
 .kasse-player{display:inline-flex;align-items:center;gap:.3rem}
@@ -41,9 +41,9 @@ html.theme-light img,html.theme-light video,html.theme-light canvas,html.theme-l
 .dart-display-box label,.dart-speak{display:block;margin:.4rem 0}
 
 /* 0.47 Quests */
-.quests-card{background:var(--card,#161d26);border:1px solid var(--border,#2b3541);border-radius:14px;padding:16px;margin:16px 0}
+.quests-card{background:var(--card,#151a22);border:1px solid var(--border,#272e3a);border-radius:14px;padding:16px;margin:16px 0}
 .quests-card h2{margin:0 0 .5rem;font-size:20px}.quest-block{margin:.8rem 0}.quest-block h3{margin:.2rem 0 .5rem;font-size:15px}
 .quest-row{margin:.55rem 0}.quest-head{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-size:14px}
-.quest-reward{color:#efc777;font-size:12px;white-space:nowrap}.quest-row.done .quest-title{color:#b4ef63}
-.quest-bar{height:8px;border-radius:99px;background:#26323f;overflow:hidden;margin:.3rem 0}.quest-bar span{display:block;height:100%;background:#7fb83c;border-radius:99px;transition:width .4s}.quest-bar.done span{background:#b4ef63}
+.quest-reward{color:#efc777;font-size:12px;white-space:nowrap}.quest-row.done .quest-title{color:#62d35b}
+.quest-bar{height:8px;border-radius:99px;background:#26323f;overflow:hidden;margin:.3rem 0}.quest-bar span{display:block;height:100%;background:#3f9e4a;border-radius:99px;transition:width .4s}.quest-bar.done span{background:#62d35b}
 .quest-progress,.quest-note{color:var(--muted,#a3afbd);font-size:12px;display:block}.quest-note{margin-top:.4rem}

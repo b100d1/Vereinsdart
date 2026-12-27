@@ -21,15 +21,15 @@ dialog.innerHTML=`<form id="matchEditForm" method="dialog"><h3>Aufnahme bearbeit
 <p id="matchEditStatus" role="status"></p>
 <div class="correction-actions"><button id="matchEditCancel" type="button" class="btn-sm btn-secondary">Schließen</button><button id="matchEditSave" type="button" class="btn-sm btn-primary" disabled>Speichern</button></div></form>`;
 document.body.append(dialog);
-const css=document.createElement('style');css.textContent=`#matchEditDialog{box-sizing:border-box;width:min(560px,calc(100% - 20px));max-height:92dvh;overflow:auto;background:#17212b;color:#f4f6f8;border:1px solid #708c59;border-radius:16px;padding:18px}
-#matchEditDialog::backdrop{background:#000b}#matchEditDialog h3{color:#b7ed65;margin-top:0}#matchEditDialog label{display:block;margin:12px 0 6px}
+const css=document.createElement('style');css.textContent=`#matchEditDialog{box-sizing:border-box;width:min(560px,calc(100% - 20px));max-height:92dvh;overflow:auto;background:#17212b;color:#f4f6f8;border:1px solid #827f7b;border-radius:16px;padding:18px}
+#matchEditDialog::backdrop{background:#000b}#matchEditDialog h3{color:#62d35b;margin-top:0}#matchEditDialog label{display:block;margin:12px 0 6px}
 #matchEditDialog input:not([type=checkbox]),#matchEditDialog select{box-sizing:border-box;width:100%;min-height:46px;background:#101820;color:#fff;border:1px solid #647584;padding:10px;border-radius:8px;font:inherit}
 #matchEditDialog .me-check{display:flex;gap:8px;align-items:center}#matchEditDialog .me-check input{width:22px;height:22px}
 .me-list{display:grid;gap:4px;max-height:44dvh;overflow:auto;padding:2px;border:1px solid #2c3a47;border-radius:10px}
-.me-leg{position:sticky;top:0;background:#1f2b36;padding:5px 8px;font-size:12px;color:#b7ed65;font-weight:700;letter-spacing:.04em;z-index:1}
+.me-leg{position:sticky;top:0;background:#1f2b36;padding:5px 8px;font-size:12px;color:#62d35b;font-weight:700;letter-spacing:.04em;z-index:1}
 .me-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid transparent;background:#121b23;color:#f4f6f8;font:inherit;text-align:left;cursor:pointer}
-.me-row b{font-size:17px}.me-row small{color:#a3afbd}.me-row[aria-selected=true]{border-color:#b7ed65;background:#1f2d22}.me-row.me-co b{color:#ffd085}
-.me-what{color:#b7ed65;font-weight:700}#matchEditStatus{color:#ffd085}#matchEdit-row-hint{font-size:12px;color:#a3afbd}`;
+.me-row b{font-size:17px}.me-row small{color:#a3afbd}.me-row[aria-selected=true]{border-color:#62d35b;background:#27282f}.me-row.me-co b{color:#ffd085}
+.me-what{color:#62d35b;font-weight:700}#matchEditStatus{color:#ffd085}#matchEdit-row-hint{font-size:12px;color:#a3afbd}`;
 document.head.append(css);
 async function call(action,p){const {data,error}=await supabaseClient.rpc('dart_correct_match',{action,p});if(error||!data||data.error)throw Error(error?.message||data?.error||'Keine Serverbestätigung.');return data;}
 function controls(){open.hidden=!isAdmin||!activeMatch;open.disabled=busy||!!window.dartSubmitting;}

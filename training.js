@@ -26,13 +26,26 @@ function key(){return 'dartpro.training.v020.'+(window.dartAuth?.userId||'guest'
 function bestLeg(){
  try{return JSON.parse(localStorage.getItem(key()+'.best501')||'null');}catch{return null;}
 }
-$('tr-ghost-start').onclick=()=>{
+// 0.73: Referenz kann auch das beste Vereinsleg vom Server sein (Geister-Duell im Trainer)
+function startGhost(ref){
  if(state&&!state.done&&!confirm('Laufendes Training ersetzen?'))return;
  state=C.create('x01',[{id:'guest:self',name:'Du',bot:false}],{start:501,bestOf:1,finish:'double'});
- state.ghost={reference:bestLeg(),visits:[]};
+ const local=bestLeg();
+ state.ghost={reference:ref&&Array.isArray(ref.visits)&&(!local||ref.darts<local.darts)?ref:local,visits:[]};
  history=[];last=[];pending=false;screen='game';mult=1;
  persist();render();schedule();
-};
+}
+$('tr-ghost-start').onclick=()=>startGhost(null);
+// 0.73: Trainer bereitet Modus, Checkout-Bereich und optional einen Bot vor und startet direkt
+function prepare(o={}){
+ if(state&&!state.done&&!confirm('Laufendes Training durch die Übung aus dem Trainingsplan ersetzen?'))return false;
+ setMode(o.mode||'x01');if(o.range&&$('tr-range'))$('tr-range').value=o.range;
+ roster=[{id:'guest:self',name:'Du',bot:false}];
+ if(o.bot)roster.push({id:crypto.randomUUID(),name:o.botName||'Bot',avg:Math.max(20,Math.min(120,Math.round(o.bot))),bot:true});
+ renderRoster();
+ try{state=C.create(o.mode||'x01',roster,{start:501,finish:'double',bestOf:o.bestOf||1,range:o.range||'mixed'});}catch(e){$('tr-error').textContent=e.message;return false;}
+ history=[];pending=false;last=[];screen='game';$('tr-error').textContent='';persist();render();schedule();return true;
+}
 function ghostDisplay(){
  const ghost=state?.ghost;
  $('tr-ghost-panel').hidden=!ghost;
@@ -120,19 +133,19 @@ function render(){
  $('tr-attempt-label').hidden=state.mode!=='x01'||state.finish!=='double'||!(p.score===50||p.score<=40&&p.score%2===0);
  panel.querySelectorAll('[data-mult]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.mult===mult)));panel.querySelector('[data-hit="25"]').disabled=mult===3;
  $('tr-detail').innerHTML=state.mode==='cricket'?`<div class="tr-table"><table><caption>Cricket-Marken</caption><thead><tr><th>Spieler</th>${C.targets.map(n=>`<th>${n===25?'Bull':n}</th>`).join('')}</tr></thead><tbody>${state.players.map(q=>`<tr><th>${esc(q.name)}</th>${C.targets.map(n=>`<td>${['–','/','X','⊗'][q.marks[n]||0]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:state.mode==='x01'&&!state.done?esc(dartCheckout(p.score,3-state.visit.length,state.finish)):state.mode==='checkout'&&!state.done?coHint(state):state.mode==='bermuda'&&!state.done?esc(window.dartBermudaCore.rule(Math.min(state.round,13))+' · Kein Treffer in der Aufnahme: Punktestand halbiert.'):'';
- $('tr-scene').innerHTML=state.mode==='checkout'?checkoutStrip(state):state.mode==='bermuda'?bermudaStrip(state):state.mode==='balloons'?`<svg viewBox="0 0 600 190" role="img" aria-label="Ballons mit Zielzahl ${state.balloons[Math.min(state.round-1,9)]}"><path d="M0 150 Q120 80 240 160 T600 120 V190 H0Z" fill="#223e35"/>${[100,230,370,500].map((x,i)=>`<g class="tr-balloon ${state.message==='Ballon geplatzt!'?'tr-pop':''}" style="--delay:${i*.2}s"><path d="M${x} 105 Q${x-15} 145 ${x+8} 180" stroke="#b2c2d1" fill="none"/><ellipse cx="${x}" cy="65" rx="38" ry="48" fill="${['#b4ef63','#a5d2df','#efc777','#e8a4bc'][i]}"/><text x="${x}" y="75" text-anchor="middle" fill="#15222c" font-size="30" font-weight="bold">${state.balloons[Math.min(state.round-1,9)]}</text></g>`).join('')}</svg>`:'';
+ $('tr-scene').innerHTML=state.mode==='checkout'?checkoutStrip(state):state.mode==='bermuda'?bermudaStrip(state):state.mode==='balloons'?`<svg viewBox="0 0 600 190" role="img" aria-label="Ballons mit Zielzahl ${state.balloons[Math.min(state.round-1,9)]}"><path d="M0 150 Q120 80 240 160 T600 120 V190 H0Z" fill="#34353c"/>${[100,230,370,500].map((x,i)=>`<g class="tr-balloon ${state.message==='Ballon geplatzt!'?'tr-pop':''}" style="--delay:${i*.2}s"><path d="M${x} 105 Q${x-15} 145 ${x+8} 180" stroke="#b2c2d1" fill="none"/><ellipse cx="${x}" cy="65" rx="38" ry="48" fill="${['#62d35b','#a5d2df','#efc777','#e8a4bc'][i]}"/><text x="${x}" y="75" text-anchor="middle" fill="#15222c" font-size="30" font-weight="bold">${state.balloons[Math.min(state.round-1,9)]}</text></g>`).join('')}</svg>`:'';
 }
 // Checkout-Trainer: Weg-Vorschlag und die zehn Checkouts als Leiste
 function coHint(s){const p=s.players[s.turn],rest=s.visit.length?p.rest:s.checkouts[Math.min(s.round,10)-1],way=dartCheckout(rest,3-s.visit.length,'double');
  return `<span class="tr-co-way">💡 Weg: <b>${esc(way||'kein Checkout möglich')}</b></span>`;}
 function checkoutStrip(s){const cur=Math.min(s.round,10),w=60;const me=s.players[s.turn];
  return `<svg viewBox="0 0 600 84" role="img" aria-label="Checkout-Trainer Runde ${cur} von 10: ${s.checkouts[cur-1]}">${s.checkouts.map((v,i)=>{const n=i+1,x=i*w+2,on=n===cur&&!s.done,past=n<cur||s.done;
-  return `<g class="tr-bm-chip"><rect x="${x}" y="${on?4:14}" width="${w-4}" height="${on?76:60}" rx="9" fill="${on?'#b7ed65':past?'#1a2530':v>100?'#33241f':'#1f2b36'}" stroke="${on?'#e8ffc4':v>100?'#a8653c':'#3a4a58'}" stroke-width="${on?2:1}"/><text x="${x+(w-4)/2}" y="${on?30:32}" text-anchor="middle" font-size="10" fill="${on?'#15222c':'#8fa3b3'}">R${n}</text><text x="${x+(w-4)/2}" y="${on?62:60}" text-anchor="middle" font-size="20" font-weight="bold" fill="${on?'#15222c':past?'#5d6f7e':'#f4f7f2'}">${v}</text></g>`;}).join('')}</svg>`;}
+  return `<g class="tr-bm-chip"><rect x="${x}" y="${on?4:14}" width="${w-4}" height="${on?76:60}" rx="9" fill="${on?'#62d35b':past?'#1a2530':v>100?'#33241f':'#1f2b36'}" stroke="${on?'#f6f3ef':v>100?'#a8653c':'#3a4a58'}" stroke-width="${on?2:1}"/><text x="${x+(w-4)/2}" y="${on?30:32}" text-anchor="middle" font-size="10" fill="${on?'#15222c':'#8fa3b3'}">R${n}</text><text x="${x+(w-4)/2}" y="${on?62:60}" text-anchor="middle" font-size="20" font-weight="bold" fill="${on?'#15222c':past?'#5d6f7e':'#f4f7f2'}">${v}</text></g>`;}).join('')}</svg>`;}
 // Bermuda: the 13 targets as a strip, the current round lit, past rounds dimmed.
 function bermudaStrip(s){
  const B=window.dartBermudaCore,cur=Math.min(s.round,13),w=600/13;
  return `<svg viewBox="0 0 600 84" role="img" aria-label="Bermuda Runde ${cur} von 13: ${esc(B.target(cur))}">${B.ROUNDS.map((r,i)=>{const n=i+1,x=i*w+2,on=n===cur&&!s.done,past=n<cur||s.done,special=typeof r.key!=='number';
-  return `<g class="tr-bm-chip"><rect x="${x}" y="${on?4:14}" width="${w-4}" height="${on?76:60}" rx="9" fill="${on?'#b7ed65':past?'#1a2530':special?'#24331f':'#1f2b36'}" stroke="${on?'#e8ffc4':special?'#6e8f3c':'#3a4a58'}" stroke-width="${on?2:1}"/><text x="${x+(w-4)/2}" y="${on?30:32}" text-anchor="middle" font-size="10" fill="${on?'#15222c':'#8fa3b3'}">R${n}</text><text x="${x+(w-4)/2}" y="${on?62:60}" text-anchor="middle" font-size="${r.short.length>2?13:20}" font-weight="bold" fill="${on?'#15222c':past?'#5d6f7e':'#f4f7f2'}">${r.short}</text></g>`;}).join('')}</svg>`;
+  return `<g class="tr-bm-chip"><rect x="${x}" y="${on?4:14}" width="${w-4}" height="${on?76:60}" rx="9" fill="${on?'#62d35b':past?'#1a2530':special?'#2b2c33':'#1f2b36'}" stroke="${on?'#f6f3ef':special?'#3a7a40':'#3a4a58'}" stroke-width="${on?2:1}"/><text x="${x+(w-4)/2}" y="${on?30:32}" text-anchor="middle" font-size="10" fill="${on?'#15222c':'#8fa3b3'}">R${n}</text><text x="${x+(w-4)/2}" y="${on?62:60}" text-anchor="middle" font-size="${r.short.length>2?13:20}" font-weight="bold" fill="${on?'#15222c':past?'#5d6f7e':'#f4f7f2'}">${r.short}</text></g>`;}).join('')}</svg>`;
 }
 function rewardEligible(){
  const r=state?.reward;
@@ -224,5 +237,5 @@ const camera={
 const switchOld=window.switchView;window.switchView=function(phase){clearTimeout(timer);const result=switchOld(phase==='practice'?'bot':phase);$('view-practice').style.display='block';if(phase==='bot'||phase==='practice'){identity();rosterOptions();render();schedule();window.dartGrowth?.load(true);}return result;};
 document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden){identity();schedule();}});
 setInterval(()=>{identity();},1500);
-window.dartTrainingUI={getState:()=>state,getRoster:()=>roster,render,camera};setMode('x01');hint();identity();rosterOptions();
+window.dartTrainingUI={getState:()=>state,getRoster:()=>roster,render,camera,prepare,ghost:startGhost};setMode('x01');hint();identity();rosterOptions();
 })();
