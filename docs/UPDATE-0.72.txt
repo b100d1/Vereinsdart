@@ -1,0 +1,42 @@
+VereinsDart Pro 0.72 – Rivalen, Einlaufmusik & neuer Shop
+==========================================================
+
+1) Rivalen-Duell
+ - Startseite: Karte „Dein Erzrivale“ (Gegner mit den meisten Duellen): Bilanz, letzte 5 Ergebnisse, Serie.
+ - „Alle Rivalen“: zwei beliebige Spieler vergleichen. Siege, Legs, Average im Duell, höchstes Checkout,
+   letztes Duell und alle Gegner mit Bilanz.
+ - TV: Vor dem ersten Wurf einer Begegnung erscheint „Das letzte Duell: Bilanz X:Y“.
+   Hinweis: Ergebnisse sind nur für angemeldete Mitglieder lesbar. Der TV zeigt Bilanz und Form deshalb nur,
+   wenn dort ein Mitglied angemeldet ist. Sonst läuft die Show ohne diesen Teil.
+
+2) Einlaufmusik & Einlauf-Show (TV)
+ - 8 eigene Einlauf-Songs, je ca. 12 Sekunden, extra erzeugt. Es sind keine echten Lieder und keine fremden Rechte:
+   Stadion-Rock, Festival-Drop, Boom-Bap, Bierzelt-Party, 80er Neon, Showdown, Heavy Metal, Kolosseum.
+ - Beginnt eine neue Begegnung, laufen beide Spieler im Vollbild ein. Dazu gehören:
+   Avatar, Name mit Namensfarbe, Titel, Pfeil-Design, Form (letzte 5, Average, Siege),
+   Caller-Spruch, gesprochener Name und eigener Song.
+   Danach folgen „Das letzte Duell“ und „GAME ON!“. Antippen überspringt die Show.
+ - Schalter in der TV-Kopfzeile: „🎬 Einlauf-Show an/aus“. Für Ton vorher „🔇 Ton aktivieren“ antippen.
+
+3) Coin-Shop erweitert (35 neue Artikel)
+ - 🎙️ Caller-Sprüche (neuer Reiter), mit derselben Caller-Stimme:
+   „Let's play darts!“, „Game on!“, „Here comes the machine!“, „The people's champion!“, „The sniper is on the oche!“,
+   „Cool, calm … and deadly!“, „Watch out … this one bites!“, „A legend walks among us!“
+ - 🎯 Pfeil-Designs (neuer Reiter): Klassik Rot, Eisblau, Toxic Grün, Stealth, Schwarz-Rot-Gold, Flammen, Goldbarren, Regenbogen.
+   Sie werden neben dem Namen auf dem TV und in der Einlauf-Show angezeigt.
+ - 🎉 Siegerjubel: Goldregen, Luftballons, Herzchen, Lasershow
+ - 💥 180-Effekte: Neon-Schriftzug, Schockwelle, Meteoritenhagel
+ - 🎨 Namensfarben: Mint, Pink, Chrom, Galaxie
+ - Die bisherigen Walk-on-Klänge bleiben erhalten.
+
+Technik
+ - Neue Dateien:
+   - js/rivals.js
+   - js/walkon-show.js
+   - css/v072.css
+   - audio/walkon/ (8 Songs wo_*.mp3, 8 Sprüche cl_*.mp3, zusammen ca. 1,8 MB)
+ - Geändert: js/shop-fx.js, rewards.js, js/club-features.js, index.html (?v=072), sw.js (Version 072)
+ - Supabase-Migration: supabase/0.72-shop_walkon.sql
+   - neue Slots callerline und dart
+   - Ablegen auch für die neuen Slots
+   - 35 Katalog-Einträge

@@ -1,4 +1,8 @@
-# VereinsDart Pro 0.71 – Winter-Paket (Checkout-Trainer, Vereinsmeisterschaft, Live-Ticker, Abzeichen, Rückblick, Arcade-Duell, Silvester)
+# VereinsDart Pro 0.72 – Rivalen, Einlaufmusik & neuer Shop
+
+Siehe docs/UPDATE-0.72.txt.
+
+## VereinsDart Pro 0.71 – Winter-Paket (Checkout-Trainer, Vereinsmeisterschaft, Live-Ticker, Abzeichen, Rückblick, Arcade-Duell, Silvester)
 
 Siehe docs/UPDATE-0.71.txt.
 
