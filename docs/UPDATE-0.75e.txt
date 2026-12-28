@@ -1,0 +1,11 @@
+VereinsDart Pro 0.75e – Startseite oben flüssiger
+
+Ursachen oben auf der Startseite:
+1. Der rote Puls-Rahmen um "Live vom Vereinsabend" animierte einen Schatten – der große Kasten wurde
+   dadurch 60-mal pro Sekunde komplett neu gezeichnet. Jetzt blinkt ein Rahmen-Ring, den die Grafik-
+   einheit allein übernimmt (sieht gleich aus).
+2. Viele Hintergrund-Takte (alle 0,5–3 s) haben Texte und Sichtbarkeiten neu gesetzt, obwohl sich nichts
+   geändert hatte. Neuer Schreibschutz (js/perf-guard.js): identische Werte werden übersprungen.
+
+Messung Startseite im Leerlauf: Neuberechnungen 61 -> 2 pro Sekunde, Rechenzeit 85 -> 11 ms pro Sekunde.
+Alle Funktionstests (Profis, Training, Liga, Getränke, Navigation, Arcade) bestanden. Keine Datenbank-Änderung.

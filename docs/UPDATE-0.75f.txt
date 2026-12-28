@@ -1,0 +1,4 @@
+VereinsDart Pro 0.75f
+
+- Fix: Die Spielerkarte-Kachel auf der Startseite zeigt wieder ihre Stufenfarbe (Bronze, Silber, Gold, Holo).
+  In 0.75d hatte der neue dunkle Kachel-Hintergrund die Farbe versehentlich überdeckt.

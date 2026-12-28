@@ -1,0 +1,9 @@
+VereinsDart Pro 0.75i – Startseite: Grafikebenen von 26 auf 5
+
+Ursache (gemessen mit dem Compositor-Ebenenbaum): Jede Daueranimation auf der Startseite (Glanz der Arcade-Karte,
+wippende Symbole, Live-Punkt, Puls-Rahmen, Einblend-Animation bei jeder Aktualisierung) wurde eine eigene
+Grafikebene – und jede Karte darüber musste deshalb zwangsweise auch eine eigene Ebene werden.
+Vorher 26 Ebenen mit der Fläche von ~13 Bildschirmen (auf iPhones ~150 MB Grafikspeicher), die bei jeder
+Scrollbewegung zusammengesetzt werden mussten.
+Jetzt: Startseite ohne Daueranimationen -> 5 Ebenen (Seite + Navigationsleiste). Aussehen gleich, nur ohne Bewegung.
+Training und Getränke geprüft: ebenfalls 5 Ebenen. Keine Datenbank-Änderung.

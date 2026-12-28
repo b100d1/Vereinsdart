@@ -1,0 +1,61 @@
+/* DartPro 0.75d – flüssiger
+   Ursache des Ruckelns: Weichzeichner (backdrop-filter) auf fast allen Karten über einer sich ständig drehenden,
+   gefilterten Hintergrund-Dartscheibe -> jedes Bild musste neu gerechnet werden. Hier: Blur auf Karten aus
+   (die Karten sind ohnehin undurchsichtig), Hintergrund ohne Filter und als eigene GPU-Ebene, Dauer-Effekte reduziert. */
+.admin-bar,.settings-box,.db-player-list,.board-section,.scorer-card,.starter-box,.dart-history-line,.touch-score-preview,.live-eval-card,.hm-tile{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.hm-tile:not(.hm-ovr){background:rgba(0,0,0,.32)!important}
+.nav-tabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(14,17,23,.97)!important}
+/* Hintergrund-Dartscheibe: nur noch Drehung auf eigener Ebene, kein Filter, kein Leuchten pro Segment */
+#ds-bg{will-change:transform;contain:strict}
+#ds-bg svg{filter:none!important;will-change:transform;backface-visibility:hidden}
+#ds-bg .db{animation:none!important;opacity:.9}
+/* Trainings-Kopf: Dartscheibe steht still (Maske + Drehung war teuer) */
+#tr-hub .view-intro.tr-intro-075::after{animation:none!important}
+/* Große Overlays: Blur nur, wo er sichtbar ist – leichter */
+#tp-box,#lg-box,#rv-box{-webkit-backdrop-filter:blur(4px)!important;backdrop-filter:blur(4px)!important}
+/* Wer "Bewegung reduzieren" eingestellt hat: keine Dauer-Animationen */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-iteration-count:1!important;animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#ds-bg svg{animation:none!important}}
+
+/* 0.75e: Live-Puls ohne Schatten-Animation (Schatten neu zeichnen = teuer). Ein Rahmen-Ring auf eigener Ebene blendet nur ein/aus. */
+.home-live{animation:none!important;box-shadow:none!important;position:relative}
+.home-live::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:2px solid rgba(255,80,90,.55);opacity:0;will-change:opacity;animation:ds-live2 2.4s ease-out infinite}
+@keyframes ds-live2{0%{opacity:.9}70%,100%{opacity:0}}
+
+/* 0.75g – Startseite springt nicht mehr
+   1) Statusanzeige oben rechts: immer einzeilig und gleich hoch (vorher bis zu 4 Zeilen -> ganze Seite sprang ~30 px). */
+.brand-header{min-height:0}
+.brand-status{flex:0 0 auto;width:clamp(96px,34vw,260px);min-width:0;display:flex;justify-content:flex-end}
+.brand-lockup{flex:1 1 0;min-width:0}.brand-lockup *{white-space:nowrap}
+.brand-status .subtitle{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.25!important;max-width:100%;cursor:pointer}
+.brand-status .subtitle.open{white-space:normal!important;position:absolute;right:12px;z-index:50;max-width:80vw;background:#141a22!important;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.brand-header{position:relative}
+/* 2) Feuerwerk-Ebene (Mischmodus über dem ganzen Bildschirm) nur, wenn wirklich Feuerwerk läuft */
+#sv-fireworks:not(.on){display:none!important}
+/* 3) Hintergrund-Dartscheibe steht still (maskierte, sich drehende Vollbild-Ebene ist auf iPhones teuer) */
+#ds-bg svg{animation:none!important;will-change:auto!important}#ds-bg{will-change:auto!important}
+/* 4) Live-Karten nicht bei jeder Spielstand-Aktualisierung neu einblenden */
+.home-live,.home-live .lv-card{animation:none!important}
+/* 5) Begrüßungsbereich: Platz für nachgeladene Kacheln/Spind von Anfang an reservieren (kein Sprung beim Öffnen) */
+@media(max-width:600px){#homeMatch{min-height:397px}}
+
+/* 0.75h – Grafikfilter auf der Startseite entfernen (Safari/iPhone malt gefilterte Flächen beim Scrollen teils neu).
+   Ersatz ohne Filter: Schatten per box-shadow/opacity, optisch nahezu gleich. */
+@media(max-width:900px){
+ #ds-bg{display:none!important}
+ #homeMatch .home-board-art{filter:none!important;opacity:.14!important}
+ #homeMatch svg,#homeAvatar,#homeAvatar *{filter:none!important}
+ .brand-crest{filter:none!important}
+ .nav-tabs .ic{filter:none!important}
+ .home-tipps,.home-tipps *{-webkit-mask:none!important;mask:none!important}
+ .home-trainer *{filter:none!important}
+}
+
+/* 0.75i – Startseite ohne Daueranimationen.
+   Jede animierte Stelle (Glanz, Wippen, Puls, Einblenden) wurde eine eigene Grafikebene – und alles darüber musste
+   ebenfalls eigene Ebenen werden. Ergebnis: ~26 Ebenen mit der Fläche von ~13 Bildschirmen (auf iPhones ~150 MB
+   Grafikspeicher) -> Ruckeln beim Scrollen. Statisch sieht alles gleich aus. */
+#view-home *,#view-home *::before,#view-home *::after{animation:none!important;will-change:auto!important}
+#view-home .home-live::after{display:none!important}
+#view-home .home-live{border-color:rgba(255,80,90,.55)!important}
+/* Hover-/Tipp-Übergänge nur noch für Farbe, nicht für Bewegung (keine Ebenen beim Antippen während des Scrollens) */
+#view-home *{transition-property:color,background-color,border-color,opacity!important}

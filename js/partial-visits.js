@@ -13,7 +13,7 @@ function publish(ref,value){if(!ref||!window.dartCanScore())return tail;tail=tai
 function showLocal(){if(activeMatch)updateScorerUI(activeMatch);renderLiveEvaluation();window.dartRenderTV?.();}
 // 0.50: Einzelpfeil-Korrektur. Pfeil antippen → nächster Wert ersetzt ihn. Volle Aufnahmen werden kurz gehalten,
 // damit man den 3. Pfeil noch korrigieren kann; danach wird automatisch gespeichert.
-const HOLD_MS=1800;let editIndex=null,pending=null;
+const HOLD_MS=800;let editIndex=null,pending=null;
 const label=h=>h.base===0?'0':h.base===25?(h.mult===2?'Bull':'25'):(h.mult===3?'T':h.mult===2?'D':'')+h.base;
 function evaluate(){
  const start=activeMatch['p'+activeMatch.turn+'Score'];let rest=start,end=-1;
