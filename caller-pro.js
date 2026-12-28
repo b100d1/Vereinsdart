@@ -101,7 +101,7 @@ async function play(keys,crowd){
 }
 
 // ---------------- Ansage-Logik ----------------
-const speakOn=()=>get(SPEAK_KEY)==='1';
+const speakOn=()=>get(SPEAK_KEY)!=='0'; /* 0.76c: Caller standardmäßig an, überall */
 const voice=()=>get(VOICE_KEY)||'tv';
 function nameKey(name,id){if(!manifest)return null;if(id!=null&&manifest.files['name_'+id])return 'name_'+id;const k=manifest.names&&manifest.names[norm(name)];return k&&manifest.files[k]?k:null;}
 const Caller={
@@ -141,6 +141,10 @@ function mapText(text){
   if(/^single bull/i.test(part)){out('n25');continue;}
   if(/^fehlwurf/i.test(low)){out(has('w_miss')?'w_miss':'n0');continue;}
   if(/^kein score|^überworfen/.test(low)){out('n0');continue;}
+  if((m=/^checkout!?\s*(.*?)\.?$/i.exec(part))){out('game_shot');out(nameIn(m[1]));continue;}
+  if(/^nicht gecheckt/.test(low)){out('n0');continue;}
+  if((m=/^nächster checkout:?\s*(\d+)/i.exec(part))){const r=+m[1];if(has('r'+r))out('r'+r);else{out('you_require');out(num(r));}continue;}
+  if((m=/^jetzt:?\s*(.+?)\.?$/i.exec(part))){out('~');out(nameIn(m[1]));continue;}
   if((m=/^(leg|spiel) gewonnen:\s*(.+?)\.?$/i.exec(part))){out(m[1].toLowerCase()==='leg'?(has('game_shot_leg')?'game_shot_leg':'game_shot'):'game_shot_match');out(nameIn(m[2]));continue;}
   if((m=/^(.+?) gewinnt!?$/i.exec(part))){out('game_shot_match');out(nameIn(m[1]));continue;}
   if((m=/^(.+?),\s*noch\s+(\d+)\.?$/i.exec(part))){out('~');out(nameIn(m[1]));const r=+m[2];if(has('r'+r))out('r'+r);else{out('you_require');out(num(r));}continue;}
@@ -153,6 +157,12 @@ function mapText(text){
  }
  while(keys[0]==='~')keys.shift();return keys;}
 Caller.mapText=mapText;
+/* Einzeldart ansagen: {base,mult} → "Treble – Twenty", "Bullseye!", "Miss" */
+Caller.dartKeys=h=>{const b=Number(h?.base),m=Number(h?.mult)||1;if(!b)return [has('w_miss')?'w_miss':'n0'];if(b===25)return m===2?[has('w_bull')?'w_bull':'n50']:['n25'];
+ return [m===3?'w_treble':m===2?'w_double':'w_single',num(b)].filter(k=>k&&has(k));};
+Caller.dart=function(h){if(!this.active()||document.hidden)return false;const k=this.dartKeys(h);if(k.length)play(k,null);return true;};
+Caller.say=function(keys,crowd){if(!this.active()||document.hidden)return false;keys=keys.filter(k=>k==='~'||has(k));if(keys.length)play(keys,crowd||null);return true;};
+Caller.nameKey=(name,id)=>nameKey(name,id);
 if('speechSynthesis' in window){const synth=window.speechSynthesis,real=synth.speak.bind(synth);
  synth.speak=function(u){
   if(voice()!=='tv'||!Caller.available||!audio())return real(u);

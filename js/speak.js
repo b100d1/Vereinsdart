@@ -3,7 +3,7 @@
 'use strict';
 if(!('speechSynthesis'in window)||typeof window.submitFinalTurnScore!=='function')return;
 const key='dartpro-speak-v1';
-const on=()=>{try{return localStorage.getItem(key)==='1';}catch(_){return false;}};
+const on=()=>{try{return localStorage.getItem(key)!=='0';}catch(_){return false;}};
 function say(text){try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(_){}}
 const words={180:'Hundertachtzig!',140:'Hundertvierzig',100:'Hundert'};
 const original=window.submitFinalTurnScore;

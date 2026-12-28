@@ -117,7 +117,7 @@ function pad(round){
   <div class="bm-actions"><button type="button" class="btn-sm btn-secondary" data-bm="back"${thrown.length?'':' disabled'}>Dart zurück</button><button type="button" class="btn-sm btn-primary" data-bm="book"${thrown.length&&!S.busy?'':' disabled'}>${thrown.length<3?'Rest als Miss buchen':'Aufnahme buchen'}</button></div>`;
 }
 // Announce on this device only when the caller is switched on here (same setting as the game).
-function say(text){try{if(localStorage.getItem('dartpro-speak-v1')!=='1'||!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';speechSynthesis.speak(u);}catch(_){}}
+function say(text){try{if(localStorage.getItem('dartpro-speak-v1')==='0'||!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';speechSynthesis.speak(u);}catch(_){}}
 async function book(hits,fromCamera){
  const g=S.game,t=turnOf(S.board);if(!g||!t||t.finished||S.busy)return false;
  while(hits.length<3)hits.push({base:0,mult:1});
