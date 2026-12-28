@@ -1,0 +1,12 @@
+VereinsDart Pro 0.76c – TV-Caller überall
+=========================================
+Der Caller (Arena-Stimme Tyler) ist jetzt standardmäßig an und in allen Spielarten dabei:
+ - Turnier / Live-Scoring: Punkte, "You require …", Bust, Game shot (wie bisher, jetzt ohne Einschalten)
+ - Vereins-TV: sagt jede am Handy eingetragene Aufnahme an (Knopf "🔊 Caller an/aus" in der TV-Leiste,
+   einmal auf den TV tippen gibt den Ton frei)
+ - Klassisches Bot-Training: deine Aufnahmen mit Rest, Leg- und Match-Gewinn
+ - Training: X01, Highscore, Checkout, Uhr, Doppel, Bermuda, Bob's 27 –
+   Cricket / Shanghai / Ballons jetzt mit Einzeldarts ("Treble – Twenty, Single – Nineteen, Miss")
+ - Arcade (Meteorhagel, Rallye, Tresor …): "Let's play darts!", jeder Dart, Spielerwechsel, Game shot
+ - Dart2gether-Einzeltraining und Kamera: jeder Dart
+Ausschalten: "Spielstände ansagen" in den Einstellungen bzw. "🔇 Caller aus" im Training/TV.

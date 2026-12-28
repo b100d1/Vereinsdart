@@ -3,7 +3,7 @@
   const synth=window.speechSynthesis;
   const supported=!!synth && typeof window.SpeechSynthesisUtterance==='function';
   let enabled=false;
-  try { enabled=localStorage.getItem('dartpro.camera.caller')==='on'; } catch (_) {}
+  try { enabled=localStorage.getItem('dartpro.camera.caller')!=='off'; } catch (_) {}
   function cancel(){if(supported)synth.cancel();}
   function say(text){
     if(!supported||!enabled||document.hidden)return;

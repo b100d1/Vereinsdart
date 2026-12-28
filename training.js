@@ -73,7 +73,7 @@ $('tr-ghost-save').onclick=()=>{
 const AUTO_NEXT_MS=1800;
 // Caller im Training: nutzt dieselbe Ansage-Einstellung wie im Spiel (🔊 Spielstände ansagen) bzw. den Kamera-Caller.
 const SPEAK_KEY='dartpro-speak-v1',speakOK='speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='function';
-function callerOn(){if(!speakOK)return false;try{if(localStorage.getItem(SPEAK_KEY)==='1')return true;}catch(_){}return !!window.dartCameraCaller?.enabled;}
+function callerOn(){if(!speakOK)return false;try{if(localStorage.getItem(SPEAK_KEY)!=='0')return true;}catch(_){}return !!window.dartCameraCaller?.enabled;}
 function setCaller(on){try{localStorage.setItem(SPEAK_KEY,on?'1':'0');}catch(_){}const cam=window.dartCameraCaller;if(!on&&cam?.enabled)cam.toggle();if(on)say('Caller eingeschaltet',true);else try{speechSynthesis.cancel();}catch(_){}callerUI();}
 function callerUI(){const b=$('tr-caller');if(!b)return;b.disabled=!speakOK;const on=callerOn();b.setAttribute('aria-pressed',String(on));b.textContent=!speakOK?'🔇 Caller nicht verfügbar':on?'🔊 Caller an':'🔇 Caller aus';}
 function say(text,force){if(!text||!speakOK||document.hidden||!force&&!callerOn())return;try{const u=new SpeechSynthesisUtterance(text);u.lang='de-DE';u.rate=1;const v=speechSynthesis.getVoices().find(v=>/^de[-_]/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(_){}}
@@ -82,6 +82,12 @@ function announce(who,darts,legsBefore){
  if(!callerOn()||!state)return;
  const p=state.players[who],sum=darts.reduce((a,h)=>a+h.score,0),parts=[];
  const C=window.dartCaller;
+ if(C&&C.active()&&C.dartKeys&&['cricket','shanghai','balloons'].includes(state.mode)){
+  const keys=[];darts.forEach((h,i)=>{if(i)keys.push('~');keys.push(...C.dartKeys(h));});
+  if(state.done){const w=state.players[state.winners[0]];keys.push('~','game_shot_match');const nk=w&&C.nameKey(w.name,w.id);if(nk)keys.push(nk);}
+  else if(state.players.length>1){const n=state.players[state.turn];const nk=n&&C.nameKey(n.name,n.id);if(nk)keys.push('~',nk);}
+  C.say(keys,state.done?{key:'crowd_match',level:.7,delay:.4,sec:4}:null);return;
+ }
  if(C&&C.active()&&(state.mode==='x01'||state.mode==='high')){
   if(state.done&&state.players.length>1){const w=state.players[state.winners[0]];C.call({type:'match',name:w?.name,id:w?.id});}
   else if(state.done&&state.mode==='x01')C.call({type:'leg',name:p.name,id:p.id});
