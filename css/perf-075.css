@@ -64,3 +64,11 @@
    nicht mehr in eine riesige Zusatzebene zwingen. contain:paint ändert nichts am Aussehen (Container schneiden ohnehin ab). */
 .st-scroll,.club-scroll,.vm-scroll,.bm-rank,.bm-tabs,.dg-compare,.gp-table-wrap,.month-report-out,.ar-chips,#phone-score-players,.rw-tabs{contain:paint}
 #view-stats *,#view-stats *::before,#view-stats *::after,#view-club *,#view-club *::before,#view-club *::after{will-change:auto!important}
+
+/* 0.75k – Level-Kachel mit XP-Ring (statisch, kein Animations-Layer) */
+.hm-lv{cursor:pointer;border:1px solid rgba(255,255,255,.16);font:inherit;color:#fff;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;gap:4px;padding:7px 4px!important;text-align:center!important}
+.hm-ring{--p:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(closest-side,#173d1e 76%,transparent 78% 100%),conic-gradient(#9cff8f calc(var(--p)*1%),rgba(255,255,255,.16) 0)}
+.hm-ring b{font-family:var(--font-h);font-size:21px!important;line-height:1;color:#fff}
+.hm-lv em{font-style:normal;font-size:10.5px;line-height:1.1;color:rgba(255,255,255,.82);white-space:nowrap}
+.hm-lv em strong{color:#c6ffbd;font-weight:800}

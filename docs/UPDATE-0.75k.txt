@@ -1,0 +1,6 @@
+VereinsDart Pro 0.75k – XP-Fortschritt auf der Startseite
+
+- Die Level-Kachel im grünen Begrüßungsbereich zeigt jetzt einen Fortschrittsring:
+  Level-Zahl in der Mitte, grüner Ring = erreichte XP im aktuellen Level, darunter "noch X XP".
+- Antippen öffnet den Spind (dort Fortschrittsbalken, Quests und Shop).
+- Statisch (keine Animation), damit die Startseite flüssig bleibt. Keine Datenbank-Änderung.

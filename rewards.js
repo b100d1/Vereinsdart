@@ -264,6 +264,7 @@
     frame:id=>frameIds().has(frames[id])?frames[id]:'default',
     avatar:id=>A?lookFor(id):null,
     level:id=>Number(levels[String(id)])||0,
+    progress:()=>{if(!data||data.xp==null)return null;const xp=Number(data.xp)||0,level=data.level||levelFor(xp),start=levelStart(level),next=levelStart(level+1);return {xp,level,into:xp-start,need:next-start,left:Math.max(0,next-xp),next:level+1};},
     badge:id=>{const l=Number(levels[String(id)])||0;return l?`<span class="lv-badge" title="Level ${l}">Lv ${l}</span>`:'';},
     figure:(id,cls='tv-avatar')=>{const look=lookFor(id);return look&&A?`<div class="${cls}" aria-hidden="true">${A.svg(look,{items:meta()})}</div>`:'';},
     label:item=>meta()[item]?.label||catalog().find(c=>c.item===item)?.label||'',
