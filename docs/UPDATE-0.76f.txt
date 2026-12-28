@@ -1,0 +1,14 @@
+VereinsDart Pro 0.76f – Jedes Spiel auf den TV koppeln
+======================================================
+TV:    Mehr → TV → "📱 Spiel koppeln" – der TV zeigt groß einen 4-stelligen Code.
+Handy: im laufenden Spiel unten rechts "📺 Auf TV" antippen und den Code eingeben – fertig.
+
+ - Geht mit Training (X01, Cricket, Shanghai, Uhr, Doppel, Bermuda-Training …), Bot-Spiel,
+   Profi-Bots, Einzeltraining/Dart2gether, Vereins-Bermuda und Arcade (Arcade übernimmt die große
+   Arcade-Grafik am TV automatisch; im Arcade-Menü "📺 Auf TV zeigen" öffnet dieselbe Kopplung).
+ - TV zeigt Vollbild: alle Spieler mit Punkten, wer dran ist, Ziel/Rest und die letzte Ansage.
+ - Der Caller spricht am TV; das Handy bleibt dann still (sonst doppelt). Ton am TV: einmal auf den
+   TV tippen bzw. "🔊 Caller an".
+ - Spielwechsel am Handy (z. B. Training → Arcade) wird am TV automatisch mitgenommen.
+ - Trennen: am Handy "📺 TV verbunden" → Trennen, oder am TV "✕ Kopplung beenden".
+Technik: Supabase Realtime Broadcast, keine Datenbank-Änderung, nichts wird gespeichert.
