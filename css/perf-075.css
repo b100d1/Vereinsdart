@@ -49,3 +49,13 @@
  .home-tipps,.home-tipps *{-webkit-mask:none!important;mask:none!important}
  .home-trainer *{filter:none!important}
 }
+
+/* 0.75i – Startseite ohne Daueranimationen.
+   Jede animierte Stelle (Glanz, Wippen, Puls, Einblenden) wurde eine eigene Grafikebene – und alles darüber musste
+   ebenfalls eigene Ebenen werden. Ergebnis: ~26 Ebenen mit der Fläche von ~13 Bildschirmen (auf iPhones ~150 MB
+   Grafikspeicher) -> Ruckeln beim Scrollen. Statisch sieht alles gleich aus. */
+#view-home *,#view-home *::before,#view-home *::after{animation:none!important;will-change:auto!important}
+#view-home .home-live::after{display:none!important}
+#view-home .home-live{border-color:rgba(255,80,90,.55)!important}
+/* Hover-/Tipp-Übergänge nur noch für Farbe, nicht für Bewegung (keine Ebenen beim Antippen während des Scrollens) */
+#view-home *{transition-property:color,background-color,border-color,opacity!important}
