@@ -98,3 +98,21 @@
 #tr-bot-chips .tr-bot-chip button{all:initial;display:grid;place-items:center;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;background:rgba(255,255,255,.1)!important;color:#ff9a9a!important;font:700 12px system-ui!important;cursor:pointer;box-shadow:none!important}
 #tr-bot-chips .tr-bot-chip{padding:6px 8px 6px 12px;line-height:1.2}
 #tr-botpick .tr-bot-levels button{min-height:0}
+/* 0.76e Wer spielt mit */
+.tr-who-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:12px 0 10px;border-radius:14px;background:#0d1218;border:1px solid #222a34}
+#tr-botpick .tr-who-tabs button{all:unset;box-sizing:border-box;text-align:center;padding:10px 4px;border-radius:10px;font-weight:800;font-size:.88rem;color:#9aa5ae;cursor:pointer}
+#tr-botpick .tr-who-tabs button[aria-selected="true"]{background:#2f9a3c;color:#fff}
+.tr-who-pane[hidden]{display:none}
+.tr-who-members{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#tr-botpick .tr-who-m{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#171e27;border:1px solid #2b3441;cursor:pointer;min-width:0}
+#tr-botpick .tr-who-m i{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.75rem;background:#25303c;color:#cfd6dd}
+#tr-botpick .tr-who-m span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tr-botpick .tr-who-m.on{border-color:#62d35b;background:rgba(98,211,91,.14)}#tr-botpick .tr-who-m.on i{background:#2f9a3c;color:#fff}
+#tr-who-search{width:100%;box-sizing:border-box;margin-bottom:8px;padding:10px 12px;border-radius:12px}
+#tr-botpick .tr-who-all{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;margin-top:8px;padding:10px;border-radius:12px;border:1px dashed #3a4656;color:#cfd6dd;font-weight:700;cursor:pointer}
+.tr-who-guest{display:flex;gap:6px}.tr-who-guest input{flex:1;min-width:0;padding:12px 14px;border-radius:12px;font-size:1rem}
+#tr-botpick .tr-who-guest button{all:unset;box-sizing:border-box;padding:0 18px;border-radius:12px;background:#2f9a3c;color:#fff;font-weight:800;cursor:pointer}
+.tr-bot-chip.guest{background:rgba(59,140,255,.14);border:1px solid rgba(59,140,255,.35)}
+.tr-bot-chips-solo{font-size:.78rem;color:var(--muted,#9aa5ae)}
+#tr-botpick .tr-who-tabs button{white-space:nowrap;font-size:.84rem;padding:10px 2px}
+#tr-botpick .tr-bot-pros{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;margin-top:10px;padding:11px;border-radius:12px;border:1px dashed rgba(245,197,66,.55);background:rgba(245,197,66,.08);color:#ffd76a;font-weight:700;font-size:.9rem;cursor:pointer}
