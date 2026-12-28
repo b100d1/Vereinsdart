@@ -1,0 +1,12 @@
+VereinsDart Pro 0.76b – Caller nur noch mit TV-Stimme
+=====================================================
+Problem: An mehreren Stellen sprach noch die eingebaute Roboter-Stimme des Handys
+(Caller einschalten, Kamera-Einzeldarts "Triple 20", Training-Modi Uhr/Doppel, Bermuda, "Kein Score").
+
+Jetzt: Ist "🎙️ TV-Caller" eingestellt (Standard), läuft JEDE Ansage über die Arena-Stimme Tyler.
+ - neu im Sprachpaket: "Single", "Double", "Treble", "Bullseye!", "Miss", "Let's play darts!"
+ - Kamera/Einzeldart: "Treble – Twenty", "Double – Sixteen", "Bullseye!"
+ - Training Uhr/Doppel: Name + nächstes Ziel; Bermuda: Name + Punkte
+ - Einschalten: "Let's play darts!"
+ - Was sich nicht übersetzen lässt (z. B. "Unentschieden"), bleibt stumm statt Roboter.
+Wer die Handy-Stimme will: Einstellungen → TV-Caller → Stimme "📱 Handy-Stimme".
