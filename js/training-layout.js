@@ -11,6 +11,7 @@ const settingsBox=setup.querySelector('.settings-box'),modes=$('tr-modes'),x01=$
 const note=settingsBox&&[...settingsBox.querySelectorAll('.tr-note')][0];
 if(settingsBox&&modes&&x01&&go){
   const start=document.createElement('div');start.className='tr-start';start.append(x01);if($('tr-co'))start.append($('tr-co'));start.append(go);
+  const pick=$('tr-botpick');if(pick)start.insertBefore(pick,go);
   modes.after(start);
   const rulesSub=sub('📖 Regeln des Modus');rulesSub.b.append(rules);start.after(rulesSub.d);
   const crew=sub('👥 Mitspieler & Bots','tr-crew');

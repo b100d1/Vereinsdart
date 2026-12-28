@@ -77,3 +77,24 @@
 .svid-stage [hidden]{display:none}
 .svid-status{min-height:1.2em;margin:8px 0;font-size:.85rem;color:var(--muted,#9aa5ae);text-align:center}
 .svid-actions{display:grid;gap:8px}.svid-actions button{padding:12px!important;border-radius:14px!important;font-weight:800}
+/* 0.76d Bot-Auswahl */
+.tr-botpick{margin:12px 0;padding:14px;border-radius:18px;background:#121820;border:1px solid var(--border,#252c36)}
+.tr-botpick h5{margin:0 0 2px;font-family:var(--font-h);font-size:1.2rem;text-transform:uppercase;letter-spacing:.02em}
+.tr-botpick-sub{margin:0 0 10px;font-size:.85rem;color:var(--muted,#9aa5ae)}
+.tr-bot-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:360px){.tr-bot-levels{grid-template-columns:repeat(2,1fr)}}
+.tr-bot-levels button{appearance:none;display:grid;justify-items:center;gap:2px;padding:10px 4px;border-radius:14px;border:1px solid #2b3441;background:#171e27;color:#fff;font:inherit;cursor:pointer;text-align:center}
+.tr-bot-levels button span{font-size:1.5rem;line-height:1}.tr-bot-levels button b{font-size:.9rem}.tr-bot-levels button small{font-size:.66rem;color:var(--muted,#9aa5ae);line-height:1.2}
+.tr-bot-levels button:active,.tr-bot-levels button.added{border-color:#62d35b;background:rgba(98,211,91,.15)}
+.tr-bot-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.tr-bot-chips:empty{display:none}
+.tr-bot-chips-l{font-size:.75rem;color:var(--muted,#9aa5ae);text-transform:uppercase;letter-spacing:.05em}
+.tr-bot-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border-radius:999px;background:#1b232d;font-size:.85rem}
+.tr-bot-chip.bot{background:rgba(98,211,91,.14);border:1px solid rgba(98,211,91,.35)}.tr-bot-chip em{font-style:normal;color:#9be894;font-size:.72rem}
+.tr-bot-chip button{appearance:none;border:0;background:rgba(255,255,255,.08);color:#ff9a9a;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:.75rem}
+.tr-bot-custom{margin-top:10px}.tr-bot-custom summary{cursor:pointer;font-size:.82rem;color:var(--muted,#9aa5ae)}
+.tr-bot-custom .tr-row{align-items:center;gap:8px;margin-top:8px}.tr-bot-custom input[type=range]{flex:1;accent-color:#62d35b}
+.tr-bot-custom output{font-family:var(--font-h);font-size:1.1rem;min-width:52px;text-align:center}
+.tr-bot-pros{appearance:none;width:100%;margin-top:10px;padding:10px;border-radius:12px;border:1px dashed rgba(245,197,66,.5);background:rgba(245,197,66,.07);color:#ffd76a;font:inherit;font-weight:700;cursor:pointer}
+#tr-bot-chips .tr-bot-chip button{all:initial;display:grid;place-items:center;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;background:rgba(255,255,255,.1)!important;color:#ff9a9a!important;font:700 12px system-ui!important;cursor:pointer;box-shadow:none!important}
+#tr-bot-chips .tr-bot-chip{padding:6px 8px 6px 12px;line-height:1.2}
+#tr-botpick .tr-bot-levels button{min-height:0}

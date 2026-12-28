@@ -1,0 +1,11 @@
+VereinsDart Pro 0.76d – Bots im Training ganz einfach
+=====================================================
+Vorher: Bots versteckt im zugeklappten Bereich "Mitspieler & Bots", Zahl "Bot-AVG" eintippen,
+dazu ein Technik-Text über "modellierte Doppel-Trefferchance".
+
+Jetzt: direkt über dem Start-Knopf "🤖 Gegen einen Bot spielen" – Stärke antippen, fertig:
+  🐣 Anfänger (Ø 35) · 🍺 Hobby (Ø 45) · 🎯 Verein (Ø 55) · 💪 Stark (Ø 70) · 🔥 Sehr stark (Ø 85)
+  🪞 Wie ich – Bot mit deinem eigenen Average
+ - Darunter "Dabei:" mit allen Mitspielern und Bots, jeweils mit ✕ zum Entfernen.
+ - "Eigene Stärke einstellen": Schieberegler Ø 20–120 für Feinjustierung.
+ - Link "🏆 Lieber gegen echte Dart-Profis?" springt zu den Profi-Bots.
