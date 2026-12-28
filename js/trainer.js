@@ -177,6 +177,24 @@ function bars(m){
  <div class="tp-met-bar"><i style="width:${clamp(m.me/max*100,2,100)}%"></i><em style="left:${clamp(m.club/max*100,0,100)}%" title="Vereinsschnitt"></em>${m.top?`<u style="left:${clamp(m.top/max*100,0,100)}%" title="Top 20 %"></u>`:''}</div>
  <small>${esc(m.hint)} · Verein ${fmtVal(m,m.club)}${m.top?' · Top 20 % '+fmtVal(m,m.top):''}</small></div>`;
 }
+/* 0.76 Wurf-Heatmap: jedes Feld (Single/Double/Triple, Bull) eingefärbt nach Trefferanteil */
+function heatSvg(h){
+ const cells=h?.cells||{},total=Number(h?.darts)||0;if(total<30)return '';
+ const get=(b,m)=>Number(cells[b+':'+m])||0,max=Math.max(1,...Object.entries(cells).filter(([k])=>k!=='0:1').map(([k,v])=>k.endsWith(':1')&&!k.startsWith('25:')?v/2:+v));
+ const heat=v=>{if(!v)return '#161b22';const t=Math.sqrt(v/max);const st=[[22,40,60],[40,110,190],[70,190,120],[245,205,70],[230,70,50]];const x=t*(st.length-1),i=Math.min(st.length-2,Math.floor(x)),f=x-i,c=st[i].map((c0,k)=>Math.round(c0+(st[i+1][k]-c0)*f));return `rgb(${c})`;};
+ const seg=Math.PI*2/20,cx=110,cy=110,pt=(r,ang)=>[cx+r*Math.sin(ang),cy-r*Math.cos(ang)];
+ const arc=(i,r0,r1,fill,tip)=>{const a0=(i-.5)*seg,a1=(i+.5)*seg,[x0,y0]=pt(r1,a0),[x1,y1]=pt(r1,a1),[x2,y2]=pt(r0,a1),[x3,y3]=pt(r0,a0);return `<path d="M${x0},${y0}A${r1},${r1} 0 0 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 0 0 ${x3},${y3}Z" fill="${fill}" stroke="#0b0f14" stroke-width=".6"><title>${tip}</title></path>`;};
+ const pc=v=>(100*v/total).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+ let s='';
+ BOARD.forEach((n,i)=>{const S=get(n,1),D=get(n,2),T=get(n,3);
+  s+=arc(i,13,58,heat(S/2),`${n}: ${S}× Single (${pc(S)})`)+arc(i,58,66,heat(T),`T${n}: ${T}× (${pc(T)})`)+arc(i,66,92,heat(S/2),`${n}: ${S}× Single (${pc(S)})`)+arc(i,92,100,heat(D),`D${n}: ${D}× (${pc(D)})`);
+  const [tx,ty]=pt(110,i*seg);s+=`<text x="${tx}" y="${ty}" class="tp-bd-n">${n}</text>`;});
+ const ob=get(25,1),bb=get(25,2);
+ s+=`<circle cx="${cx}" cy="${cy}" r="13" fill="${heat(ob)}" stroke="#0b0f14" stroke-width=".6"><title>Single-Bull: ${ob}× (${pc(ob)})</title></circle><circle cx="${cx}" cy="${cy}" r="6" fill="${heat(bb)}" stroke="#0b0f14" stroke-width=".6"><title>Bullseye: ${bb}× (${pc(bb)})</title></circle>`;
+ const top=Object.entries(cells).filter(([k])=>k!=='0:1').sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>{const [b,m]=k.split(':').map(Number);return `<b>${b===25?(m===2?'Bull':'25'):(m===3?'T':m===2?'D':'')+b}</b> ${pc(v)}`;});
+ const miss=get(0,1);
+ return `<h3 class="tp-h">Wurf-Heatmap</h3><div class="tp-dbl tp-heat"><svg class="tp-board" viewBox="-12 -12 244 244" role="img" aria-label="Wurf-Heatmap">${s}</svg><div class="tp-dbl-leg"><p>Wohin deine Darts gehen – aus ${f0(total)} einzeln erfassten Darts (180 Tage).</p><div class="tp-heat-scale"><span>selten</span><i></i><span>oft</span></div><p>🔥 Am häufigsten: ${top.join(' · ')}</p><p>❌ Daneben (0): ${pc(miss)}</p></div></div>`;
+}
 function boardSvg(a){
  const R=[100,94,62,56],seg=Math.PI*2/20,cx=110,cy=110,pt=(r,ang)=>[cx+r*Math.sin(ang),cy-r*Math.cos(ang)];
  const byD=new Map(a.doubles.map(x=>[x.dbl,x]));
@@ -203,6 +221,7 @@ function tabAnalyse(a){
  <h3 class="tp-h">Doppel-Karte</h3>
  <div class="tp-dbl">${boardSvg(a)}<div class="tp-dbl-leg"><p>Checkout-Quote pro Aufnahme je Doppel im Vergleich zum Verein.</p><span><i style="background:#d9363e"></i>deutlich schwächer</span><span><i style="background:#c9b458"></i>Vereinsniveau</span><span><i style="background:#2e9d5b"></i>stärker</span><span><i style="background:#2a3140"></i>zu wenig Daten</span>
  ${a.weakDbl?`<p>🔴 Schwächstes Doppel: <b>${dblName(a.weakDbl.dbl)}</b> (${Math.round(a.weakDbl.raw*100)} %, Verein ${Math.round(a.weakDbl.club*100)} %)</p>`:''}${a.strongDbl?`<p>🟢 Lieblingsdoppel: <b>${dblName(a.strongDbl.dbl)}</b> (${Math.round(a.strongDbl.raw*100)} %)</p>`:''}</div></div>
+ ${heatSvg(data.heat)}
  <h3 class="tp-h">Alle Werte</h3>${a.metrics.filter(m=>m.k!=='dbl').map(bars).join('')}
  ${data.segments?`<p class="vm-rules">Treffer-Verteilung aus ${f0(data.segments.darts)} erfassten Scoring-Darts (Hauptfeld ${data.segments.main}): ${f1(data.segments.on)} % im Segment, ${f1(data.segments.triple)} % Triple, ${f1(data.segments.neighbour)} % Nachbarfelder.</p>`:''}
  <p class="vm-rules">Grundlage: alle erfassten Aufnahmen aus Vereinsspielen der letzten 180 Tage. Quoten gelten pro Aufnahme (bis zu drei Darts). Vereinsschnitt = Mittel aller Spieler mit mindestens 150 Aufnahmen.</p>`;

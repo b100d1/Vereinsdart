@@ -68,3 +68,15 @@ body.tr-playing #tr-target{font-family:var(--font-h)!important;color:#9be894;let
 .tr-keys button.k-miss{background:#1a1214!important;border-color:#5a2a30!important;color:#e9a0a6!important}
 .tr-keys button:disabled{opacity:.3}
 body.tr-playing #tr-arena>.tr-row:not(:first-child) button{border-radius:12px!important;background:#141a22!important;border:1px solid #2a3340!important}
+/* 0.76 Handicap */
+.tr-hc{margin:10px 0 4px;padding:12px 14px;border-radius:16px;background:rgba(98,211,91,.07);border:1px solid rgba(98,211,91,.25)}
+.tr-hc-toggle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;cursor:pointer}
+.tr-hc-toggle input{width:20px;height:20px;accent-color:#62d35b}
+.tr-hc-toggle small{flex-basis:100%;color:var(--muted,#9aa5ae);font-size:.78rem}
+#tr-hc-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tr-hc-chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 10px;border-radius:999px;background:#151b23;border:1px solid #2b3441;font-family:var(--font-h);font-size:1.05rem}
+.tr-hc-chip b{font-family:inherit;font-weight:600;font-size:.85rem;color:var(--muted,#9aa5ae)}
+.tr-hc-chip.less{border-color:rgba(245,197,66,.55);color:#ffd76a}
+.tr-hc-chip small{font-family:system-ui;font-size:.7rem;color:var(--muted,#9aa5ae)}
+.tr-hc-note{flex-basis:100%;margin:4px 0 0;font-size:.75rem;color:var(--muted,#9aa5ae)}
+.tr-hc-tag{font-style:normal;font-size:.68rem;padding:1px 6px;border-radius:999px;background:rgba(245,197,66,.18);color:#ffd76a;vertical-align:middle}

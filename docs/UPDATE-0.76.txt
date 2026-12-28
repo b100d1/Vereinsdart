@@ -1,0 +1,45 @@
+VereinsDart Pro 0.76 – acht neue Funktionen
+===========================================
+
+1. Board-Warteschlange (Turnier)
+   - Pro Board: welches Spiel läuft (mit Legstand) und wer die nächsten 3 sind.
+   - Persönlicher Hinweis: "Noch 2 Spiele vor dir" → "Du bist als Nächstes dran" → "Jetzt bist du dran – ab ans Board".
+   - Beim Vorrücken auf Platz 1: Vibration + Hinweis. Die bestehende Push-Nachricht beim Aufruf bleibt.
+
+2. Getränke per Sprachbefehl
+   - Großer Mikrofon-Knopf auf der Getränkeseite: "Ein Bier für Kim", "Zwei Cola für Lutz und mich",
+     "Ein Bier für Kim und ein Wasser für Rene". Tippen geht auch.
+   - Versteht Anzahl, Tippfehler/Spitznamen (Pils → Bier, Kurze → Kurzer, "mich" = man selbst).
+   - Gebucht wird erst nach Bestätigung, über dieselbe Server-Buchung wie die Tasten.
+
+3. Handicap-Spiele (Training, X01)
+   - Schalter "Handicap": der Stärkste startet voll, alle anderen mit weniger Punkten nach Average
+     (z. B. Ø 40 → 300, Ø 58 → 430, Ø 67 → 501). Gilt für jedes Leg. Anzeige "HC 300" im Spiel.
+
+4. Wurf-Heatmap (Profi-Trainer → Analyse)
+   - Dartscheibe mit allen Feldern (Single/Double/Triple/Bull) eingefärbt nach Trefferhäufigkeit,
+     dazu die 3 häufigsten Felder und der Anteil daneben.
+   - Braucht eine kleine Server-Ergänzung (siehe unten). Ohne sie bleibt die Heatmap einfach ausgeblendet.
+
+5. Saison-Rückblick als Video (Rangliste/Statistik → "Mein Saison-Rückblick")
+   - ca. 18 s Hochkant-Video: Spiele & Siege, Average, höchstes Finish, Siegesserie, Dauergegner, Elo-Platz.
+   - Wird komplett im Handy erstellt, Teilen per WhatsApp/Instagram oder speichern. Admins können es für jeden Spieler erstellen.
+
+6. Trainingspartner-Vorschlag (Training → Mitspieler & Bots)
+   - Erkennt aus den Vereinsspielen deine Baustelle (Abschluss/Scoring/ausgeglichen) und schlägt
+     3 Mitglieder mit ähnlichem Niveau und gleicher Baustelle vor – mit Übungstipp und "+ Mitspielen".
+
+7. Kasse mit Monatsabschluss (Getränke, nur Admin)
+   - Monat wählen: gebucht / bar bezahlt / PayPal / noch offen, Top-Getränke.
+   - Offene Deckel aller Mitglieder mit "💬 Erinnern" (freundlicher WhatsApp-Text) und CSV-Export für den Kassenwart.
+
+8. Mitglieder einladen + Einführungstour
+   - "➕ Mitglied einladen": QR-Code + persönlicher Link ("Daniel lädt dich ein …"), Teilen per WhatsApp.
+   - Wer über den Link kommt, bekommt eine 7-Schritte-Tour durch die Menüleiste und landet bei "Konto erstellen".
+   - Tour jederzeit erneut: Training → Weitere Übungen & Werkzeuge → "Einführungstour ansehen".
+
+Server-Ergänzung für die Heatmap (noch NICHT eingespielt, nur getestet):
+   - neue interne Funktion dart_rewards.segment_heat (für niemanden direkt aufrufbar)
+   - dart_trainer liefert zusätzlich "heat" (wie bisher nur für angemeldete Mitglieder, fremde Spieler nur für Admins)
+
+Startseite: keine neuen Animationen/Filter – Ebenen weiterhin 5, Layout-Verschiebung 0,009.
