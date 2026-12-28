@@ -99,11 +99,11 @@ function renderStrip(){
  const copy=hero.querySelector('.home-match-copy');if(!strip.isConnected&&copy)copy.after(strip);
  if(!member()){strip.hidden=true;stripKey='';return;}
  const id=me(),p=profile(id);if(!p){data();return;}
- const lv=window.dartRewards?.level?.(id)||0,pl=window.dartLeague?.place?.(id);
- const k=JSON.stringify([lv,pl,p.games,p.ovr]);if(k===stripKey)return;stripKey=k;
+ const pr=window.dartRewards?.progress?.(),lv=pr?.level||window.dartRewards?.level?.(id)||0,pl=window.dartLeague?.place?.(id);
+ const k=JSON.stringify([lv,pl,p.games,p.ovr,pr?.xp]);if(k===stripKey)return;stripKey=k;
  strip.hidden=false;
  strip.innerHTML=`<button type="button" class="hm-tile hm-ovr ${p.tier||'bronze'}" data-ds="card" aria-label="Meine Spielerkarte öffnen"><b>${p.ovr||'–'}</b><small>Karte</small></button>
- <div class="hm-tile"><small>Level</small><b>${lv||'–'}</b></div>
+ ${pr?`<button type="button" class="hm-tile hm-lv" data-ds="spind" aria-label="Level ${pr.level}: ${pr.into} von ${pr.need} XP, noch ${pr.left} XP bis Level ${pr.next}"><span class="hm-ring" style="--p:${Math.min(100,Math.round(pr.into/Math.max(1,pr.need)*100))}"><b>${pr.level}</b></span><em>noch <strong>${pr.left}</strong> XP</em></button>`:`<div class="hm-tile"><small>Level</small><b>${lv||'–'}</b></div>`}
  <div class="hm-tile hm-form"><small>Form</small>${spark(p.last)||'<b>–</b>'}<em>${p.avg10?'Ø '+f1(p.avg10.toFixed(1)):''}</em></div>
  <div class="hm-tile"><small>Liga</small><b>${pl?pl.place+'.':'–'}</b><em>${pl?esc(pl.league):''}</em></div>`;
 }
@@ -192,7 +192,7 @@ function wanted(){
 // ---------- Ereignisse ----------
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-ds]');if(!t)return;const a=t.dataset.ds;
- if(a==='card')openCard();else if(a==='close')closeCard();else if(a==='flip')t.classList.toggle('flipped');else if(a==='share')shareImage().catch(err=>console.warn('Karte:',err.message));
+ if(a==='card')openCard();else if(a==='spind')document.getElementById('homeAvatar')?.click();else if(a==='close')closeCard();else if(a==='flip')t.classList.toggle('flipped');else if(a==='share')shareImage().catch(err=>console.warn('Karte:',err.message));
 });
 box.addEventListener('change',e=>{if(e.target.matches('[data-ds="pick"]')){viewId=Number(e.target.value);renderBox();}});
 box.addEventListener('click',e=>{if(e.target===box)closeCard();});
