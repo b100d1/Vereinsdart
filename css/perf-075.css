@@ -59,3 +59,8 @@
 #view-home .home-live{border-color:rgba(255,80,90,.55)!important}
 /* Hover-/Tipp-Übergänge nur noch für Farbe, nicht für Bewegung (keine Ebenen beim Antippen während des Scrollens) */
 #view-home *{transition-property:color,background-color,border-color,opacity!important}
+
+/* 0.75j – Seitlich scrollbare Tabellen/Leisten: eigene Ebene behalten (flüssiges Wischen), aber den Rest der Seite
+   nicht mehr in eine riesige Zusatzebene zwingen. contain:paint ändert nichts am Aussehen (Container schneiden ohnehin ab). */
+.st-scroll,.club-scroll,.vm-scroll,.bm-rank,.bm-tabs,.dg-compare,.gp-table-wrap,.month-report-out,.ar-chips,#phone-score-players,.rw-tabs{contain:paint}
+#view-stats *,#view-stats *::before,#view-stats *::after,#view-club *,#view-club *::before,#view-club *::after{will-change:auto!important}
