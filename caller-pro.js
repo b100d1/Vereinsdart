@@ -126,6 +126,39 @@ const Caller={
  reload:loadManifest,preload
 };
 window.dartCaller=Caller;
+/* 0.76b: Alle übrigen Ansagen der App (Training, Kamera-Einzeldarts, Bermuda, Ein-/Ausschalten) laufen über das
+   TV-Caller-Paket statt über die Roboter-Stimme des Handys. Nur wer "📱 Handy-Stimme" wählt, hört weiter die Gerätestimme. */
+const WORDS={hundertachtzig:180,hundertvierzig:140,hundert:100};
+function nameIn(txt){if(!manifest?.names)return null;const n=norm(txt);let best=null;for(const [k,v] of Object.entries(manifest.names)){if(manifest.files[v]&&(n===k||n.startsWith(k+' ')||n.endsWith(' '+k)||n.includes(' '+k+' ')||n.startsWith(k+','))){if(!best||k.length>best[0].length)best=[k,v];}}return best?best[1]:null;}
+const has=k=>!!manifest?.files?.[k];
+function num(n){n=Math.round(n);return n>=0&&n<=180&&has('n'+n)?'n'+n:null;}
+function mapText(text){
+ const keys=[],out=k=>{if(k&&(k==='~'||has(k)))keys.push(k);};
+ for(let part of String(text||'').split(/(?<=[.!?])\s+/)){part=part.trim().replace(/^Korrektur:\s*/i,'');if(!part)continue;const low=part.toLowerCase();let m;
+  if(/caller eingeschaltet|ansage ist eingeschaltet|eingeschaltet/.test(low)){out(has('w_letsplay')?'w_letsplay':'game_on');continue;}
+  if((m=/^(single|double|doppel|triple|treble)\s+(\d{1,2})\.?$/i.exec(part))){const w=/^s/i.test(m[1])?'w_single':/^t/i.test(m[1])?'w_treble':'w_double';out(w);out(num(+m[2]));continue;}
+  if(/^bullseye|^bull\b/i.test(part)){out(has('w_bull')?'w_bull':'n50');continue;}
+  if(/^single bull/i.test(part)){out('n25');continue;}
+  if(/^fehlwurf/i.test(low)){out(has('w_miss')?'w_miss':'n0');continue;}
+  if(/^kein score|^überworfen/.test(low)){out('n0');continue;}
+  if((m=/^(leg|spiel) gewonnen:\s*(.+?)\.?$/i.exec(part))){out(m[1].toLowerCase()==='leg'?(has('game_shot_leg')?'game_shot_leg':'game_shot'):'game_shot_match');out(nameIn(m[2]));continue;}
+  if((m=/^(.+?) gewinnt!?$/i.exec(part))){out('game_shot_match');out(nameIn(m[1]));continue;}
+  if((m=/^(.+?),\s*noch\s+(\d+)\.?$/i.exec(part))){out('~');out(nameIn(m[1]));const r=+m[2];if(has('r'+r))out('r'+r);else{out('you_require');out(num(r));}continue;}
+  if((m=/^(.+?),\s*nächstes ziel\s+(.+?)\.?$/i.exec(part))){out(nameIn(m[1]));const t=m[2];const d=/^doppel\s+(\d+)/i.exec(t);if(/bull/i.test(t))out(has('w_bull')?'w_bull':'n50');else if(d){out('w_double');out(num(+d[1]));}else out(num(parseInt(t,10)));continue;}
+  if((m=/^halbiert!?\s*(.*)$/i.exec(part))){out(nameIn(m[1]));out('n0');continue;}
+  if((m=/^(.+?),\s*(\d+)\s*punkte?\.?$/i.exec(part))){out(nameIn(m[1]));out(num(+m[2]));continue;}
+  const w=WORDS[low.replace(/[^a-zäöü]/g,'')];if(w){out(num(w));continue;}
+  if((m=/^(\d{1,3})[.!]?$/.exec(part))){out(num(+m[1]));continue;}
+  const nk=nameIn(part.replace(/[.!?,]+$/,''));if(nk)out(nk);
+ }
+ while(keys[0]==='~')keys.shift();return keys;}
+Caller.mapText=mapText;
+if('speechSynthesis' in window){const synth=window.speechSynthesis,real=synth.speak.bind(synth);
+ synth.speak=function(u){
+  if(voice()!=='tv'||!Caller.available||!audio())return real(u);
+  try{const keys=mapText(u&&u.text);if(keys.length){const big=keys.includes('n180')?{key:'crowd_180',level:.75,delay:.15,sec:4}:keys.includes('game_shot_match')?{key:'crowd_match',level:.75,delay:.4,sec:5}:null;play(keys,big);}}catch(_){}
+  /* bewusst keine Roboter-Stimme mehr, wenn der TV-Caller aktiv ist */
+ };}
 
 // Match-Start: „Peter, to throw first. Game on!“
 if(typeof window.openLiveScorer==='function'){const old=window.openLiveScorer;window.openLiveScorer=async function(id){const r=await old.apply(this,arguments);try{const m=typeof activeMatch!=='undefined'?activeMatch:null;
