@@ -39,7 +39,7 @@ function render(){
 box.addEventListener('input',e=>{if(e.target.id!=='bar-q')return;q=e.target.value.trim().toLowerCase();const pos=e.target.selectionStart;render();const i=$('bar-q');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}});
 box.addEventListener('click',e=>{const b=e.target.closest('[data-bar-book]');if(!b||b.disabled)return;
  const r=rows().find(x=>x.id===b.dataset.barBook);if(!r)return;r.sel.value=b.dataset.v;b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),500);try{navigator.vibrate?.(15)}catch(_){}r.btn.click();});
-window.dpBarToast=function(t){const el=document.createElement('div');el.className='bar-toast';el.innerHTML=`<span>🍻</span>${esc(t)}`;document.body.append(el);requestAnimationFrame(()=>el.classList.add('in'));setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.remove(),400);},3200);};
+window.dpBarToast=function(t,icon='🍻'){const el=document.createElement('div');el.className='bar-toast';el.innerHTML=`<span>${esc(icon)}</span>${esc(t)}`;document.body.append(el);requestAnimationFrame(()=>el.classList.add('in'));setTimeout(()=>{el.classList.remove('in');setTimeout(()=>el.remove(),400);},3200);};
 new MutationObserver(render).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']});
 render();
 })();

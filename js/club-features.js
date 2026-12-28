@@ -139,5 +139,7 @@ const oldSync=window.syncMatchToSupabase;window.syncMatchToSupabase=async functi
 const oldUndo=window.undoLastThrow;window.undoLastThrow=async function(){if(window.dartSubmitting)return;window.dartCorrection=true;window.dartSubmitting=true;try{return await oldUndo();}finally{window.dartCorrection=false;window.dartSubmitting=false;}};
 const oldBuild=window.buildDynamicTournament;window.buildDynamicTournament=async function(){const before=tournamentMatches.map(m=>m.id).join('|'),lobby=preparedLobby;await oldBuild();if(lobby&&tournamentMatches.length&&tournamentMatches.map(m=>m.id).join('|')!==before){try{await call('lobby_started',{id:lobby});preparedLobby=null;await load();}catch(e){alert('Spielplan erstellt; Anmeldung konnte noch nicht als gestartet markiert werden: '+e.message);}}};
 setInterval(()=>{if(!document.hidden){renderNext();renderTV();if(isMember)load();if(activeMatch)audit();}},10000);
+/* 0.76: für Sprachbuchung – gleiche Server-Buchung wie die Tasten */
+window.dpClub={drinks:()=>state.drinks.filter(d=>d.active),money,book:async(playerId,drinkId)=>{const r=await call('book_drink',{player_id:playerId,drink_id:drinkId});return r;},refresh:()=>fetchBarTransactionsFromDb()};
 render();
 })();
