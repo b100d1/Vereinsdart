@@ -1,0 +1,7 @@
+VereinsDart Pro 0.75j – Statistik- und Vereinsseite flüssiger
+
+Seitlich scrollbare Tabellen brauchen je eine eigene Grafikebene (für flüssiges Wischen) – das bleibt so.
+Problem war: Sie zwangen den kompletten Rest der Seite in eine riesige Zusatzebene (Statistik: 390 x 5427 px).
+Lösung: contain:paint an allen seitlich scrollbaren Tabellen/Leisten der App.
+Statistik: Ebenenfläche 6,26 -> 3,83 Mio. px (nur noch Seite + 2 Tabellen + Navigation).
+Aussehen unverändert, Tabellen weiterhin seitlich wischbar. Keine Datenbank-Änderung.
