@@ -13,3 +13,6 @@ TV:    vereinsdartpro.netlify.app/?tv=1 → "📺 Spiel hier ansehen" → Code e
  - Caller spricht am TV, das Handy bleibt dann still.
  - Beenden: am Handy "📺 TV verbunden" → Stream beenden, oder am TV "✕ Beenden".
 Keine Datenbank-Änderung (Supabase Realtime Broadcast).
+ - Vollbild am TV: nur noch die Boards (Kopfzeile, Knöpfe, Kamera-Feld und Status verschwinden).
+   Beenden: Esc/Zurück-Taste oder oben mittig "✕ Vollbild beenden". Klappt auch auf TV-Browsern
+   ohne echte Vollbild-Funktion.

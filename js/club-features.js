@@ -23,7 +23,12 @@ $('club-month').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',
 {const parts=new Intl.DateTimeFormat('en',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit'}).formatToParts(new Date());$('club-month').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;}
 tv.innerHTML='<div class="club-tv-head"><h2>DARTPRO · LIVE</h2><div class="tv-controls"><label>Anzeige <select id="club-tv-selection"><option value="all">Alle Boards</option></select></label><button class="btn-sm btn-primary" id="club-fullscreen">Vollbild</button></div></div><p id="club-tv-status"></p><div id="club-tv-boards"></div>';
 $('club-tv-selection').onchange=()=>renderTV();
-$('club-fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else tv.requestFullscreen?.().catch(()=>{});};
+/* 0.76g: Vollbild = nur noch die Boards (Kopfzeile, Knöpfe, Kamera, Status ausgeblendet). Klappt auch auf TV-Browsern ohne Fullscreen-API. */
+const tvFull=on=>{tv.classList.toggle('tv-full',on);document.body.classList.toggle('tv-full-on',on);};
+const tvExit=document.createElement('button');tvExit.type='button';tvExit.className='tv-full-exit';tvExit.textContent='✕ Vollbild beenden';tvExit.onclick=()=>{tvFull(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});};tv.append(tvExit);
+$('club-fullscreen').onclick=()=>{if(tv.classList.contains('tv-full')){tvExit.onclick();return;}tvFull(true);tv.requestFullscreen?.().catch(()=>{});};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv.classList.contains('tv-full'))tvFull(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tv.classList.contains('tv-full'))tvExit.onclick();});
 const history=section('club-history','<details><summary>Würfe und Korrekturen</summary><p class="club-note">Verlauf für beteiligte Spieler und Admins. Korrekturen bleiben nachvollziehbar.</p><div id="club-audit"></div></details>', $('liveScorerOverlay'));
 async function load(){if(state.loading||!isMember)return;state.loading=true;const epoch=window.dartAuth?.epoch;try{const values=await Promise.all(['dart_club_lobbies','dart_club_entries','dart_club_drinks','dart_club_seasons','dart_club_results'].map(all));if(epoch!==window.dartAuth?.epoch||!isMember)return;[state.lobbies,state.entries,state.drinks,state.seasons,state.results]=values;state.loaded=true;render();renderBarInterface();}catch(e){say('Vereinsdaten konnten nicht geladen werden: '+e.message,true);}finally{state.loading=false;}}
 function render(){

@@ -162,3 +162,11 @@
 #tv-cast .tv-cast-pad button{font:800 2.4vw/1 system-ui,sans-serif!important;padding:2vh 0!important;min-height:0!important}
 #tv-cast .tv-cast-in{border:4px solid #2f9a3c!important;border-radius:2vw!important}
 .tv-cast-chip{position:fixed;right:1.2vw;bottom:1.2vh;z-index:4100;appearance:none;border:1px solid #2f9a3c;background:rgba(10,16,12,.92);color:#9be894;font:700 max(12px,.95vw) system-ui,sans-serif;padding:.6vw 1.2vw;border-radius:999px;cursor:pointer}
+/* 0.76g Vollbild nur Boards */
+#view-tv.tv-full .club-tv-head,#view-tv.tv-full .phone-tv-control,#view-tv.tv-full #club-tv-status{display:none!important}
+#view-tv.tv-full{padding:1.5vh 1.5vw!important;margin:0!important;min-height:100vh;box-sizing:border-box}
+body.tv-full-on .app-header,body.tv-full-on header.app-header,body.tv-full-on .bottom-nav,body.tv-full-on nav.top-nav,body.tv-full-on .install-banner,body.tv-full-on #pwa-install{display:none!important}
+.tv-full-exit{display:none}
+#view-tv.tv-full .tv-full-exit{display:block;position:fixed;top:1vh;right:1vw;z-index:3000;appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(10,14,18,.6);color:rgba(255,255,255,.45);font:600 max(11px,.8vw) system-ui,sans-serif;padding:.4vw .9vw;border-radius:999px;cursor:pointer}
+#view-tv.tv-full .tv-full-exit:hover,#view-tv.tv-full .tv-full-exit:focus{color:#fff;background:#1d2630}
+#view-tv.tv-full .tv-full-exit{right:auto;left:50%;transform:translateX(-50%);top:.6vh}
