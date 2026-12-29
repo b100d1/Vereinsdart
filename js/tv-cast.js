@@ -109,6 +109,7 @@ function tvStart(code){const c=client();if(!c){alert('Keine Verbindung zum Serve
  ch.on('broadcast',{event:'hello'},()=>{T.seen=Date.now();status();})
    .on('broadcast',{event:'state'},({payload:d})=>{T.seen=Date.now();T.data=d;render();})
    .on('broadcast',{event:'say'},({payload:x})=>{T.seen=Date.now();play(x);})
+   .on('broadcast',{event:'drawshow'},()=>{T.seen=Date.now();setTimeout(()=>window.dpDrawShow?.play(),300);})
    .on('broadcast',{event:'bye'},()=>{T.seen=0;T.data=null;leaveArcade();render();})
    .subscribe(st=>{if(st==='SUBSCRIBED')status();});
  $('tv-cast-btn').textContent='✕ Beenden';document.body.classList.add('dp-cast-tv');render();}

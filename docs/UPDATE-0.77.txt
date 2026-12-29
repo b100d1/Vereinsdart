@@ -1,0 +1,31 @@
+VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
+=========================================================
+1  🎤 Punkte per Sprache (js/voice-score.js)
+   Turnier-Scorer, Training, Bot-Spiel, Einzeltraining, Bermuda: Knopf „Ansagen“.
+   „hundertvierzig“ = ganze Aufnahme · „Triple 20, 5, Double 16“ = Einzelpfeile · „Bull“, „Fehlwurf“, „no score“.
+   Vorschau 1,4 s mit ✕ zum Verwerfen. Optional „Mikro bleibt an“.
+
+3  💀 Killer (training-core.js, training.js)
+   Neuer Trainingsmodus ab 2 Spielern (Mitglieder, Gäste, Bots): eigene Zahl, 3 Leben.
+   Eigenes Doppel = Killer; als Killer kostet jedes Gegner-Doppel ein Leben; eigenes Doppel als Killer = Eigentor.
+   Läuft mit Spracheingabe, Caller und „Spiel streamen“ auf den TV.
+
+4  🏟️ Liga-Spieltag (js/league-day.js, js/pdf-mini.js)
+   Startseite → „Liga-Spieltag“. 4 gegen 4, drei Spielpläne (8E+2D, 4E+2D, 16E+4D), Best of 1/3/5.
+   Legs per +/–, 180er/Highfinish, Einzel direkt mit dem Scorer (Ergebnis wird automatisch eingetragen).
+   Spielbericht als PDF (teilen/speichern) und Ergebnis als Text. Gespeichert auf dem Gerät.
+
+7  🔥 Trainings-Serie (js/streak.js + Datenbank)
+   Tage mit Darts in der App (Training, Turnier, Arcade). Bis zu 3 Ruhetage am Stück erlaubt.
+   Karte auf der Startseite mit Vereins-Serien; am 3. Ruhetag um 18:07 Uhr Push „Serie in Gefahr“.
+
+9  🏆 Rekord-Jagd (Datenbank + Push-Funktion)
+   Wer den Vereinsrekord (höchste Aufnahme, höchstes Finish, bester Average) verliert, bekommt eine Push-Meldung.
+
+11 🎰 Auslosungs-Show (js/draw-show.js)
+   Nach einer neuen Auslosung zieht der TV die Spieler wie aus der Lostrommel auf die Boards (mit Caller-Namen)
+   und zeigt die ersten Partien. Am Handy im Turnierplan: „🎰 Auslosung am TV zeigen“. TV-Knopf „🎰 Auslosung“.
+
+Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
+   neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
+   Zeitplan dartpro-streak-reminder, Push-Arten „streak“ und „record“.

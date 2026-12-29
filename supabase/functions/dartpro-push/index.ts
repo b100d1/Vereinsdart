@@ -1,4 +1,4 @@
-// DartPro Push: Web-Push-Meldungen (Wochen-Report, Getränke, Spielaufrufe, Zahlungsmeldungen, Schulden-Erinnerung, Vereinsabende, Geburtstage, Arcade-Thron, Admin-Test) und nächtliches Backup.
+// DartPro Push: Web-Push-Meldungen (Wochen-Report, Getränke, Spielaufrufe, Zahlungsmeldungen, Schulden-Erinnerung, Vereinsabende, Geburtstage, Arcade-Thron, Trainings-Serie, Vereinsrekorde, Admin-Test) und nächtliches Backup.
 // Schlüssel und Geheimnis liegen im Supabase-Vault; die VAPID-Schlüssel erzeugt die Funktion beim ersten Start selbst.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
@@ -317,6 +317,37 @@ Deno.serve(async (req) => {
     const { data: subs } = await db.from('dartpro_push_subscriptions').select('endpoint,p256dh,auth,user_id').eq('user_id', user);
     const sent = await deliver(subs || [], { title: '👑 Vom Thron gestoßen! (Probe)', body: 'So sieht es aus, wenn dich jemand bei ☄️ Meteorhagel vom 1. Platz stößt. Antippen öffnet die Revanche.', tag: 'arcade:probe:' + Date.now(), url: '/#arcade-revanche=meteor' }, 3600);
     return json(200, { geraete: (subs || []).length, gesendet: sent });
+  }
+
+  // 0.77: Trainings-Serie in Gefahr (täglich per Zeitplan, an Spieler mit ihrem letzten Ruhetag)
+  if (body.kind === 'streak') {
+    if (!fromDb) return json(403, { error: 'Nicht erlaubt' });
+    const { data, error } = await db.rpc('dartpro_push_streak');
+    if (error) return json(500, { error: error.message });
+    const rows = (data || []) as Array<{ user_id: string; player_id: number; days: number }>;
+    if (body.dry) return json(200, { empfaenger: rows.length, tage: rows.map((r) => r.days) });
+    const day = berlinDay(new Date());
+    let sent = 0;
+    for (const r of rows) {
+      if (!(await claim(`streak:${day}:${r.user_id}`))) continue;
+      sent += await deliver(await subsForUsers([r.user_id], 'games'), { title: '🔥 Deine Serie ist in Gefahr!', body: `${r.days} Trainingstage in Serie – heute ist der letzte Tag: Wirf ein paar Darts (Training, Turnier oder Arcade), sonst ist die Serie weg.`, tag: 'streak', url: '/#serie' }, 6 * 3600);
+    }
+    return json(200, { gesendet: sent });
+  }
+
+  // 0.77: Rekord-Jagd – vom Datenbank-Trigger, wenn jemand einen Vereinsrekord bricht
+  if (body.kind === 'record') {
+    if (!fromDb) return json(403, { error: 'Nicht erlaubt' });
+    const cats: Record<string, string> = { visit: 'höchste Aufnahme', checkout: 'höchstes Finish', avg: 'bester Average' };
+    const cat = String(body.cat || '');
+    const value = Number(body.value), player = Number(body.player), loser = Number(body.loser);
+    if (!cats[cat] || !Number.isFinite(value) || !Number.isFinite(player) || !Number.isFinite(loser) || player === loser) return json(400, { error: 'Ungültig' });
+    if (!(await claim(`record:${cat}:${value}:${player}:${loser}`))) return json(409, { error: 'Bereits gesendet' });
+    const { data: ps } = await db.from('players').select('id,name').eq('id', player).maybeSingle();
+    const who = ps?.name || 'Jemand';
+    const shown = cat === 'avg' ? value.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : String(value);
+    const sent = await send([loser], 'games', { title: '🏆 Vereinsrekord geknackt!', body: `${who} hat deinen Vereinsrekord geknackt: ${cats[cat]} ${shown}. Holst du ihn dir zurück?`, tag: 'record:' + cat, url: '/#rekorde' });
+    return json(200, { sent });
   }
 
   if (body.kind === 'game') {
