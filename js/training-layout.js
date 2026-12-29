@@ -11,6 +11,7 @@ const settingsBox=setup.querySelector('.settings-box'),modes=$('tr-modes'),x01=$
 const note=settingsBox&&[...settingsBox.querySelectorAll('.tr-note')][0];
 if(settingsBox&&modes&&x01&&go){
   const start=document.createElement('div');start.className='tr-start';start.append(x01);if($('tr-co'))start.append($('tr-co'));start.append(go);
+  const pick=$('tr-botpick');if(pick)start.insertBefore(pick,go);
   modes.after(start);
   const rulesSub=sub('📖 Regeln des Modus');rulesSub.b.append(rules);start.after(rulesSub.d);
   const crew=sub('👥 Mitspieler & Bots','tr-crew');
@@ -18,7 +19,10 @@ if(settingsBox&&modes&&x01&&go){
   crew.b.append(settingsBox);settingsBox.style.background='none';settingsBox.style.border='0';settingsBox.style.padding='0';
   rulesSub.d.after(crew.d);
   const roster=$('tr-roster');
-  const label=()=>{const names=[...roster.querySelectorAll('.tr-person span')].map(x=>x.textContent.replace(/^[^\wÄÖÜäöü]+/,'').trim()).filter(Boolean);crew.s.textContent=`👥 Mitspieler & Bots · ${names.length?names.join(', '):'nur du'}`;};
+  /* 0.76e: Mitspieler/Gäste/Bots wählt man jetzt oben in "Wer spielt mit?" – hier bleiben Handicap & Partner-Vorschlag */
+  [$('tr-member'),$('tr-guest')].forEach(x=>{const r=x?.closest('.tr-row');if(r)r.hidden=true;});roster.hidden=true;
+  [...settingsBox.children].filter(c=>c.tagName==='P'&&!c.id).forEach(c=>c.hidden=true);if($('tr-members-status'))$('tr-members-status').hidden=true;
+  const label=()=>{crew.s.textContent='⚖️ Handicap & Trainingspartner';};
   new MutationObserver(label).observe(roster,{childList:true,subtree:true,characterData:true});label();
   /* weitere Werkzeuge */
   const tools=sub('🛠 Weitere Übungen & Werkzeuge','tr-tools');

@@ -1,0 +1,10 @@
+VereinsDart Pro 0.76e – "Wer spielt mit?" im Training
+=====================================================
+Mitglieder, Gäste und Bots wählt man jetzt an EINER Stelle direkt über dem Start-Knopf:
+ - Oben "Dabei:" – alle Mitspieler als Chips (👤 Mitglied, ✍️ Gast, 🤖 Bot), jeweils mit ✕ zum Entfernen
+ - Reiter 👤 Mitglieder: Namenskacheln antippen = dabei (grüner Haken), nochmal = raus;
+   "Alle Mitglieder dazu"; bei mehr als 12 Mitgliedern Suchfeld
+ - Reiter ✍️ Gast: Namen eintippen, "Dazu" (oder Enter)
+ - Reiter 🤖 Bot: Stärke-Kacheln (Anfänger bis Sehr stark, "Wie ich"), eigene Stärke, Profi-Bots
+Die alten Zeilen (Auswahlliste, Gastname, Entfernen-Liste) sind weg.
+Der zugeklappte Bereich heißt jetzt "⚖️ Handicap & Trainingspartner".

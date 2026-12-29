@@ -571,11 +571,14 @@ function broadcast(){if(S.cast?.ready&&snapshot())S.cast.ch.send({type:'broadcas
 function startCast(){
  const c=client();if(!c){alert('TV-Übertragung ist gerade nicht verfügbar.');return;}
  if(S.cast){showCast();return;}
+ castSilent(true);showCast();
+}
+function castSilent(show){const c=client();if(!c)return null;if(S.cast)return S.cast.code;
  const code=makeCode(),ch=c.channel('dartpro-arcade-'+code,{config:{broadcast:{ack:false,self:false}}});
  S.cast={code,ch,ready:false};
- ch.on('broadcast',{event:'hello'},()=>broadcast()).subscribe(st=>{S.cast.ready=st==='SUBSCRIBED';if(S.cast.ready)broadcast();showCast();});
+ ch.on('broadcast',{event:'hello'},()=>broadcast()).subscribe(st=>{S.cast.ready=st==='SUBSCRIBED';if(S.cast.ready)broadcast();if(show&&S.screen.includes('ar-code'))showCast();});
  setInterval(()=>{if(S.cast?.ready)broadcast();},4000);
- showCast();
+ return code;
 }
 function showCast(){
  const c=S.cast;if(!c)return;
@@ -622,7 +625,7 @@ root.addEventListener('click',e=>{
  if(a==='pick'){if(S.tv)return;pickScreen();return;}
  if(a==='rules'&&S.state){showScreen(`<div class="ar-card"><h2>${A.GAMES[S.game].icon} Regeln</h2><p class="ar-rules">${esc(A.GAMES[S.game].text)}</p><button type="button" class="ar-primary" data-ar="closescreen">Weiter</button></div>`);return;}
  if(a==='restart'&&S.game&&!S.tv){if(S.state&&!S.state.done&&S.inputs.length&&!confirm(S.challenge?'Neu starten? Ein abgebrochener Versuch zählt nicht.':'Neu starten?'))return;if(S.versus){alert('Im Online-Duell gibt es keinen Neustart – die Partie zählt so, wie sie ist.');return;}if(S.challenge)start(S.game,S.names,S.seed,{challenge:true});else start(S.game,S.names);return;}
- if(a==='tv'){if(S.tv)return;startCast();return;}
+ if(a==='tv'){if(S.tv)return;$('ar-menu').hidden=true;if(window.dpCast)window.dpCast.open();else startCast();return;}
  if(a==='add'){const ol=$('ar-names');if(ol.children.length>=6)return;const li=document.createElement('li');li.innerHTML=`<input value="Spieler ${ol.children.length+1}" maxlength="24" aria-label="Spieler"><button type="button" class="ar-x" data-ar="del" aria-label="Spieler entfernen">✕</button>`;ol.append(li);li.querySelector('input').select();return;}
  if(a==='del'){const ol=$('ar-names');if(ol.children.length>1)b.closest('li').remove();return;}
  if(a==='go'){const names=readNames(),[lo,hi]=A.GAMES[b.dataset.game].players||[1,6];if(names.length<lo||names.length>hi){alert(lo===hi?'Dieses Spiel ist für genau '+lo+' Spieler.':'Dieses Spiel braucht '+lo+' bis '+hi+' Spieler.');return;}store.set('names',names);start(b.dataset.game,names);return;}
@@ -652,7 +655,7 @@ function tvControl(){
 }
 trainingTiles();tvControl();setTimeout(()=>{trainingTiles();tvControl();},1500);
 if(/^#arcade-tv=([A-Za-z0-9]{6})$/.test(location.hash))setTimeout(()=>joinTv(location.hash.slice(11)),800);
-window.dartArcade={open:openPicker,show:open,client,makeCode,root,start,joinTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
+window.dartArcade={open:openPicker,show:open,client,makeCode,root,start,joinTv,castSilent,close,leaveTv,state:S,hooks,showScreen,closeScreen,pick:()=>{if(!S.tv)pickScreen();},
  resultText:(game,p,s)=>UI[game]?.result?UI[game].result(p,s):p.score+' Punkte',
  note(t){S.lbNote=t;const el=$('ar-lb-note');if(el)el.textContent=t;}};
 })();
