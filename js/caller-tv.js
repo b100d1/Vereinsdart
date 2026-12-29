@@ -11,9 +11,9 @@ function label(){if(!btn)return;btn.textContent=on()?'🔊 Caller an':'🔇 Call
 function mount(){const bar=$('view-tv')?.querySelector('.tv-controls');if(!bar||btn?.isConnected)return;btn=document.createElement('button');btn.type='button';btn.className='btn-sm btn-secondary';btn.id='tv-caller-btn';
  btn.onclick=()=>{try{localStorage.setItem(KEY,on()?'0':'1');}catch(_){}label();if(on())window.dartCaller?.say(['w_letsplay']);};bar.append(btn);label();}
 function scan(){
- mount();const C=window.dartCaller;if(typeof tournamentMatches==='undefined'||!Array.isArray(tournamentMatches))return;
+ mount();const C=window.dartCaller;const TM=window.dpCastTour?window.dpCastTour.matches:(typeof tournamentMatches!=='undefined'?tournamentMatches:null);if(!Array.isArray(TM))return;const src=window.dpCastTour?'cast':'db';if(src!==window.__dpCallerSrc){window.__dpCallerSrc=src;seeded=false;}
  const fresh=[];
- for(const m of tournamentMatches){const v=m.live_visit;if(!v||v.kind!=='completed')continue;const k=m.id+'#'+v.revision+'#'+v.at;if(seen.has(k))continue;seen.add(k);if(seeded)fresh.push([m,v]);}
+ for(const m of TM){const v=m.live_visit;if(!v||v.kind!=='completed')continue;const k=m.id+'#'+v.revision+'#'+v.at;if(seen.has(k))continue;seen.add(k);if(seeded)fresh.push([m,v]);}
  seeded=true;if(seen.size>2000){const keep=[...seen].slice(-500);seen.clear();keep.forEach(k=>seen.add(k));}
  if(!fresh.length||!visible()||!on()||!C?.available)return;
  /* bei mehreren Boards gleichzeitig: nur die neueste Aufnahme ansagen, damit nichts durcheinander spricht */

@@ -149,3 +149,16 @@
 #view-tv.tv-casting .tv-cast{position:fixed;inset:0;z-index:4000;background:#07090c;overflow:auto;padding:4vh 3vw;box-sizing:border-box}
 .tv-cast-x{all:unset;position:absolute;top:1.5vh;right:1.5vw;z-index:1;cursor:pointer;font:700 max(12px,1vw) system-ui,sans-serif;color:#8b96a0;border:1px solid #2b3441;border-radius:999px;padding:.5vw 1.1vw;background:#0f141a}
 .tv-cast-pair,.tv-cast-game{min-height:90vh}
+/* 0.76g Streamen: Code am Handy, Eingabe am TV */
+.dp-cast-k{margin:4px 0 0;text-align:center;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#9be894!important}
+.dp-cast-big{display:flex;justify-content:center;gap:8px;margin:6px 0 14px}.dp-cast-big span{display:grid;place-items:center;width:58px;height:74px;border-radius:14px;background:#0b1015;border:2px solid #2f9a3c;font:800 2.6rem/1 ui-monospace,monospace;color:#fff}
+.dp-cast-wait{margin:0;text-align:center;color:#9be894!important;font-weight:700}
+.tv-cast-in{display:block;margin:0 auto;width:min(46vw,520px);text-align:center;font:800 7vw/1 ui-monospace,monospace;letter-spacing:.35em;padding:2vh 0 2vh .35em;border-radius:2vw;border:4px solid #2f9a3c;background:#0b1015;color:#fff}
+.tv-cast-in:focus{outline:4px solid #f5c542;outline-offset:4px}
+.tv-cast-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;width:min(36vw,420px);margin:1vh auto 0}
+.tv-cast-pad button{all:unset;box-sizing:border-box;text-align:center;padding:1.6vh 0;border-radius:1.2vw;background:#151c25;border:2px solid #2b3441;color:#fff;font:800 2.6vw/1 system-ui,sans-serif;cursor:pointer}
+.tv-cast-pad button:focus,.tv-cast-pad button:hover{border-color:#f5c542;background:#1f2833}
+.tv-cast-pad button[data-k="OK"]{background:#2f9a3c;border-color:#62d35b}
+#tv-cast .tv-cast-pad button{font:800 2.4vw/1 system-ui,sans-serif!important;padding:2vh 0!important;min-height:0!important}
+#tv-cast .tv-cast-in{border:4px solid #2f9a3c!important;border-radius:2vw!important}
+.tv-cast-chip{position:fixed;right:1.2vw;bottom:1.2vh;z-index:4100;appearance:none;border:1px solid #2f9a3c;background:rgba(10,16,12,.92);color:#9be894;font:700 max(12px,.95vw) system-ui,sans-serif;padding:.6vw 1.2vw;border-radius:999px;cursor:pointer}

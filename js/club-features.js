@@ -82,18 +82,18 @@ window.dartTVHits=function(hits,count,total){
 };
 function hitLabel(h){return h.base===0?'MISS':h.base===25?(h.mult===2?'BULLSEYE':'BULL'):['','S','D','T'][h.mult]+h.base;}
 function dartTiles(hits,count,total,completed=false){const valid=dartTVHits(hits,count,total);return `<div class="tv-darts">${[0,1,2].map(i=>`<div class="tv-dart ${i<count?'thrown':''}"><small>DART ${i+1}</small><b>${valid[i]?hitLabel(valid[i]):i<count?'✓':'–'}</b><span>${valid[i]?valid[i].value+' Punkte':i<count?'erfasst':completed?'nicht benötigt':'offen'}</span></div>`).join('')}</div>`;}
-function renderTV(){
- const boards=Array.from({length:dartTournamentCore.boardCount(tournamentMatches)},(_,index)=>index+1),now=Date.now(),age=now-(window.dartTVSyncAt||0);
- $('club-tv-status').textContent=!navigator.onLine?'Offline · letzter bekannter Spielstand':window.dartTVSyncError||age>15000?'Verbindung wird geprüft · Spielstände können verzögert sein':'Live verbunden · Stand '+new Date(window.dartTVSyncAt).toLocaleTimeString('de-DE');
- for(const m of tournamentMatches){const v=m.live_visit;if(v?.kind==='completed'&&v.revision===m.revision)tvLast.set(m.id,v);else if(tvLast.has(m.id)&&tvLast.get(m.id).revision!==m.revision)tvLast.delete(m.id);}
- for(const id of tvLast.keys())if(!tournamentMatches.some(m=>m.id===id))tvLast.delete(id);
+function renderTV(){const CT=window.dpCastTour,TM=CT?CT.matches:tournamentMatches;
+ const boards=Array.from({length:(CT?CT.boards:dartTournamentCore.boardCount(TM))},(_,index)=>index+1),now=Date.now(),age=now-(window.dartTVSyncAt||0);
+ $('club-tv-status').textContent=CT?'📡 Live vom Handy gestreamt · Stand '+new Date(CT.at).toLocaleTimeString('de-DE'):!navigator.onLine?'Offline · letzter bekannter Spielstand':window.dartTVSyncError||age>15000?'Verbindung wird geprüft · Spielstände können verzögert sein':'Live verbunden · Stand '+new Date(window.dartTVSyncAt).toLocaleTimeString('de-DE');
+ for(const m of TM){const v=m.live_visit;if(v?.kind==='completed'&&v.revision===m.revision)tvLast.set(m.id,v);else if(tvLast.has(m.id)&&tvLast.get(m.id).revision!==m.revision)tvLast.delete(m.id);}
+ for(const id of tvLast.keys())if(!TM.some(m=>m.id===id))tvLast.delete(id);
  const selector=$('club-tv-selection'),previous=selector.value;
  const options='<option value="all">Alle Boards</option>'+boards.map(b=>`<option value="${b}">Board ${b} · Großansicht</option>`).join('');
  if(selector.innerHTML!==options){selector.innerHTML=options;selector.value=boards.some(b=>String(b)===previous)?previous:'all';}
  const visibleBoards=selector.value==='all'?boards:boards.filter(b=>String(b)===selector.value);
  $('club-tv-boards').dataset.count=String(visibleBoards.length);
  const html=visibleBoards.length?visibleBoards.map(b=>{
- const games=tournamentMatches.filter(m=>Number(m.board)===b),live=dartTournamentCore.next(games)||games.at(-1);
+ const games=TM.filter(m=>Number(m.board)===b),live=dartTournamentCore.next(games)||games.at(-1);
  if(!live)return `<article class="club-tv-board"><div class="club-tv-label">BOARD ${b} · FREI</div><p>Keine Begegnung zugewiesen.</p></article>`;
  const next=games.find(m=>!m.isFinished&&m.id!==live.id),d=dartDisplay(live),last=tvLast.get(live.id),who=live.turn;
  const recent=games.filter(m=>m.isFinished&&m.live_visit?.kind==='completed'&&now-m.live_visit.at<20000).at(-1);
@@ -106,7 +106,7 @@ function renderTV(){
  ${last?`<div class="tv-last"><div class="tv-visit-head"><span>Letzte Aufnahme · ${esc(live['p'+last.turn]?.name||'Spieler')}</span><b>${last.outcome==='bust'?'0 gewertet':last.score+' Punkte'}</b></div>${moment?`<div class="tv-moment">${moment}</div>`:''}${last.hits?.length?dartTiles(last.hits,last.darts,last.score,true):'<p>Summeneingabe · keine Einzelpfeile erfasst</p>'}</div>`:''}
  <p>${next?'Danach: '+esc(next.p1.name)+' gegen '+esc(next.p2.name):'Keine weitere Begegnung an diesem Board'}</p></article>`;
  }).join(''):'Noch kein Spielplan vorhanden.';
- if($('club-tv-boards').innerHTML!==html)$('club-tv-boards').innerHTML=html;window.dartGrowth?.tvExtras();
+ if($('club-tv-boards').innerHTML!==html)$('club-tv-boards').innerHTML=html;window.dartGrowth?.tvExtras();window.dpRenderTV=renderTV;
 }
 window.dartRenderTV=renderTV;window.dartRenderRanking=()=>{try{renderRanking();}catch(_){}};
 async function audit(){const id=activeMatch?.id;if(!id||!isMember){history.hidden=true;return;}history.hidden=false;try{const {data,error}=await supabaseClient.from('dart_club_audit').select('*').eq('match_id',id).order('revision',{ascending:false}).limit(30);if(error)throw error;if(activeMatch?.id!==id)return;$('club-audit').innerHTML=(data||[]).map(a=>`<p><strong>${a.kind==='correction'?'↩ Korrektur':'Wurf / Spielstand'}${a.reverted?' · korrigiert':''}</strong> · ${new Date(a.created_at).toLocaleTimeString('de-DE')} · ${esc(a.actor_player?name(a.actor_player):'Admin')}<br>${a.before_state.p1Score}:${a.before_state.p2Score} → ${a.after_state.p1Score}:${a.after_state.p2Score} · Legs ${a.after_state.p1Legs}:${a.after_state.p2Legs}${a.after_state.correction_reason?'<br>Grund: '+esc(a.after_state.correction_reason):''}</p>`).join('')||'Noch kein Verlauf vorhanden oder nur für beteiligte Spieler und Admins sichtbar.';}catch(e){$('club-audit').textContent='Verlauf konnte nicht geladen werden.';}}
