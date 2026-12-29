@@ -21,6 +21,7 @@ function keysText(k){const out=[];let pre='';for(const x of k||[]){if(x==='~'){o
 
 /* ============================== HANDY ============================== */
 const SOURCES=[
+ ['Fernduell',()=>window.dpRemoteDuel?.camera],
  ['Training',()=>window.dartTrainingUI?.camera],
  ['Bot-Spiel',()=>window.dartClassicBotCamera],
  ['Einzeltraining',()=>window.dartGrowth?.camera],

@@ -26,6 +26,19 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
    Nach einer neuen Auslosung zieht der TV die Spieler wie aus der Lostrommel auf die Boards (mit Caller-Namen)
    und zeigt die ersten Partien. Am Handy im Turnierplan: „🎰 Auslosung am TV zeigen“. TV-Knopf „🎰 Auslosung“.
 
+12 ⚔️ Fernduell (js/remote-duel.js) – neu in 0.77b
+   Startseite → „Fernduell“: 301/501/701, Best of 1/3/5/7, Double/Single Out → Code.
+   „📲 Einladen“: Gegner aus dem Verein wählen, er bekommt eine Push-Meldung und tritt mit einem Tipp bei
+   (oder „Link per WhatsApp schicken“ / Code eingeben). Jeder wirft am eigenen Board und trägt seine Aufnahme ein
+   (Tasten, Schnellwerte oder Spracheingabe). Live: Rest, Legs, Average, letzte Aufnahme, wer dran ist.
+   Checkout fragt nach der Dart-Zahl, „↶ Zurück“ solange der Gegner noch nicht geworfen hat, Revanche, „📺 Auf TV“.
+   Nach Neuladen/Verbindungsabbruch holt sich das Handy den Stand vom Gegner zurück.
+   🎙️ Sprachchat: freiwillig, beide tippen auf „Sprachchat“. Direkte Verbindung Handy ↔ Handy (WebRTC),
+   Ton wird nicht gespeichert und läuft nicht über den Vereinsserver. Stummschalten und Auflegen jederzeit.
+   Grenze: Manche Mobilfunknetze lassen direkte Verbindungen nicht zu – dann zeigt die App „keine Verbindung“,
+   das Duell selbst läuft trotzdem weiter.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
-   Zeitplan dartpro-streak-reminder, Push-Arten „streak“ und „record“.
+   Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,
+   höchstens 6 Einladungen pro Stunde).

@@ -1,4 +1,4 @@
-// DartPro Push: Web-Push-Meldungen (Wochen-Report, Getränke, Spielaufrufe, Zahlungsmeldungen, Schulden-Erinnerung, Vereinsabende, Geburtstage, Arcade-Thron, Trainings-Serie, Vereinsrekorde, Admin-Test) und nächtliches Backup.
+// DartPro Push: Web-Push-Meldungen (Wochen-Report, Getränke, Spielaufrufe, Zahlungsmeldungen, Schulden-Erinnerung, Vereinsabende, Geburtstage, Arcade-Thron, Trainings-Serie, Vereinsrekorde, Fernduell-Einladung, Admin-Test) und nächtliches Backup.
 // Schlüssel und Geheimnis liegen im Supabase-Vault; die VAPID-Schlüssel erzeugt die Funktion beim ersten Start selbst.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
@@ -347,6 +347,26 @@ Deno.serve(async (req) => {
     const who = ps?.name || 'Jemand';
     const shown = cat === 'avg' ? value.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : String(value);
     const sent = await send([loser], 'games', { title: '🏆 Vereinsrekord geknackt!', body: `${who} hat deinen Vereinsrekord geknackt: ${cats[cat]} ${shown}. Holst du ihn dir zurück?`, tag: 'record:' + cat, url: '/#rekorde' });
+    return json(200, { sent });
+  }
+
+  // 0.77: Fernduell-Einladung – ein Mitglied lädt ein anderes ein (höchstens 1× pro Code und 6× pro Stunde)
+  if (body.kind === 'duel_invite') {
+    const uid = await caller(req);
+    if (!uid) return json(403, { error: 'Bitte anmelden' });
+    const { data: me } = await db.from('dartpro_members').select('player_id').eq('user_id', uid).maybeSingle();
+    if (!me?.player_id) return json(403, { error: 'Nur für Mitglieder' });
+    const to = Number(body.to), code = String(body.code || '');
+    const start = [301, 501, 701].includes(Number(body.start)) ? Number(body.start) : 501;
+    const bo = [1, 3, 5, 7].includes(Number(body.bo)) ? Number(body.bo) : 3;
+    if (!Number.isFinite(to) || to === Number(me.player_id) || !/^\d{4}$/.test(code)) return json(400, { error: 'Ungültig' });
+    if (!(await claim(`duel:${berlinDay(new Date())}:${code}:${to}`))) return json(409, { error: 'Schon eingeladen' });
+    const hour = new Date().toISOString().slice(0, 13);
+    let ok = false;
+    for (let i = 1; i <= 6 && !ok; i++) ok = await claim(`duel_h:${hour}:${uid}:${i}`);
+    if (!ok) return json(429, { error: 'Zu viele Einladungen – bitte später nochmal' });
+    const { data: ps } = await db.from('players').select('id,name').eq('id', me.player_id).maybeSingle();
+    const sent = await send([to], 'games', { title: '⚔️ Fernduell-Einladung', body: `${ps?.name || 'Ein Vereinsmitglied'} fordert dich heraus: ${start}, Best of ${bo}. Antippen zum Beitreten (Code ${code}).`, tag: 'duel:' + code, url: '/#fernduell=' + code });
     return json(200, { sent });
   }
 
