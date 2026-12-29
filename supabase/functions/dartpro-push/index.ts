@@ -1,4 +1,4 @@
-// DartPro Push: Web-Push-Meldungen (Wochen-Report, Getränke, Spielaufrufe, Zahlungsmeldungen, Schulden-Erinnerung, Vereinsabende, Geburtstage, Admin-Test) und nächtliches Backup.
+// DartPro Push: Web-Push-Meldungen (Wochen-Report, Getränke, Spielaufrufe, Zahlungsmeldungen, Schulden-Erinnerung, Vereinsabende, Geburtstage, Arcade-Thron, Admin-Test) und nächtliches Backup.
 // Schlüssel und Geheimnis liegen im Supabase-Vault; die VAPID-Schlüssel erzeugt die Funktion beim ersten Start selbst.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
@@ -88,6 +88,8 @@ async function eventData(eventId: string | null) {
 }
 
 const BACKUP_TABLES = ['players', 'bar_log', 'dartpro_payment_reports', 'dart_club_results', 'dart_tournament_archives', 'dart_club_seasons', 'dart_club_drinks', 'dart_club_lobbies', 'dart_club_entries', 'dartpro_members', 'matches', 'dart_board_history', 'dart_tournament_boards', 'dartpro_payment_settings', 'dartpro_push_settings', 'dartpro_kasse', 'dartpro_birthdays'];
+
+const ARCADE_TITLES: Record<string, string> = { meteor: '☄️ Meteorhagel', race: '🏁 Dart-Rallye', safe: '🔐 Tresorknacker', invasion: '🐙 Scheiben-Invasion', fireworks: '🎆 Silvester-Feuerwerk', dragon: '🐉 Drachenkampf', fishing: '🎣 Tiefsee-Angeln', bomb: '💣 Bombenentschärfer', tower: '🗼 Turmbau' };
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -283,6 +285,38 @@ Deno.serve(async (req) => {
       sent += await deliver(await subsForUsers([r.user_id], 'events'), { title: r.title, body: r.body, tag: 'weekly:' + day, url: '/#trainer' }, 12 * 3600);
     }
     return json(200, { gesendet: sent });
+  }
+
+  // 0.76i: "Vom Thron gestoßen" – vom Datenbank-Trigger dartpro_push_arcade nach einem neuen Arcade-Ergebnis
+  if (body.kind === 'arcade') {
+    if (!fromDb) return json(403, { error: 'Nicht erlaubt' });
+    const scope = body.scope === 'week' ? 'week' : 'game';
+    const loser = Number(body.loser);
+    const { data: row } = await db.from('dart_arcade_scores').select('id,player,game,score,darts,week').eq('id', body.score_id).maybeSingle();
+    if (!row || !Number.isFinite(loser) || loser === Number(row.player)) return json(404, { error: 'Kein Ergebnis' });
+    if (!(await claim(`arcade:${row.id}:${scope}`))) return json(409, { error: 'Bereits gesendet' });
+    // höchstens eine Thron-Meldung pro Spieler, Spiel und Stunde (bei mehreren Überholungen hintereinander)
+    const hour = new Date().toISOString().slice(0, 13);
+    if (!(await claim(`arcade_h:${hour}:${loser}:${scope}:${row.game}`))) return json(200, { sent: 0, gedrosselt: true });
+    const { data: ps } = await db.from('players').select('id,name').eq('id', row.player).maybeSingle();
+    const who = ps?.name || 'Jemand';
+    const title = ARCADE_TITLES[row.game] || 'Arcade';
+    const result = row.game === 'race' ? `${row.darts} Darts` : `${Number(row.score).toLocaleString('de-DE')} Punkte`;
+    const text = scope === 'week'
+      ? `${who} hat dich in der Wochen-Challenge (${title}) vom 1. Platz gestoßen – ${result}. Revanche?`
+      : `${who} hat dich bei ${title} vom 1. Platz gestoßen – ${result}. Holst du dir den Thron zurück?`;
+    const sent = await send([loser], 'games', { title: '👑 Vom Thron gestoßen!', body: text, tag: `arcade:${scope}:${row.game}`, url: scope === 'week' ? '/#arcade-revanche=week' : '/#arcade-revanche=' + row.game });
+    return json(200, { sent });
+  }
+
+  // Probe der Thron-Meldung an genau ein Konto (nur aus der Datenbank auslösbar)
+  if (body.kind === 'arcade_probe') {
+    if (!fromDb) return json(403, { error: 'Nicht erlaubt' });
+    const user = String(body.user_id || '');
+    if (!user) return json(400, { error: 'Kein Konto' });
+    const { data: subs } = await db.from('dartpro_push_subscriptions').select('endpoint,p256dh,auth,user_id').eq('user_id', user);
+    const sent = await deliver(subs || [], { title: '👑 Vom Thron gestoßen! (Probe)', body: 'So sieht es aus, wenn dich jemand bei ☄️ Meteorhagel vom 1. Platz stößt. Antippen öffnet die Revanche.', tag: 'arcade:probe:' + Date.now(), url: '/#arcade-revanche=meteor' }, 3600);
+    return json(200, { geraete: (subs || []).length, gesendet: sent });
   }
 
   if (body.kind === 'game') {

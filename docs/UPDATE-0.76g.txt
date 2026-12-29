@@ -1,0 +1,18 @@
+VereinsDart Pro 0.76g – Streamen: Code am Handy, Eingabe am TV
+==============================================================
+Handy: im Spiel unten rechts "📡 Spiel streamen" (im Turnier-Bereich: "📡 Turnier streamen")
+       → das Handy zeigt einen 4-stelligen Code.
+TV:    vereinsdartpro.netlify.app/?tv=1 → "📺 Spiel hier ansehen" → Code eingeben
+       (Zahlenfeld auf dem Bildschirm, mit Fernbedienung/Maus bedienbar, oder Tastatur).
+
+ - Einzelspiel (Training, Bot, Cricket, Bermuda, Dart2gether …): Vollbild-Anzeige mit Spielern,
+   Punkten, wer dran ist und letzter Ansage. Arcade: große Arcade-Grafik am TV.
+ - NEU Turnier streamen: der TV zeigt das ganze Turnier mit allen Boards (normale TV-Ansicht,
+   Status "📡 Live vom Handy gestreamt"). Funktioniert auch, wenn am TV niemand angemeldet ist.
+   Unten rechts der Hinweis "📡 Turnier vom Handy · Code …" – antippen beendet den Stream.
+ - Caller spricht am TV, das Handy bleibt dann still.
+ - Beenden: am Handy "📺 TV verbunden" → Stream beenden, oder am TV "✕ Beenden".
+Keine Datenbank-Änderung (Supabase Realtime Broadcast).
+ - Vollbild am TV: nur noch die Boards (Kopfzeile, Knöpfe, Kamera-Feld und Status verschwinden).
+   Beenden: Esc/Zurück-Taste oder oben mittig "✕ Vollbild beenden". Klappt auch auf TV-Browsern
+   ohne echte Vollbild-Funktion.

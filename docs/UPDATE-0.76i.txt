@@ -1,0 +1,16 @@
+VereinsDart Pro 0.76i – "Vom Thron gestoßen!" bei den Arcade-Spielen
+=====================================================================
+Wirst du bei einem Arcade-Spiel überholt, meldet sich die App:
+ - 👑💥 "Vom Thron gestoßen!" – jemand hat dich vom 1. Platz verdrängt
+   (ewige Bestenliste jedes Spiels und Wochen-Challenge), mit Name und Ergebnis des neuen Ersten
+ - 📉 "Vom Podest gefallen!" – du bist aus den Top 3 gerutscht (nur in der App)
+ - Knopf "⚔️ Revanche!" startet sofort dasselbe Spiel (bzw. öffnet die Wochen-Challenge)
+ - jede Meldung kommt nur einmal
+
+Bei geschlossener App (Push):
+ - Datenbank-Trigger dartpro_push_arcade (supabase/076i_arcade_dethrone_push.sql) meldet der
+   Push-Funktion jedes Ergebnis, das einen neuen Ersten macht; die Push-Funktion schickt dem
+   Verdrängten "👑 Vom Thron gestoßen!" (Einstellung "Spielaufrufe"), höchstens 1× pro Stunde und Spiel.
+ - Antippen der Meldung öffnet die App direkt mit der Revanche.
+ - Push-Funktion (eingespielt, Version 8): supabase/functions/dartpro-push/index.ts – neue Arten "arcade" und "arcade_probe"
+ - Datenbank-Trigger eingespielt (Migration dart_arcade_dethrone_push_076i)

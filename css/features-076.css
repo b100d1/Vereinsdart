@@ -149,3 +149,73 @@
 #view-tv.tv-casting .tv-cast{position:fixed;inset:0;z-index:4000;background:#07090c;overflow:auto;padding:4vh 3vw;box-sizing:border-box}
 .tv-cast-x{all:unset;position:absolute;top:1.5vh;right:1.5vw;z-index:1;cursor:pointer;font:700 max(12px,1vw) system-ui,sans-serif;color:#8b96a0;border:1px solid #2b3441;border-radius:999px;padding:.5vw 1.1vw;background:#0f141a}
 .tv-cast-pair,.tv-cast-game{min-height:90vh}
+/* 0.76g Streamen: Code am Handy, Eingabe am TV */
+.dp-cast-k{margin:4px 0 0;text-align:center;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:#9be894!important}
+.dp-cast-big{display:flex;justify-content:center;gap:8px;margin:6px 0 14px}.dp-cast-big span{display:grid;place-items:center;width:58px;height:74px;border-radius:14px;background:#0b1015;border:2px solid #2f9a3c;font:800 2.6rem/1 ui-monospace,monospace;color:#fff}
+.dp-cast-wait{margin:0;text-align:center;color:#9be894!important;font-weight:700}
+.tv-cast-in{display:block;margin:0 auto;width:min(46vw,520px);text-align:center;font:800 7vw/1 ui-monospace,monospace;letter-spacing:.35em;padding:2vh 0 2vh .35em;border-radius:2vw;border:4px solid #2f9a3c;background:#0b1015;color:#fff}
+.tv-cast-in:focus{outline:4px solid #f5c542;outline-offset:4px}
+.tv-cast-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:1vw;width:min(36vw,420px);margin:1vh auto 0}
+.tv-cast-pad button{all:unset;box-sizing:border-box;text-align:center;padding:1.6vh 0;border-radius:1.2vw;background:#151c25;border:2px solid #2b3441;color:#fff;font:800 2.6vw/1 system-ui,sans-serif;cursor:pointer}
+.tv-cast-pad button:focus,.tv-cast-pad button:hover{border-color:#f5c542;background:#1f2833}
+.tv-cast-pad button[data-k="OK"]{background:#2f9a3c;border-color:#62d35b}
+#tv-cast .tv-cast-pad button{font:800 2.4vw/1 system-ui,sans-serif!important;padding:2vh 0!important;min-height:0!important}
+#tv-cast .tv-cast-in{border:4px solid #2f9a3c!important;border-radius:2vw!important}
+.tv-cast-chip{position:fixed;right:1.2vw;bottom:1.2vh;z-index:4100;appearance:none;border:1px solid #2f9a3c;background:rgba(10,16,12,.92);color:#9be894;font:700 max(12px,.95vw) system-ui,sans-serif;padding:.6vw 1.2vw;border-radius:999px;cursor:pointer}
+/* 0.76g Vollbild nur Boards */
+#view-tv.tv-full .club-tv-head,#view-tv.tv-full .phone-tv-control,#view-tv.tv-full #club-tv-status{display:none!important}
+#view-tv.tv-full{padding:1.5vh 1.5vw!important;margin:0!important;min-height:100vh;box-sizing:border-box}
+body.tv-full-on .app-header,body.tv-full-on header.app-header,body.tv-full-on .bottom-nav,body.tv-full-on nav.top-nav,body.tv-full-on .install-banner,body.tv-full-on #pwa-install{display:none!important}
+.tv-full-exit{display:none}
+#view-tv.tv-full .tv-full-exit{display:block;position:fixed;top:1vh;right:1vw;z-index:3000;appearance:none;border:1px solid rgba(255,255,255,.12);background:rgba(10,14,18,.6);color:rgba(255,255,255,.45);font:600 max(11px,.8vw) system-ui,sans-serif;padding:.4vw .9vw;border-radius:999px;cursor:pointer}
+#view-tv.tv-full .tv-full-exit:hover,#view-tv.tv-full .tv-full-exit:focus{color:#fff;background:#1d2630}
+#view-tv.tv-full .tv-full-exit{right:auto;left:50%;transform:translateX(-50%);top:.6vh}
+/* 0.76h Turnier-Eingabe im neuen Scoring-Design */
+#liveScorerOverlay{background:radial-gradient(ellipse 110% 50% at 50% 0%,#14361a 0%,#0b100d 55%,#080a0c 100%)!important}
+#liveScorerOverlay #liveMatchTitle{font-family:var(--font-h);text-transform:uppercase;letter-spacing:.04em}
+#liveScorerOverlay .scorer-card{border-radius:16px!important;background:linear-gradient(160deg,#18202a,#10151c)!important;border:1px solid #262f3b!important}
+#liveScorerOverlay .scorer-card.active{background:linear-gradient(160deg,#2a8a37,#13401a 70%)!important;border-color:#62d35b!important;box-shadow:0 0 0 1px rgba(98,211,91,.5),0 10px 30px rgba(47,154,60,.35)!important}
+#liveScorerOverlay .scorer-card.active .scorer-points{color:#fff!important}
+#liveScorerOverlay .scorer-points{font-family:var(--font-h)!important;font-weight:800!important;letter-spacing:.01em}
+#liveScorerOverlay .scorer-card.active .scorer-turn{background:rgba(255,255,255,.16)!important;color:#fff!important;border:0!important}
+#liveScorerOverlay .scorer-card .scorer-legs,#liveScorerOverlay .scorer-card .scorer-stat-row{color:rgba(255,255,255,.72)!important}
+.s076-status{display:grid;justify-items:center;gap:2px;margin:6px 0 4px}.s076-status:empty{display:none}
+.s076-status b{font-family:var(--font-h);font-size:1.5rem;color:#9be894;letter-spacing:.02em}.s076-status span{font-size:.85rem;color:#9aa5ae}
+#liveScorerOverlay .input-mode-tabs{background:#0d1218!important;border:1px solid #222a34!important;border-radius:14px!important;padding:4px!important}
+#liveScorerOverlay .mode-tab-btn{border-radius:10px!important;font-weight:800!important}
+#liveScorerOverlay .mode-tab-btn.active{background:#2f9a3c!important;color:#fff!important}
+#liveScorerOverlay .dart-history-line>span{border-radius:12px!important;background:#121820!important;border:1px dashed #2d3744!important}
+#liveScorerOverlay .dart-history-line>span strong{font-family:var(--font-h)!important;font-size:1.25rem!important;font-weight:800!important}
+#liveScorerOverlay .dart-history-line>span.sd-s{background:#1b232d!important;border:1px solid #3a4654!important}
+#liveScorerOverlay .dart-history-line>span.sd-d{background:linear-gradient(160deg,#2a8a37,#14451c)!important;border:1px solid #62d35b!important}
+#liveScorerOverlay .dart-history-line>span.sd-t{background:linear-gradient(160deg,#c8333c,#6e1218)!important;border:1px solid #ff7a7a!important}
+#liveScorerOverlay .dart-history-line>span.sd-m{background:#1a1214!important;border:1px solid #5a2a30!important}
+#liveScorerOverlay .dart-history-line>span:last-child{border-style:solid!important}
+#liveScorerOverlay .mult-btn{border-radius:12px!important;font-family:var(--font-h)!important;font-size:1.05rem!important;text-transform:uppercase;letter-spacing:.05em;background:#151b23!important;border:1px solid #2a3340!important;color:#cfd6de!important;box-shadow:none!important}
+#liveScorerOverlay .mult-btn.active-single{background:#e9e2cf!important;color:#111!important;border-color:#fff!important}
+#liveScorerOverlay .mult-btn.active-double{background:linear-gradient(160deg,#3fb04b,#1d6a28)!important;color:#fff!important;border-color:#62d35b!important;box-shadow:0 0 18px rgba(98,211,91,.35)!important}
+#liveScorerOverlay .mult-btn.active-triple{background:linear-gradient(160deg,#c8333c,#6e1218)!important;color:#fff!important;border-color:#ff7a7a!important;box-shadow:0 0 18px rgba(255,90,90,.35)!important}
+#liveScorerOverlay .multiplier-row .mult-btn:last-child{font-family:inherit!important;text-transform:none;letter-spacing:0;font-size:.85rem!important;color:#9aa5ae!important}
+#liveScorerOverlay .dartboard-keypad button{border-radius:12px!important;font-family:var(--font-h)!important;font-weight:800!important;color:#fff!important;border:1px solid transparent!important;transition:transform .08s,filter .1s}
+#liveScorerOverlay .dartboard-keypad button:active{transform:scale(.93);filter:brightness(1.25)}
+#liveScorerOverlay .dartboard-keypad button.k-dark{background:linear-gradient(180deg,#1c222b,#131820)!important;border-color:#2a323d!important;box-shadow:inset 0 -3px 0 #7a1c22!important}
+#liveScorerOverlay .dartboard-keypad button.k-light{background:linear-gradient(180deg,#2b3340,#202732)!important;border-color:#3a4452!important;box-shadow:inset 0 -3px 0 #2f9a3c!important}
+#liveScorerOverlay .dartboard-keypad button.k-25{background:linear-gradient(160deg,#25803a,#14451c)!important;border-color:#3d9b4c!important}
+#liveScorerOverlay .dartboard-keypad button.k-bull{background:radial-gradient(circle,#c8333c 0 22%,#1f6a2a 24% 100%)!important;border-color:#62d35b!important;text-shadow:0 1px 3px #000}
+#liveScorerOverlay .dartboard-keypad button.k-miss{background:#1a1214!important;border-color:#5a2a30!important;color:#e9a0a6!important}
+#liveScorerOverlay .camera-actions button{border-radius:12px!important}
+#liveScorerOverlay .dartboard-keypad button.special-key.k-25{background:linear-gradient(160deg,#25803a,#14451c)!important;border-color:#3d9b4c!important;color:#fff!important}
+#liveScorerOverlay .dartboard-keypad button.special-key.k-bull{background:radial-gradient(circle at 50% 50%,#c8333c 0 16px,#1f6a2a 17px)!important}
+#liveScorerOverlay .dartboard-keypad button.special-key.k-miss{background:#1a1214!important;color:#e9a0a6!important}
+#liveScorerOverlay .s076-status{order:0}
+#liveScorerOverlay .s076-status{order:1}
+/* 0.76i Vom Thron gestoßen */
+.dp-dethrone{position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top));z-index:99990;width:min(460px,calc(100% - 20px));box-sizing:border-box;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px;border-radius:18px;background:linear-gradient(150deg,#3a1418,#14090b 70%);border:1px solid #ff7a7a;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,122,122,.25);color:#fff;font-family:system-ui,sans-serif;animation:dpdt-in .35s ease-out}
+.dp-dethrone.podium{background:linear-gradient(150deg,#2d2410,#120e06 70%);border-color:#f5c542}
+@keyframes dpdt-in{from{transform:translate(-50%,-30px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.dp-dt-ic{font-size:2rem;line-height:1}.dp-dt-tx b{display:block;font-family:var(--font-h,system-ui);font-size:1.3rem;text-transform:uppercase;letter-spacing:.02em}
+.dp-dt-tx small{display:block;color:#ffb3b3;font-size:.78rem}.dp-dethrone.podium .dp-dt-tx small{color:#ffd76a}
+.dp-dt-tx p{margin:6px 0 0;font-size:.92rem;line-height:1.4;color:#f1e6e6}
+.dp-dt-act{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.dp-dt-act button{all:unset;box-sizing:border-box;flex:1;text-align:center;padding:11px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:800;cursor:pointer}
+.dp-dt-act button.go{background:linear-gradient(160deg,#c8333c,#7a1820);color:#fff}.dp-dethrone.podium .dp-dt-act button.go{background:linear-gradient(160deg,#d9a520,#8a6410);color:#111}
