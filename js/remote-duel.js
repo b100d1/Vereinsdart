@@ -50,8 +50,8 @@ function join(code,host,cfg){
  D={code,host,me:host?0:1,cfg,s:null,ch:null,ok:false,input:'',vc:null,seen:0};
  const ch=c.channel('dartpro-fernduell-'+code,{config:{broadcast:{ack:false,self:false}}});D.ch=ch;
  ch.on('broadcast',{event:'hello'},({payload:p})=>{if(!D||D.host)return;D.cfg=p.cfg;if(p.s&&(!D.s||p.s.rev>D.s.rev))D.s=p.s;if(!D.s)send('join',{name:myName(),pid:myId()});D.seen=Date.now();render();})
-  .on('broadcast',{event:'join'},({payload:p})=>{if(!D||!D.host)return;D.seen=Date.now();if(!D.s){D.s=fresh(D.cfg,[myName(),String(p.name||'Gegner').slice(0,24)]);D.s.pids=[myId(),p.pid??null];D.s.rev=1;call({type:'gameon',name:D.s.names[0],id:D.s.pids[0]});}send('state',{s:D.s});render();})
-  .on('broadcast',{event:'state'},({payload:p})=>{if(!D||!p?.s)return;D.seen=Date.now();const old=D.s;if(!old||p.s.rev>old.rev){D.s=p.s;if(old)announce(old,p.s);else call({type:'gameon',name:p.s.names[p.s.turn],id:p.s.pids?.[p.s.turn]});render();}})
+  .on('broadcast',{event:'join'},({payload:p})=>{if(!D||!D.host)return;D.seen=Date.now();if(!D.s){D.s=fresh(D.cfg,[myName(),String(p.name||'Gegner').slice(0,24)]);D.s.pids=[myId(),p.pid??null];D.s.rev=1;if(D.vc)setTimeout(()=>send('vc',{t:'on'}),300);call({type:'gameon',name:D.s.names[0],id:D.s.pids[0]});}send('state',{s:D.s});render();})
+  .on('broadcast',{event:'state'},({payload:p})=>{if(!D||!p?.s)return;D.seen=Date.now();const old=D.s;if(!old||p.s.rev>old.rev){D.s=p.s;if(!old&&D.vc)setTimeout(()=>send('vc',{t:'on'}),300);if(old)announce(old,p.s);else call({type:'gameon',name:p.s.names[p.s.turn],id:p.s.pids?.[p.s.turn]});render();}})
   .on('broadcast',{event:'ask'},()=>{D.seen=Date.now();if(D.host)send('hello',{cfg:D.cfg,s:D.s});else if(D.s)send('state',{s:D.s});})
   .on('broadcast',{event:'ping'},()=>{if(D)D.seen=Date.now();})
   .on('broadcast',{event:'rematch'},({payload:p})=>{if(!D)return;D.s=p.s;D.input='';render();toast('🔁 Revanche!');})
@@ -108,7 +108,7 @@ const camera={
 
 /* ---------- Sprachchat (WebRTC, Signale über den Duell-Kanal) ---------- */
 async function vcStart(){
- if(!D?.s){toast('Erst wenn beide im Duell sind.');return;}
+ if(!D?.ok){toast('Verbinde noch mit dem Duell …');return;}
  if(D.vc){vcStop();return;}
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){alert('Sprachchat geht in diesem Browser nicht.');return;}
  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});}catch(_){alert('Ohne Mikrofon-Erlaubnis geht der Sprachchat nicht.');return;}
@@ -116,11 +116,12 @@ async function vcStart(){
  send('vc',{t:'on'});vcRender();
  if(D.vcPeerOn)vcConnect();
 }
+function audioEl(){let a=document.getElementById('rd-audio');if(!a){a=document.createElement('audio');a.id='rd-audio';a.autoplay=true;a.setAttribute('playsinline','');document.body.append(a);}return a;}
 function vcPc(){
  const v=D.vc;const pc=new RTCPeerConnection({iceServers:ICE});v.pc=pc;
  v.stream.getTracks().forEach(t=>pc.addTrack(t,v.stream));
  pc.onicecandidate=e=>{if(e.candidate)send('vc',{t:'ice',c:e.candidate.toJSON()});};
- pc.ontrack=e=>{const a=$('rd-audio');if(a){a.srcObject=e.streams[0];a.play().catch(()=>{});}};
+ pc.ontrack=e=>{const a=audioEl();a.srcObject=e.streams[0];a.play().catch(()=>{});};
  pc.onconnectionstatechange=()=>{const s=pc.connectionState;v.state=s==='connected'?'verbunden':s==='failed'?'keine Verbindung':s==='disconnected'?'unterbrochen':'verbindet …';vcRender();};
  clearTimeout(v.to);v.to=setTimeout(()=>{if(D?.vc===v&&pc.connectionState!=='connected'){v.state='keine Verbindung';vcRender();}},20000);
  return pc;
@@ -139,7 +140,7 @@ async function vcSignal(p){
   else if(p.t==='ice'){if(v.pc?.remoteDescription)await v.pc.addIceCandidate(p.c);else (v.q=v.q||[]).push(p.c);}
  }catch(_){}
 }
-function vcStop(silent){const v=D?.vc;if(!v)return;try{v.pc?.close();}catch(_){}v.stream.getTracks().forEach(t=>t.stop());clearTimeout(v.to);D.vc=null;if(!silent)send('vc',{t:'off'});const a=$('rd-audio');if(a)a.srcObject=null;vcRender();}
+function vcStop(silent){const v=D?.vc;if(!v)return;try{v.pc?.close();}catch(_){}v.stream.getTracks().forEach(t=>t.stop());clearTimeout(v.to);D.vc=null;if(!silent)send('vc',{t:'off'});const a=document.getElementById('rd-audio');if(a)a.srcObject=null;vcRender();}
 function vcMute(){const v=D?.vc;if(!v)return;v.muted=!v.muted;v.stream.getAudioTracks().forEach(t=>t.enabled=!v.muted);vcRender();}
 function vcRender(){const b=$('rd-vc');if(!b)return;const v=D?.vc;
  b.innerHTML=v?`<button type="button" class="rd-vcb on" data-rd="vc">🎙️ ${esc(v.state)} · Auflegen</button><button type="button" class="rd-vcb" data-rd="mute">${v.muted?'🔇 Stumm':'🔊 Mikro an'}</button>`
@@ -165,7 +166,7 @@ function close(){if(app){app.hidden=true;document.documentElement.classList.remo
 function others(){try{const me=String(myId());return (typeof clubDatabase!=='undefined'?clubDatabase:[]).filter(p=>p&&String(p.id)!==me&&!p.is_guest&&!/^test\b/i.test(p.name||'')).sort((a,b)=>String(a.name).localeCompare(b.name,'de'));}catch(_){return [];}}
 function render(){
  if(!app||app.hidden)return;
- if(!D){app.innerHTML=`<div class="rd-wrap"><header class="rd-head"><h2>⚔️ Fernduell</h2><button type="button" class="rd-x" data-rd="close" aria-label="Schließen">✕</button></header>
+ if(!D){scoringLook(false);app.innerHTML=`<div class="rd-wrap"><header class="rd-head"><h2>⚔️ Fernduell</h2><button type="button" class="rd-x" data-rd="close" aria-label="Schließen">✕</button></header>
   <p class="rd-sub">Spiel gegen jemanden an einem anderen Board – jeder wirft bei sich und trägt seine Aufnahmen ein.</p>
   <section class="rd-card"><h3>Neues Duell</h3><div class="rd-form">
    <label>Spiel<select id="rd-start"><option>301</option><option selected>501</option><option>701</option></select></label>
@@ -174,36 +175,96 @@ function render(){
    <button type="button" class="rd-btn" data-rd="create">Duell erstellen</button></section>
   <section class="rd-card"><h3>Beitreten</h3><div class="rd-join"><input id="rd-code" inputmode="numeric" maxlength="4" placeholder="Code (4 Ziffern)" aria-label="Code"><button type="button" class="rd-btn" data-rd="join">Beitreten</button></div></section></div>`;return;}
  const s=D.s;
- if(!s){const opts=others().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ if(!s){scoringLook(false);const opts=others().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
   app.innerHTML=`<div class="rd-wrap"><header class="rd-head"><h2>⚔️ Fernduell</h2><button type="button" class="rd-x" data-rd="leave" aria-label="Verlassen">✕</button></header>
   ${D.host?`<section class="rd-card rd-code-card"><span>Code</span><strong>${D.code}</strong><small>${D.cfg.start} · Best of ${D.cfg.bo} · ${D.cfg.dbl?'Double Out':'Single Out'}</small></section>
   <section class="rd-card"><h3>Gegner einladen</h3>${opts?`<div class="rd-join"><select id="rd-op" aria-label="Gegner">${opts}</select><button type="button" class="rd-btn" data-rd="invite">📲 Einladen</button></div>`:''}
    <p class="rd-hint" id="rd-inv">Er bekommt eine Push-Meldung und tritt mit einem Tipp bei.</p>
    <button type="button" class="rd-btn ghost" data-rd="share">🔗 Link per WhatsApp schicken</button></section>
-  <p class="rd-wait">⏳ Warte auf deinen Gegner …</p>`:`<p class="rd-wait">⏳ Verbinde mit Duell ${esc(D.code)} …</p>`}</div>`;return;}
- const op=1-D.me,mine=myTurn();
- const tile=i=>`<div class="rd-pl${s.turn===i&&s.winner==null?' turn':''}${s.winner===i?' win':''}"><span class="rd-nm">${esc(s.names[i])}${i===D.me?' (du)':''}</span><strong class="rd-rest">${s.rest[i]}</strong>
-   <span class="rd-meta">Legs <b>${s.legs[i]}</b> · Ø <b>${fmt(avg(s,i))}</b>${s.last[i]?` · zuletzt <b>${esc(s.last[i])}</b>`:''}</span></div>`;
- const done=s.winner!=null;
- app.innerHTML=`<div class="rd-wrap"><header class="rd-head"><h2>⚔️ ${s.cfg.start} · Best of ${s.cfg.bo}</h2><span class="rd-live" id="rd-live"></span><button type="button" class="rd-x" data-rd="leave" aria-label="Verlassen">✕</button></header>
- <div class="rd-board">${tile(D.me)}${tile(op)}</div>
- <div id="rd-vc" class="rd-vc"></div><audio id="rd-audio" autoplay playsinline></audio>
+  <p class="rd-wait">⏳ Warte auf deinen Gegner …</p>`:`<p class="rd-wait">⏳ Verbinde mit Duell ${esc(D.code)} …</p>`}
+  <div id="rd-vc" class="rd-vc"></div><p class="rd-hint">🎙️ Den Sprachchat kannst du schon jetzt einschalten – er verbindet sich, sobald dein Gegner auch auf „Sprachchat“ tippt.</p></div>`;vcRender();return;}
+ const op=1-D.me,mine=myTurn(),done=s.winner!=null;
+ scoringLook(true);
+ const cur=mine?(D.cur||[]):[],sum=cur.reduce((a,d)=>a+dv(d),0);
+ const card=(i)=>{const pid=s.pids?.[i],act=s.turn===i&&!done,live=i===D.me&&act?Math.max(0,s.rest[i]-sum):s.rest[i];
+  const left=i===D.me&&act?3-cur.length:3;let co='–';try{co=done?'–':(window.dartCheckout?.(live,left,s.cfg.dbl?'double':'straight')||'–');}catch(_){}
+  let frame='default';try{frame=pid!=null&&window.dartRewards?.frame?window.dartRewards.frame(pid):'default';}catch(_){}
+  let fig='';try{const look=pid!=null&&window.dartRewards?.avatar?.(pid);if(look&&window.dartAvatar?.svg)fig=`<div class="scard-avatar" aria-hidden="true">${window.dartAvatar.svg(look,{})}</div>`;}catch(_){}
+  return `<div class="scorer-card${act?' active':''}${s.winner===i?' rd-won':''}" data-frame="${esc(frame)}"><div class="scorer-player"><span class="rd-nm">${esc(s.names[i])}${i===D.me?' <small>(du)</small>':''}</span><span class="scorer-turn">Am Wurf</span></div>
+   <div class="scorer-legs">${s.legs[i]} Legs</div><div class="scorer-points">${live}</div><div class="scorer-checkout">${esc(String(co||'–'))}</div>
+   <div class="scorer-stat-row"><span>Darts: <strong>${s.darts[i]}</strong></span><span>Avg: <strong>${avg(s,i).toFixed(1)}</strong></span></div>${fig}</div>`;};
+ const tile=k=>{const d=cur[k];const v=d?lab(d):'–';const c=!d?'':d.mult===3?' sd-t':d.mult===2||d.base===50?' sd-d':dv(d)===0?' sd-m':' sd-s';return `<span class="sd-tile${c}" data-undo-dart="${k}">Dart ${k+1} <strong>${v}</strong></span>`;};
+ const mode=D.mode||(D.mode=localStorage.getItem('dartpro.duel.mode')||'single'),m=D.mult||1;
+ const keys=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(n=>`<button type="button" class="${RING.indexOf(n)%2?'k-light':'k-dark'}" data-sd="${n}">${n}</button>`).join('')
+  +`<button type="button" class="special-key bull-outer k-25" data-sd="25">25</button><button type="button" class="special-key bull-inner k-bull" data-sd="50">Bull · 50</button><button type="button" class="special-key k-miss" data-sd="0">Fehlwurf</button>`;
+ const status=done?'':mine?`<b>${Math.max(0,s.rest[D.me]-sum)} REST</b><span>Du bist am Wurf · Dart ${Math.min(3,cur.length+1)}/3</span>`:`<b>${s.rest[op]} REST</b><span>${esc(s.names[op])} ist am Wurf …</span>`;
+ app.innerHTML=`<div class="scorer-header"><div><span class="rd-title">⚔️ Fernduell · ${s.cfg.start} · Best of ${s.cfg.bo}</span> <span class="rd-live" id="rd-live"></span></div>
+  <button type="button" class="btn-sm btn-secondary scorer-back" data-rd="leave">Verlassen</button></div>
+ <div class="scorer-grid">${card(D.me)}${card(op)}</div>
+ <div id="rd-vc" class="rd-vc"></div>
  ${done?`<section class="rd-card rd-end"><h3>${s.winner===D.me?'🏆 Gewonnen!':'Verloren – '+esc(s.names[s.winner])+' gewinnt'}</h3><p>${s.legs[D.me]}:${s.legs[op]} Legs · dein Ø ${fmt(avg(s,D.me))} · Gegner Ø ${fmt(avg(s,op))}${s.s180[D.me]?` · ${s.s180[D.me]}× 180`:''}</p>
    <button type="button" class="rd-btn" data-rd="rematch">🔁 Revanche</button><button type="button" class="rd-btn ghost" data-rd="leave">Beenden</button></section>`
- :`<p class="rd-turn">${mine?'🎯 Du bist dran'+(s.rest[D.me]<=170?` – Rest ${s.rest[D.me]}`:''):'⏳ '+esc(s.names[op])+' wirft …'}</p>
- <div id="rd-voice" class="rd-voice"></div>
- <div class="rd-input${mine?'':' off'}"><div class="rd-disp" id="rd-disp">${esc(D.input||'0')}</div>
-  <div class="rd-quick">${[26,41,45,60,81,85,100,140,180].map(n=>`<button type="button" data-q="${n}">${n}</button>`).join('')}</div>
-  <div class="rd-keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-k="${n}">${n}</button>`).join('')}<button type="button" data-k="back" aria-label="Löschen">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="ok">OK</button></div></div>
-  <div class="rd-row"><button type="button" class="rd-btn ghost sm" data-rd="undo"${s.hist&&s.hist.turn===D.me&&!mine?'':' disabled'}>↶ Zurück</button><button type="button" class="rd-btn ghost sm" data-q="0"${mine?'':' disabled'}>No Score</button>
-  ${window.dpCast?'<button type="button" class="rd-btn ghost sm" data-rd="tv">📺 Auf TV</button>':''}</div>
+ :`<div id="rd-voice" class="rd-voice"></div>
+ <div class="s076-status">${status}</div>
+ <div class="rd-isec${mine?'':' rd-off'}">
+  <div class="input-mode-tabs"><button class="mode-tab-btn rd-tab-s${mode==='single'?' active':''}" type="button" data-mode="single" aria-pressed="${mode==='single'}">Einzelpfeile</button><button class="mode-tab-btn rd-tab-m${mode==='manual'?' active':''}" type="button" data-mode="manual" aria-pressed="${mode==='manual'}">Aufnahme gesamt</button></div>
+  ${mode==='single'?`<div class="single-dart-box rd-ibs" style="display:flex">
+   <div class="dart-history-line">${tile(0)}${tile(1)}${tile(2)}<span>Summe <strong class="rd-sdt">${sum}</strong></span></div>
+   <div class="multiplier-row"><button type="button" class="mult-btn${m===1?' active-single':''}" data-mult="1">Single</button><button type="button" class="mult-btn${m===2?' active-double':''}" data-mult="2">Double</button><button type="button" class="mult-btn${m===3?' active-triple':''}" data-mult="3">Triple</button><button type="button" class="mult-btn" data-rd="reset" aria-label="Aktuelle Aufnahme zurücksetzen">Zurücksetzen</button></div>
+   <div class="dartboard-keypad" data-s076="1">${keys}</div></div>`
+  :`<div class="single-dart-box rd-ibm" style="display:flex"><div class="touch-score-preview" id="rd-disp">${esc(D.input||'-')}</div>
+   <div class="keypad-grid">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" class="keypad-btn" data-k="${n}">${n}</button>`).join('')}<button type="button" class="keypad-btn action-back" data-k="back" aria-label="Löschen">⌫</button><button type="button" class="keypad-btn" data-k="0">0</button><button type="button" class="keypad-btn action-submit" data-k="ok" aria-label="Aufnahme bestätigen">OK</button></div></div>`}
+ </div>
+ <div class="rd-row"><button type="button" class="btn-sm btn-secondary" data-rd="undo"${s.hist&&s.hist.turn===D.me&&!mine?'':' disabled'}>↩ Letzte Aufnahme zurück</button>${window.dpCast?'<button type="button" class="btn-sm btn-secondary" data-rd="tv">📺 Auf TV</button>':''}</div>
  <div class="rd-co" id="rd-co" hidden><b></b><div>${[1,2,3].map(n=>`<button type="button" class="rd-btn" data-co="${n}">${n}</button>`).join('')}<button type="button" class="rd-btn ghost" data-co="x">Abbrechen</button></div></div>`}
- ${D.left?'<p class="rd-hint">⚠️ Dein Gegner hat das Duell verlassen.</p>':''}</div>`;
+ ${D.left?'<p class="rd-hint">⚠️ Dein Gegner hat das Duell verlassen.</p>':''}`;
  vcRender();renderLive();
  try{window.dpVoiceScore?.place?.();}catch(_){}
 }
+/* gleiches Aussehen wie der Turnier-Scorer: dessen auf #liveScorerOverlay begrenzte Regeln einmal für das Fernduell übernehmen */
+const RING=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+let looked=false;
+function scoringLook(on){
+ if(!app)return;app.classList.toggle('rd-scoring',on);
+ if(!on||looked)return;looked=true;
+ const out=[];const IDS=/\[id\^="?s-name|#liveScorerOverlay|#liveMatchTitle|#inputBoxSingle|#inputBoxManual|#sd-total|#touchScoreDisplay|#s076-status|#tabMode(Single|Manual)/;
+ const map=sel=>sel.split(',').map(x=>x.trim())
+  .map(x=>!x.includes('#liveScorerOverlay')&&(IDS.test(x)||/^\.scorer-input-section\b/.test(x))?'#liveScorerOverlay '+x:x)
+  .filter(x=>x.includes('#liveScorerOverlay')&&!/#dartPinPanel|#cameraBoard1|#scorerOptions|#phone-camera|\[hidden\]|camera-on|#dartReadOnly/.test(x))
+  .map(x=>x.replace(/#liveScorerOverlay/g,'#rd-app.rd-scoring').replace(/#liveMatchTitle/g,'.rd-title').replace(/#inputBoxManual/g,'.rd-ibm').replace(/#inputBoxSingle/g,'.rd-ibs')
+   .replace(/#sd-total/g,'.rd-sdt').replace(/#touchScoreDisplay/g,'#rd-disp').replace(/#s076-status/g,'.s076-status').replace(/#tabModeSingle/g,'.rd-tab-s').replace(/#tabModeManual/g,'.rd-tab-m').replace(/\.scorer-input-section/g,'.rd-isec').replace(/\[id\^="?s-name"?\]/g,'.rd-nm')).join(',');
+ const walk=(rules,wrap)=>{for(const r of rules){
+  if(r.selectorText){const m=map(r.selectorText);if(m)out.push(wrap(m+'{'+r.style.cssText+'}'));}
+  else if(r.cssRules&&r.media){walk(r.cssRules,t=>wrap('@media '+r.media.mediaText+'{'+t+'}'));}
+  else if(r.cssRules&&r.conditionText!=null&&/^@supports/i.test(r.cssText)){walk(r.cssRules,t=>wrap('@supports '+r.conditionText+'{'+t+'}'));}}};
+ for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules;}catch(_){continue;}if(rs)walk(rs,t=>t);}
+ let bg='';try{const ov=document.getElementById('liveScorerOverlay');if(ov){const cs=getComputedStyle(ov);bg=`background:${cs.backgroundImage!=='none'?cs.backgroundImage+',':''}${cs.backgroundColor}!important;`;}}catch(_){}
+ const st=document.createElement('style');st.id='rd-scoring-look';document.head.append(st);
+ const extra=`
+html body #rd-app.rd-scoring{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;height:100dvh!important;z-index:9000!important;box-sizing:border-box;${bg}}
+html body #rd-app.rd-scoring[hidden]{display:none!important}
+html body #rd-app.rd-scoring .rd-isec{order:2!important;margin-bottom:10px!important;display:flex!important;flex-direction:column!important;flex:0 0 auto!important;height:auto!important;max-height:none!important;overflow:visible!important}
+html body #rd-app.rd-scoring .single-dart-box{flex:0 0 auto!important;height:auto!important;overflow:visible!important}
+html body #rd-app.rd-scoring .dartboard-keypad,html body #rd-app.rd-scoring .keypad-grid{flex:0 0 auto!important;height:auto!important;min-height:max-content!important}
+html body #rd-app.rd-scoring>*{flex-shrink:0!important}
+html body #rd-app.rd-scoring .rd-nm small{font-weight:500;opacity:.7;font-size:.8em}`;
+ for(const r of out.concat(extra.trim().split('\n'))){try{st.sheet.insertRule(r,st.sheet.cssRules.length);}catch(_){}}
+}
+const dv=d=>d.base===50?50:d.base===25?25:d.base*d.mult;
+const lab=d=>d.base===0?'Miss':d.base===50?'Bull':d.base===25?'25':(d.mult===3?'T':d.mult===2?'D':'')+d.base;
+function dart(base){
+ if(!myTurn())return;D.cur=D.cur||[];if(D.cur.length>=3)return;
+ const mult=base===0?0:base>=25?(base===50?2:1):(D.mult||1);
+ D.cur.push({base,mult});D.mult=1;
+ const r=D.s.rest[D.me],sum=D.cur.reduce((a,d)=>a+dv(d),0),last=D.cur[D.cur.length-1];
+ const fin=sum===r&&(!D.cfg.dbl||last.mult===2);
+ const bust=sum>r||(D.cfg.dbl&&r-sum===1)||(sum===r&&!fin);
+ render();
+ if(fin||bust||D.cur.length===3){const n=D.cur.length,t=bust?0:sum;clearTimeout(D.sdT);D.sdT=setTimeout(()=>{D.cur=[];const res=enterKeep(t,fin?n:3);if(bust)toast('💥 Überworfen – No Score');if(res.err)toast(res.err);render();},bust||fin?450:250);}
+}
 function renderLive(){const l=$('rd-live');if(!l||!D)return;const on=Date.now()-D.seen<12000;l.textContent=on?'● live':'○ Gegner offline';l.className='rd-live'+(on?' on':'');}
 function onClick(e){
+ const t=e.target.closest('[data-undo-dart]');if(t&&D?.cur&&myTurn()){const k=+t.dataset.undoDart;if(k<D.cur.length){clearTimeout(D.sdT);D.cur=D.cur.slice(0,k);render();}return;}
  const b=e.target.closest('button');if(!b)return;const a=b.dataset.rd;
  if(a==='close')return close();
  if(a==='create'){const cfg={start:+$('rd-start').value,bo:+$('rd-bo').value,dbl:$('rd-dbl').checked};if(join(code4(),true,cfg))render();return;}
@@ -216,12 +277,16 @@ function onClick(e){
  if(a==='vc')return vcStart();
  if(a==='mute')return vcMute();
  if(a==='rematch'){const s=fresh(D.s.cfg,D.s.names);s.pids=D.s.pids;s.rev=D.s.rev+1;s.starter=1-D.s.starter;s.turn=s.starter;D.s=s;D.input='';send('rematch',{s});call({type:'gameon',name:s.names[s.turn],id:s.pids?.[s.turn]});render();return;}
+ if(b.dataset.mode){D.mode=b.dataset.mode;try{localStorage.setItem('dartpro.duel.mode',D.mode);}catch(_){}D.input='';render();return;}
+ if(b.dataset.mult){D.mult=+b.dataset.mult;render();return;}
+ if(b.dataset.sd!=null){dart(+b.dataset.sd);return;}
+ if(a==='reset'){D.cur=[];D.mult=1;render();return;}
  if(b.dataset.co){const box=$('rd-co');box.hidden=true;if(b.dataset.co==='x')return;const r=enterKeep(+box.dataset.total,+b.dataset.co);if(r.err)toast(r.err);return;}
  if(b.dataset.q!=null){const r=enterKeep(+b.dataset.q);if(r.err)toast(r.err);return;}
  if(b.dataset.k){if(!myTurn())return;const k=b.dataset.k;
   if(k==='back')D.input=D.input.slice(0,-1);else if(k==='ok'){const r=enterKeep(+(D.input||0));if(r.err){toast(r.err);D.input='';}}
   else if(D.input.length<3)D.input=(D.input+k).replace(/^0+(?=\d)/,'');
-  const d=$('rd-disp');if(d)d.textContent=D.input||'0';}
+  const d=$('rd-disp');if(d)d.textContent=D.input||'-';}
 }
 
 /* ---------- Einstieg: Startseite, Link aus der Push-Meldung, Wiederaufnahme ---------- */
