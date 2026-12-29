@@ -1,0 +1,10 @@
+VereinsDart Pro 0.76h – Turnier-Eingabe im neuen Scoring-Design
+===============================================================
+Die Punkte-Eingabe im Turnier sieht jetzt aus wie im Training:
+ - grüner Arena-Hintergrund, Spielerkarte am Wurf grün leuchtend, große Punktzahl in der Arena-Schrift
+ - "REST"-Zeile unter den Karten: z. B. "81 REST · Daniel ist am Wurf · Dart 2/3"
+ - SINGLE / DOUBLE / TRIPLE: Creme / Grün / Rot, wenn gewählt
+ - Zahlentasten mit Board-Farben (grüne bzw. rote Kante wie die Felder auf der Scheibe),
+   25 grün, Bull mit rotem Punkt, Fehlwurf rot
+ - Dart-Felder färben sich nach Treffer: Triple rot, Double grün, Single grau
+Reine Optik – Zählen, PIN-Freigabe, Kamera und Live-Übertragung funktionieren unverändert.
