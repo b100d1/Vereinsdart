@@ -12,4 +12,5 @@ Bei geschlossener App (Push):
    Push-Funktion jedes Ergebnis, das einen neuen Ersten macht; die Push-Funktion schickt dem
    Verdrängten "👑 Vom Thron gestoßen!" (Einstellung "Spielaufrufe"), höchstens 1× pro Stunde und Spiel.
  - Antippen der Meldung öffnet die App direkt mit der Revanche.
- - Code für die Push-Funktion: supabase/functions/dartpro-push/arcade-block.ts
+ - Push-Funktion (eingespielt, Version 8): supabase/functions/dartpro-push/index.ts – neue Arten "arcade" und "arcade_probe"
+ - Datenbank-Trigger eingespielt (Migration dart_arcade_dethrone_push_076i)
