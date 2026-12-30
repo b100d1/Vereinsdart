@@ -12,4 +12,4 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
-- 2026-12-30: Spracheingabe im Training bucht Gesamtpunkte immer als volle Aufnahme.
+- 2026-12-30: Spracheingabe im Training bucht Gesamtpunkte immer als volle Aufnahme (PR #1).
