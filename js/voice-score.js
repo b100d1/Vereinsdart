@@ -69,12 +69,22 @@ const PREF=['3:20','1:20','3:19','1:19','3:18','1:18','1:5','1:1'];
 ALL.sort((x,y)=>{const a=PREF.indexOf(x.mult+':'+x.base),b=PREF.indexOf(y.mult+':'+y.base);return (a<0?99:a)-(b<0?99:b);});
 function prefix(left,k){if(left===0)return [];if(k===0)return null;
  for(const x of ALL){const v=value(x);if(v<=left){const r=prefix(left-v,k-1);if(r)return [x,...r];}}return null;}
-function split(total,finishDouble){
- if(total===0)return [{base:0,mult:1},{base:0,mult:1},{base:0,mult:1}];
- if(!finishDouble)return prefix(total,3);
+/* Checkout: so wenige Pfeile wie möglich. Sonst immer eine volle Aufnahme mit 3 Pfeilen, damit der Nächste dran ist.
+   rest: aktueller Rest. Bei einem Überwurf darf der Rest unterwegs nicht genau auf 0 fallen (sonst zählte es als Leg). */
+function split(total,finishDouble,rest){
+ if(!finishDouble)return total===rest?prefix(total,3):visit(total,rest);
  const doubles=ALL.filter(x=>x.mult===2&&x.base!==25).concat([{base:25,mult:2}]);
  for(const n of [0,1,2])for(const d of doubles){const rem=total-value(d);if(rem<0)continue;const p=prefix(rem,n);if(p&&p.length===n)return [...p,d];}
  return null;
+}
+const MISSED={base:0,mult:1};
+function visit(total,rest){
+ // zuerst ohne Fehlwurf (60 = 20 · 20 · 20), erst danach mit (1 = 1 · Fehlwurf · Fehlwurf)
+ for(const list of [ALL,[...ALL,MISSED]])for(const a of list)for(const b of list){
+  const two=value(a)+value(b);if(two>total||value(a)===rest||two===rest)continue;
+  const c=list.find(x=>value(x)===total-two);if(c)return [a,b,c];
+ }
+ return rest==null?null:visit(total); // nur 180 bei Rest 60/120: geht nicht anders
 }
 
 /* ---------- Ziele ---------- */
@@ -106,8 +116,9 @@ function applyCam(t,r){
  if(r.total!=null){
   if(!x01(g))return {err:'Bei diesem Spiel bitte die einzelnen Pfeile sagen, z. B. „Triple 20, 5, Double 16“.'};
   if(IMPOSSIBLE.has(r.total)||r.total>180)return {err:`${r.total} kann man mit 3 Pfeilen nicht werfen.`};
+  if(m.hasDraft&&m.hasDraft())return {err:'In dieser Aufnahme sind schon Pfeile eingetragen. Bitte die restlichen Pfeile einzeln ansagen.'};
   const rest=Number(g.players[g.turn].score);const fin=g.finish==='double'||g.finish==null&&g.mode==='x01'&&g.finish!=='straight';
-  darts=split(r.total,r.total===rest&&fin);
+  darts=split(r.total,r.total===rest&&fin,rest);
   if(!darts)return {err:`${r.total} lässt sich so nicht auschecken.`};
  }
  const C=window.dartTrainingCore;const hits=darts.map(d=>{const h=C?C.hit(d.base,d.base===25?(d.mult===2?2:1):d.mult):{...d};if(h.value==null)h.value=value(d);return h;});
@@ -115,7 +126,7 @@ function applyCam(t,r){
  let use=hits;
  if(m.complete){for(let i=1;i<=hits.length;i++){if(m.complete(hits.slice(0,i))){use=hits.slice(0,i);break;}}}
  m.submit(use);
- return {ok:(r.total!=null?r.total+' · ':'')+darts.slice(0,use.length).map(label).join(' · ')};
+ return {ok:r.total!=null?r.total+' eingetragen':darts.slice(0,use.length).map(label).join(' · ')};
 }
 
 /* ---------- Oberfläche ---------- */
