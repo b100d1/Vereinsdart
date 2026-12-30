@@ -291,7 +291,7 @@ function onClick(e){
 
 /* ---------- Einstieg: Startseite, Link aus der Push-Meldung, Wiederaufnahme ---------- */
 function homeLink(){const links=document.querySelector('#view-home .home-links');if(!links||$('rd-home'))return;const a=document.createElement('button');a.type='button';a.id='rd-home';
- a.innerHTML='<strong>Fernduell</strong><span>Gegen jemanden an einem anderen Board</span>';a.onclick=open;links.append(a);}
+ a.innerHTML='<span class="club-icon" aria-hidden="true">⚔</span><strong>Fernduell</strong><span>Live gegen ein anderes Board</span>';a.onclick=open;links.append(a);}
 function fromHash(){const m=/^#fernduell=(\d{4})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);
  const go=()=>{if(!client()){setTimeout(go,700);return;}open();if(!D||D.code!==m[1]||D.host)join(m[1],false,null);render();};setTimeout(go,800);}
 function resume(){if(/^#fernduell=/.test(location.hash))return;try{const l=JSON.parse(localStorage.getItem('dartpro.duel.last')||'null');if(l&&Date.now()-l.at<3*3600*1000&&!D){const go=()=>{if(!client()){setTimeout(go,800);return;}join(l.code,l.host,l.cfg);};go();}}catch(_){}}

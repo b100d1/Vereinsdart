@@ -233,7 +233,7 @@ async function pdf(d){
 
 /* ---------- Einstieg auf der Startseite ---------- */
 function mount(){const links=document.querySelector('#view-home .home-links');if(!links||$('ls-home'))return;
- const b=document.createElement('button');b.type='button';b.id='ls-home';b.innerHTML='<strong>Liga-Spieltag</strong><span>Mannschaft &amp; Spielbericht</span>';b.onclick=()=>open();links.append(b);}
+ const b=document.createElement('button');b.type='button';b.id='ls-home';b.innerHTML='<span class="club-icon" aria-hidden="true">⚑</span><strong>Liga-Spieltag</strong><span>Mannschaft &amp; Spielbericht</span>';b.onclick=()=>open();links.append(b);}
 mount();setTimeout(mount,1500);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!root.hidden)close();});
 window.dpLeagueDay={open,close,plan,score,report,summary,state:()=>S};

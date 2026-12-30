@@ -80,3 +80,6 @@ body.tr-playing #tr-arena>.tr-row:not(:first-child) button{border-radius:12px!im
 .tr-hc-chip small{font-family:system-ui;font-size:.7rem;color:var(--muted,#9aa5ae)}
 .tr-hc-note{flex-basis:100%;margin:4px 0 0;font-size:.75rem;color:var(--muted,#9aa5ae)}
 .tr-hc-tag{font-style:normal;font-size:.68rem;padding:1px 6px;border-radius:999px;background:rgba(245,197,66,.18);color:#ffd76a;vertical-align:middle}
+.trd-quick button.trq-duel{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(120deg,rgba(249,115,22,.28),rgba(18,24,32,.92) 70%);border-color:rgba(249,115,22,.45)}
+.trd-quick .trq-duel>span:first-child{font-size:1.7rem}.trq-duel .trq-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:inherit}
+.trq-duel .trq-t b{font-size:1rem;margin:0}.trq-duel .trq-t small{font-size:.72rem}.trq-duel>i{font-style:normal;font-size:1.6rem;color:#f9a15a}

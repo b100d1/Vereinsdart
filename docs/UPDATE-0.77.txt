@@ -42,6 +42,9 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
    „REST“-Zeile, Einzelpfeile mit farbigen Board-Tasten oder Aufnahme gesamt; Dart antippen = korrigieren).
    Sprachchat-Knopf schon im Warte-/Einladebildschirm; der Ton bleibt jetzt auch nach jedem Wurf bestehen.
 
+0.77d: Liga-Spieltag (⚑) und Fernduell (⚔) haben auf der Startseite ein Symbol wie die anderen Kacheln.
+   Das Fernduell gibt es jetzt auch im Trainings-Reiter als eigene Kachel unter „Mein Plan / Profis / Bestes Leg“.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
    Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,

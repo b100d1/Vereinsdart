@@ -35,11 +35,13 @@ function renderDash(){
   <button type="button" data-trq="plan"><span>📋</span><b>Mein Plan</b><small>Profi-Trainer</small></button>
   <button type="button" data-trq="pros"><span>🏆</span><b>Profis</b><small>Littler & Co.</small></button>
   <button type="button" data-trq="ghost"><span>👻</span><b>Bestes Leg</b><small>Gegen dich selbst</small></button>
+  <button type="button" data-trq="duel" class="trq-duel"><span>⚔️</span><span class="trq-t"><b>Fernduell</b><small>Gegen jemanden an einem anderen Board – mit Push-Einladung &amp; Sprachchat</small></span><i aria-hidden="true">›</i></button>
  </div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-trq]');if(!b)return;const a=b.dataset.trq;
  if(a==='plan')window.dartTrainer?.open?.('plan');
  else if(a==='pros'){const h=$('pro-hub');if(h){const head=h.querySelector('[data-pro="toggle"]');if(head&&head.getAttribute('aria-expanded')!=='true')head.click();setTimeout(()=>$('pro-hub')?.scrollIntoView({behavior:'smooth',block:'start'}),60);}}
+ else if(a==='duel'){window.dpRemoteDuel?.open?.();}
  else if(a==='ghost'){const st=$('tr-ghost-start');const det=st?.closest('details');if(det){det.open=true;det.scrollIntoView({behavior:'smooth',block:'center'});}}
 });
 
