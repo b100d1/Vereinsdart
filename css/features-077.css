@@ -172,3 +172,18 @@ html.rd-open{overflow:hidden}
 .rd-vcb.on{background:rgba(74,222,128,.2);border:1px solid #4ade80}.rd-vcb.ring{background:rgba(249,115,22,.25);border:1px solid #f97316}
 .rd-end{text-align:center}
 .rd-toast{z-index:9500}
+/* Fernduell im Scorer-Design (Rest kommt aus den Turnier-Scorer-Regeln) */
+#rd-app.rd-scoring .rd-live{font-size:11px;margin-left:6px}
+#rd-app.rd-scoring .rd-isec.rd-off{opacity:.4;pointer-events:none}
+#rd-app.rd-scoring .rd-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;order:3}
+#rd-app.rd-scoring .rd-row .btn-sm{width:auto;margin:0}
+#rd-app.rd-scoring .rd-row .btn-sm[disabled]{opacity:.4}
+#rd-app.rd-scoring .rd-vc{margin:0 0 8px}
+#rd-app.rd-scoring .rd-vcb{padding:8px;font-size:13px}
+#rd-app.rd-scoring .scorer-card.rd-won{border-color:#62d35b!important}
+#rd-app.rd-scoring .rd-end{text-align:center;order:2}
+#rd-app.rd-scoring .sd-tile{cursor:pointer}
+#rd-app.rd-scoring>.rd-vc,#rd-app.rd-scoring>.rd-voice,#rd-app.rd-scoring>.s076-status{order:1}
+.rd-vcb{border:1px solid rgba(98,211,91,.45)!important;background:rgba(98,211,91,.12)!important}
+.rd-vcb.on{background:rgba(98,211,91,.25)!important;border-color:#62d35b!important}
+.rd-vcb.ring{background:rgba(249,115,22,.25)!important;border-color:#f97316!important}

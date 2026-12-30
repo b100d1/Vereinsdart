@@ -38,6 +38,10 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
    Grenze: Manche Mobilfunknetze lassen direkte Verbindungen nicht zu – dann zeigt die App „keine Verbindung“,
    das Duell selbst läuft trotzdem weiter.
 
+0.77c: Fernduell im gleichen Scoring-Design wie Turnier und Training (Spielerkarten mit Figur und Checkout-Weg,
+   „REST“-Zeile, Einzelpfeile mit farbigen Board-Tasten oder Aufnahme gesamt; Dart antippen = korrigieren).
+   Sprachchat-Knopf schon im Warte-/Einladebildschirm; der Ton bleibt jetzt auch nach jedem Wurf bestehen.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
    Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,
