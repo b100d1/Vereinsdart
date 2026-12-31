@@ -225,7 +225,7 @@ function recordStats(){
  const i=state.players.findIndex(p=>!p.bot&&(p.id==='guest:self'||p.id==='member:'+pid));
  state.statsSent=true;
  const summary=i<0?null:window.dartStatsCore.summarize(state,i);
- if(summary)window.dartStats.record(summary);
+ if(summary)state.statsId=window.dartStats.record(summary);
 }
 function schedule(){clearTimeout(timer);if(!state||state.done||!visible())return;
  if(pending){timer=setTimeout(()=>{if(visible())advance();},AUTO_NEXT_MS);return;}
@@ -233,8 +233,11 @@ function schedule(){clearTimeout(timer);if(!state||state.done||!visible())return
 $('tr-hc').onchange=renderHc;$('tr-start').addEventListener('change',renderHc);
 $('tr-go').onclick=()=>{if(state&&!state.done&&!confirm('Laufendes Training durch ein neues Spiel ersetzen?'))return;try{const hcOn=$('tr-hc').checked&&selectedMode==='x01'&&roster.length>1,hcs=hcOn?handicaps():null;state=C.create(selectedMode,hcOn?roster.map((p,i)=>({...p,hc:hcs[i].hc})):roster,{start:+$('tr-start').value,finish:$('tr-finish').value,bestOf:+$('tr-best').value,range:$('tr-range').value});history=[];pending=false;last=[];screen='game';$('tr-error').textContent='';persist();render();schedule();}catch(e){$('tr-error').textContent=e.message;}};
 $('tr-next').onclick=advance;$('tr-caller').onclick=()=>setCaller(!callerOn());
-$('tr-undo').onclick=()=>{if(!history.length)return;clearTimeout(timer);const prev=history.pop();state=prev.state;pending=prev.pending;last=prev.last;mult=1;persist();render();schedule();};
-$('tr-back').onclick=()=>{screen='setup';clearTimeout(timer);render();};$('tr-new').onclick=$('tr-back').onclick;$('tr-resume').onclick=()=>{screen='game';render();schedule();};
+$('tr-undo').onclick=()=>{if(!history.length)return;clearTimeout(timer);const prev=history.pop(),sentId=state?.statsSent&&state.statsId;state=prev.state;
+ // Statistik: noch nicht gesendet → zurückziehen und neu zählen; schon gesendet → nicht ein zweites Mal zählen.
+ if(sentId&&!window.dartStats?.withdraw(sentId)){state.statsSent=true;state.statsId=sentId;}
+ pending=prev.pending;last=prev.last;mult=1;persist();render();schedule();};
+$('tr-back').onclick=()=>{if(state?.done)window.dartStats?.flush(true);screen='setup';clearTimeout(timer);render();};$('tr-new').onclick=$('tr-back').onclick;$('tr-resume').onclick=()=>{screen='game';render();schedule();};
 panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.whoTab){whoTab(b.dataset.whoTab);return;}if(b.dataset.whoMember){const id=b.dataset.whoMember,k=roster.findIndex(q=>q.id==='member:'+id);if(k>=0){roster.splice(k,1);renderRoster();}else{const o=memberList().find(m=>m.id===id);addMember((typeof clubDatabase!=='undefined'?clubDatabase:[]).find(p=>String(p.id)===id)||o);}return;}if(b.id==='tr-who-all'){memberList().forEach(m=>addMember((typeof clubDatabase!=='undefined'?clubDatabase:[]).find(p=>String(p.id)===m.id)||m));return;}if(b.dataset.botLevel){const v=b.dataset.botLevel==='me'?(myAvg()||50):+b.dataset.botLevel;addBot(v,b.dataset.botName);b.classList.add('added');setTimeout(()=>b.classList.remove('added'),700);return;}if(b.id==='tr-bot-pros'){const h=document.getElementById('pro-hub');if(h){h.scrollIntoView({behavior:'smooth',block:'start'});h.querySelector('details')?.setAttribute('open','');}return;}if(b.dataset.mode)setMode(b.dataset.mode);if(b.dataset.remove!==undefined){roster.splice(+b.dataset.remove,1);renderRoster();}if(b.dataset.mult){mult=+b.dataset.mult;render();}if(b.dataset.hit!==undefined&&state&&!state.done&&!pending&&!state.players[state.turn].bot){history.push({state:JSON.parse(JSON.stringify(state)),pending,last:last.slice()});history=history.slice(-50);take(C.hit(+b.dataset.hit,mult));persist();render();schedule();}});
 const camera={
  scoreboard:()=>({turn:state.turn,players:state.players.map(p=>({name:state.mode==='killer'?p.name+' · '+p.num+(p.killer?' 💀':''):p.name,score:['clock','doubles'].includes(state.mode)?Math.min(21,p.target-1)+'/21':state.mode==='killer'?(p.lives>0?'❤️'.repeat(p.lives):'☠️'):p.score})),caption:state.mode==='x01'?'Restpunkte · gebucht':state.mode==='killer'?'💀 Killer · Leben':'Trainingsstand · gebucht',detail:target(state)}),

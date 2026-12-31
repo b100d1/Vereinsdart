@@ -1,5 +1,5 @@
 /* Change VERSION for every release. Never cache API calls or account data. */
-const VERSION = 'dartpro-pwa-20261230-paket-077e';
+const VERSION = 'dartpro-pwa-20261231-paket-077f';
 const OFFLINE = '/offline.html';
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll([OFFLINE, '/icons/icon-192.png'])));

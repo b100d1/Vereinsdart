@@ -50,6 +50,10 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
    manchen Zahlen offen (z. B. 60 = nur ein Pfeil). Ein angesagter Überwurf kann kein Leg mehr gewinnen.
    Sind schon Pfeile eingetragen, bittet die App, die restlichen einzeln anzusagen.
 
+0.77f: Training: Wer nach Spielende „Letzte Eingabe zurück“ tippt und den Pfeil korrigiert, hatte das Spiel bisher
+   doppelt in der Statistik. Jetzt wartet ein fertiges Spiel 15 Sekunden (oder bis „Zur Auswahl“), bevor es
+   eingetragen wird; eine Korrektur in dieser Zeit ersetzt den alten Wert. Danach zählt das Spiel nur einmal.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
    Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,
