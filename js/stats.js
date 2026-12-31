@@ -16,14 +16,26 @@ const nameOf=id=>club().find(p=>Number(p.id)===Number(id))?.name||'Spieler #'+id
 const QKEY='dartpro.stats.queue';
 function queue(){try{return JSON.parse(localStorage.getItem(QKEY)||'[]');}catch(_){return [];}}
 function saveQueue(q){try{localStorage.setItem(QKEY,JSON.stringify(q.slice(-50)));}catch(_){}}
-async function flush(){
- const q=queue();if(!q.length||!member()||!navigator.onLine)return;
- const left=[];
- for(const item of q){try{const {data,error}=await supabaseClient.rpc('dart_stats',{action:'add',p:item});
-  if(error||data?.error&&!/Tageslimit|Bereich|Ungültig/.test(data.error))left.push(item);}catch(_){left.push(item);}}
- saveQueue(left);if(q.length!==left.length){state.loadedAt=0;if(visible())load();}
+// 0.77f: Ein fertiges Spiel wartet kurz, damit „Rückgängig“ es noch zurückziehen kann (sonst zählt es doppelt).
+const HOLD_MS=15000;let sending=null,again=false,holdTimer=null;
+async function flush(now){
+ if(sending){again=true;return;}
+ const all=queue();if(!all.length||!member()||!navigator.onLine)return;
+ // Obergrenze HOLD_MS: auch bei verstellter Geräteuhr bleibt nichts dauerhaft liegen.
+ const wait=x=>now===true||!x.hold?0:Math.min(HOLD_MS,x.hold-Date.now()),q=all.filter(x=>wait(x)<=0),held=all.filter(x=>wait(x)>0);
+ clearTimeout(holdTimer);if(held.length)holdTimer=setTimeout(flush,Math.min(...held.map(wait))+50);
+ if(!q.length)return;
+ const done=new Set();sending=new Set(q.map(x=>x.id));
+ for(const {hold,...item} of q){try{const {data,error}=await supabaseClient.rpc('dart_stats',{action:'add',p:item});
+  if(!(error||data?.error&&!/Tageslimit|Bereich|Ungültig/.test(data.error)))done.add(item.id);}catch(_){}}
+ // Warteschlange neu lesen: Während des Sendens kann ein Spiel dazugekommen sein.
+ sending=null;saveQueue(queue().filter(x=>!done.has(x.id)));
+ if(done.size){state.loadedAt=0;if(visible())load();}
+ if(again){again=false;flush();}
 }
-function record(summary){saveQueue([...queue(),{id:crypto.randomUUID(),...summary}]);flush();}
+function record(summary){const id=crypto.randomUUID();saveQueue([...queue(),{id,hold:Date.now()+HOLD_MS,...summary}]);flush();return id;}
+// true: Eintrag war noch nicht unterwegs und ist entfernt. false: schon (vielleicht) auf dem Server.
+function withdraw(id){const q=queue();if(sending?.has(id)||!q.some(x=>x.id===id))return false;saveQueue(q.filter(x=>x.id!==id));return true;}
 
 // ---------- Daten ----------
 const state={tab:'rank',sort:'delta',player:null,games:[],training:[],volume:[],since:null,me:null,hide:false,loadedAt:0,error:'',busy:false};
@@ -163,8 +175,10 @@ section.addEventListener('change',async e=>{
 function visible(){return host.style.display!=='none';}
 const sv=window.switchView;
 window.switchView=function(view){const r=sv.apply(this,arguments);if(view==='stats'){flush();if(Date.now()-state.loadedAt>60000)load();else render();}return r;};
-window.addEventListener('online',flush);
+window.addEventListener('online',()=>flush());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush();});
+setTimeout(flush,8000); // Reste vom letzten Besuch
 setInterval(()=>{if(!document.hidden&&visible()&&Date.now()-state.loadedAt>120000)load();},30000);
-window.dartStats={record,flush,load,state};
+window.dartStats={record,withdraw,flush,load,state};
 render();
 })();
