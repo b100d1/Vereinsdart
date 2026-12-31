@@ -140,7 +140,8 @@ function toast(t){let el=$('ls-toast');if(!el){el=document.createElement('div');
 /* ---------- Einzel mit dem Scorer ---------- */
 function playScorer(d,i){
  const g=d.games[i];const a=d.A[g.a[0]],b=d.B[g.b[0]];
- const ok=window.dartTrainingUI.prepare({mode:'x01',players:[{id:a.id!=null?a.id:'guest:'+a.name,name:a.name},{id:'guest:ls-'+b.name,name:b.name+' ('+d.opp+')'}],bestOf:d.bestOf,start:d.start,tag:'ligaday:'+d.id+':'+i});
+ // „member:“ wie in der Trainingsauswahl, sonst fehlt das Spiel in Statistik und Gutschrift.
+ const ok=window.dartTrainingUI.prepare({mode:'x01',players:[{id:a.id!=null?'member:'+a.id:'guest:'+a.name,name:a.name},{id:'guest:ls-'+b.name,name:b.name+' ('+d.opp+')'}],bestOf:d.bestOf,start:d.start,tag:'ligaday:'+d.id+':'+i});
  if(!ok){alert('Der Scorer konnte nicht gestartet werden.');return;}
  S.active={day:d.id,g:i};save();close();try{switchView('bot');}catch(_){}
  setTimeout(()=>{try{window.dartTrainingUI.render();}catch(_){}},200);

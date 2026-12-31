@@ -103,7 +103,7 @@ async function play(keys,crowd){
 // ---------------- Ansage-Logik ----------------
 const speakOn=()=>get(SPEAK_KEY)!=='0'; /* 0.76c: Caller standardmäßig an, überall */
 const voice=()=>get(VOICE_KEY)||'tv';
-function nameKey(name,id){if(!manifest)return null;if(id!=null&&manifest.files['name_'+id])return 'name_'+id;const k=manifest.names&&manifest.names[norm(name)];return k&&manifest.files[k]?k:null;}
+function nameKey(name,id){if(!manifest)return null;if(id!=null)id=String(id).replace(/^member:/,'');if(id!=null&&manifest.files['name_'+id])return 'name_'+id;const k=manifest.names&&manifest.names[norm(name)];return k&&manifest.files[k]?k:null;}
 const Caller={
  get available(){return !!(manifest&&manifest.files);},
  active(){return speakOn()&&voice()==='tv'&&this.available&&!!audio();},

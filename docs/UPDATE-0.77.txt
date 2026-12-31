@@ -54,6 +54,10 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
    doppelt in der Statistik. Jetzt wartet ein fertiges Spiel 15 Sekunden (oder bis „Zur Auswahl“), bevor es
    eingetragen wird; eine Korrektur in dieser Zeit ersetzt den alten Wert. Danach zählt das Spiel nur einmal.
 
+0.77g: Liga-Spieltag: Ein Einzel „Mit dem Scorer spielen“ zählt jetzt auch in der eigenen Statistik und lässt sich
+   wie ein normales Training gutschreiben. Bisher wurde der eigene Spieler dort nicht als Mitglied erkannt.
+   Der Caller findet die Namensansage im Training jetzt auch über die Spielernummer.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
    Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,
