@@ -18,7 +18,7 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
-- 2027-01-01: Training: Knopf „Weiter“ zwischen zwei Aufnahmen ist wieder lesbar (PR folgt).
+- 2027-01-01: Training: Knopf „Weiter“ zwischen zwei Aufnahmen ist wieder lesbar (PR #4).
 - 2026-12-31: Liga-Einzel mit dem Scorer zählt in der eigenen Statistik und Gutschrift (PR #3).
 - 2026-12-31: Korrigiertes Trainingsspiel zählt nicht mehr doppelt in der Statistik (PR #2).
 - 2026-12-30: Spracheingabe im Training bucht Gesamtpunkte immer als volle Aufnahme (PR #1).
