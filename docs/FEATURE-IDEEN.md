@@ -24,7 +24,7 @@ Nutzen: 1 (nett) bis 5 (bringt allen viel) · Aufwand: 1 (klein) bis 5 (sehr gro
 ## Gebaut
 
 - 2027-01-01 · 0.78 · **Team-Duell** (Vereinsabend · Nutzen 5 · Aufwand 3): Teams fair auslosen und an einem Board gemeinsam
-  gegeneinander spielen. Für den Donnerstag, wenn Anfänger und Starke zusammen spielen wollen. (PR offen)
+  gegeneinander spielen. Für den Donnerstag, wenn Anfänger und Starke zusammen spielen wollen. (PR #7)
 
 ## Abgelehnt
 
