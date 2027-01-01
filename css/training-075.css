@@ -112,3 +112,18 @@ body.tr-playing #tr-arena{overflow-y:auto}
 body.tr-playing #tr-arena:not(.local-camera-on) #tr-input{flex:1 0 auto!important}
 body.tr-playing #tr-arena .tr-keys{grid-auto-rows:minmax(36px,1fr)}
 }
+/* 0.78a: Spielende mit Rangliste und „Nochmal spielen“ */
+body.tr-playing #tr-arena>#tr-end{flex:none;display:flex;flex-direction:column;gap:8px;margin:6px 0;padding:12px;border-radius:16px;background:linear-gradient(160deg,#18202a,#10151c);border:1px solid rgba(98,211,91,.35)}
+body.tr-playing #tr-arena>#tr-end.many{flex:0 1 auto;min-height:190px}
+#tr-end-list{list-style:none;margin:0;padding:0;min-height:0;overflow-y:auto}
+#tr-end-list li{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 6px;border-bottom:1px solid #262f3b}
+#tr-end-list li:last-child{border-bottom:0}
+#tr-end-list em{flex:0 0 28px;font-style:normal;text-align:center;color:#9aa5ae;font-family:var(--font-h);font-size:1.05rem}
+#tr-end-list span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tr-end-list b{font-family:var(--font-h);font-size:1.1rem;letter-spacing:.02em;white-space:nowrap}
+#tr-end-list .win span{font-weight:700}#tr-end-list .win b{color:#9be894}
+#tr-hub #tr-end button{flex:none;border-radius:12px}
+#tr-hub #tr-again{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:56px;padding:8px 14px;background:linear-gradient(180deg,#72dc6a,#4cbf4f);border-color:#62d35b;color:#0b1f0d}
+#tr-again b{font-family:var(--font-h);font-size:1.3rem;line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
+#tr-again small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;color:#12300f}
+#tr-hub #tr-end-back{background:#141a22;border-color:#2a3340}

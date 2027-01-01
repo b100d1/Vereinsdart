@@ -1,0 +1,14 @@
+VereinsDart Pro 0.78a – Training: „Nochmal spielen“
+===================================================
+Nach einem Trainingsspiel war der Bildschirm fast leer, ein neues Spiel ging nur über das Menü und die Auswahl.
+Jetzt steht dort (training.js, css/training-075.css):
+   • Rangliste aller Mitspieler (ab 2 Leuten).
+   • „Nochmal spielen“: gleiche Leute, gleicher Modus, gleiche Einstellungen (auch Handicap, Bots und Profis).
+     Wer anfängt, wechselt reihum; der Name steht im Knopf.
+   • „Anderes Spiel auswählen“ führt zurück zur Auswahl.
+Eine offene Gutschrift wird beim Tipp auf „Nochmal spielen“ gleich mit vorgemerkt. Ist ein Vergleichsleg eine neue
+Bestleistung, fragt die App vorher, ob sie es speichern soll. Beim Liga-Einzel gibt es den Knopf nicht.
+Direkt nach dem letzten Dart reagiert der Knopf kurz nicht, damit ein Doppeltipp nichts auslöst.
+Außerdem heißt es jetzt „Du gewinnst!“ statt „Du gewinnt!“ und allein „Fertig!“.
+
+Kein Server-Teil, keine Migration.
