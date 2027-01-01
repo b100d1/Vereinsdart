@@ -112,7 +112,7 @@ function renderPlay(){
   <details class="ls-more"><summary>Statistik${(+g.s180a||+g.s180b||+g.hfa||+g.hfb)?' ✓':''}${g.avga?` · Ø ${g.avga} / ${g.avgb}`:''}</summary>
    <div class="ls-stat"><label>180er ${esc(d.home?'Heim':'Gast')}<input type="number" min="0" max="20" data-st="${left.s==='a'?'s180a':'s180b'}" value="${+g[left.s==='a'?'s180a':'s180b']||0}"></label><label>180er ${esc(d.home?'Gast':'Heim')}<input type="number" min="0" max="20" data-st="${right.s==='a'?'s180a':'s180b'}" value="${+g[right.s==='a'?'s180a':'s180b']||0}"></label>
    <label>Highfinish ${esc(d.home?'Heim':'Gast')}<input type="number" min="0" max="170" data-st="${left.s==='a'?'hfa':'hfb'}" value="${+g[left.s==='a'?'hfa':'hfb']||''}" placeholder="ab 100"></label><label>Highfinish ${esc(d.home?'Gast':'Heim')}<input type="number" min="0" max="170" data-st="${right.s==='a'?'hfa':'hfb'}" value="${+g[right.s==='a'?'hfa':'hfb']||''}" placeholder="ab 100"></label></div></details>
-  ${g.type==='E'&&!fin&&window.dartTrainingUI?`<button type="button" class="ls-play" data-ls="scorer">▶ Mit dem Scorer spielen</button>`:''}</article>`;}).join('')}</div>
+  ${g.type==='E'&&!fin&&window.dartTrainingUI?`<button type="button" class="ls-play" data-ls="scorer">▶ Mit dem Scorer spielen</button>`:''}${canFix(d,i)?`<button type="button" class="ls-play" data-ls="fix">↩ Vertippt? Im Scorer korrigieren</button>`:''}</article>`;}).join('')}</div>
  <button type="button" class="ls-btn ls-danger ls-wide" data-ls="delete">🗑 Spieltag löschen</button>
  <p class="ls-hint">Wird auf diesem Gerät gespeichert. Ein Spiel ist fertig, sobald eine Seite ${n} ${n===1?'Leg':'Legs'} hat.</p></div>`;
 }
@@ -132,6 +132,7 @@ root.addEventListener('click',e=>{
  else if(a==='pdf')pdf(d);
  else if(a==='text')shareText(d);
  else if(a==='delete'){if(d&&confirm('Diesen Spieltag wirklich löschen?')){S.days=S.days.filter(x=>x.id!==d.id);S.open=null;save();screen='list';render();}}
+ else if(a==='fix'){close();try{switchView('bot');}catch(_){}}
  else if(a==='scorer'&&gEl&&d)playScorer(d,+gEl.dataset.g);
 });
 root.addEventListener('change',e=>{const st=e.target.dataset?.st;const gEl=e.target.closest('[data-g]');const d=cur();if(!st||!gEl||!d)return;const g=d.games[+gEl.dataset.g];g[st]=Math.max(0,Math.min(st.startsWith('hf')?170:20,parseInt(e.target.value,10)||0));save();});
@@ -148,19 +149,36 @@ function playScorer(d,i){
 }
 const pill=document.createElement('button');pill.type='button';pill.id='ls-pill';pill.className='ls-pill';pill.hidden=true;document.body.append(pill);
 pill.onclick=()=>{open(S.active?.day);};
+// Ergebnis aus dem Scorer; bei Gleichstand nach Legs bleibt das Spiel offen.
+function scorerResult(d,st){
+ const [p,q]=st.players,pl=p.legs||0,ql=q.legs||0,n=need(d);
+ const avg=x=>x.darts?(3*x.total/x.darts).toFixed(1):'';
+ const r={la:Math.min(n,pl),lb:Math.min(n,ql),avga:avg(p),avgb:avg(q)};
+ if(!done(d,r)){if(pl>ql)r.la=n;else if(ql>pl)r.lb=n;}
+ return r;
+}
+const linked=(A,d)=>{const st=window.dartTrainingUI?.getState?.();return st&&st.tag==='ligaday:'+d.id+':'+A.g?st:null;};
+const canFix=(d,i)=>{const A=S.active;return !!(A?.res&&A.day===d.id&&A.g===i&&linked(A,d)&&$('tr-arena')&&!$('tr-arena').hidden);};
+/* Die Verknüpfung bleibt auch nach Spielende bestehen: Wird im Scorer „Letzte Eingabe zurück“ getippt, geht das Spiel
+   hier wieder auf und das korrigierte Ergebnis ersetzt das alte. Von Hand geänderte Legs haben Vorrang. */
 function watch(){
  const A=S.active;if(!A){pill.hidden=true;return;}
- const d=S.days.find(x=>x.id===A.day);const st=window.dartTrainingUI?.getState?.();
- if(!d){S.active=null;save();pill.hidden=true;return;}
- const g=d.games[A.g];
- if(st&&st.tag==='ligaday:'+d.id+':'+A.g){
-  if(st.done){const [p,q]=st.players;g.la=Math.min(need(d),p.legs||0);g.lb=Math.min(need(d),q.legs||0);
-   if(!done(d,g)){if((p.legs||0)>(q.legs||0))g.la=need(d);else if((q.legs||0)>(p.legs||0))g.lb=need(d);}
-   g.avga=p.darts?(3*p.total/p.darts).toFixed(1):'';g.avgb=q.darts?(3*q.total/q.darts).toFixed(1):'';
-   S.active=null;save();pill.hidden=true;const r=score(d);toast(`🏟️ Spiel #${g.no} eingetragen: ${g.la}:${g.lb} · Stand ${d.home?r.a:r.b}:${d.home?r.b:r.a}`);setTimeout(()=>open(d.id),1600);return;}
-  pill.textContent=`🏟️ Liga-Spiel #${g.no} läuft · Spieltag öffnen`;pill.hidden=!root.hidden;return;}
- // Training wurde für etwas anderes benutzt → Verknüpfung lösen
- S.active=null;save();pill.hidden=true;
+ const d=S.days.find(x=>x.id===A.day),g=d?.games[A.g];
+ if(!g){S.active=null;save();pill.hidden=true;return;}
+ // Nach dem Neuladen ist das Training erst nach der Anmeldung wieder da: Verknüpfung behalten, nur ausblenden.
+ const st=linked(A,d);if(!st){pill.hidden=true;return;}
+ if(A.res&&(g.la!==A.res.la||g.lb!==A.res.lb)){S.active=null;save();pill.hidden=true;return;}
+ if(!st.done){
+  if(A.res){Object.assign(g,A.prev);A.res=null;A.fixed=true;save();toast(`↩ Spiel #${g.no} ist wieder offen`);}
+  pill.textContent=`🏟️ Liga-Spiel #${g.no} läuft · Spieltag öffnen`;pill.hidden=!root.hidden;return;
+ }
+ pill.hidden=true;
+ const r=scorerResult(d,st);if(A.res&&JSON.stringify(A.res)===JSON.stringify(r))return;
+ const fixed=A.fixed||!!A.res;
+ if(!A.res)A.prev={la:g.la,lb:g.lb,avga:g.avga||'',avgb:g.avgb||''};
+ Object.assign(g,r);A.res=r;A.fixed=false;save();
+ const t=score(d);toast(`🏟️ Spiel #${g.no} ${fixed?'korrigiert':'eingetragen'}: ${d.home?g.la:g.lb}:${d.home?g.lb:g.la} · Stand ${d.home?t.a:t.b}:${d.home?t.b:t.a}`);
+ setTimeout(()=>{if(S.active===A&&A.res&&linked(A,d)?.done)open(d.id);},1600);
 }
 setInterval(watch,1500);
 
