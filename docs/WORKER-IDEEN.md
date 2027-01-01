@@ -20,7 +20,7 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
-- 2027-01-01: Training auf kleinen Handys: Zahlentasten wieder gut treffbar, Stream-Knopf verdeckt nichts mehr (PR folgt).
+- 2027-01-01: Training auf kleinen Handys: Zahlentasten wieder gut treffbar, Stream-Knopf verdeckt nichts mehr (PR #5).
 - 2027-01-01: Training: Knopf „Weiter“ zwischen zwei Aufnahmen ist wieder lesbar (PR #4).
 - 2026-12-31: Liga-Einzel mit dem Scorer zählt in der eigenen Statistik und Gutschrift (PR #3).
 - 2026-12-31: Korrigiertes Trainingsspiel zählt nicht mehr doppelt in der Statistik (PR #2).
