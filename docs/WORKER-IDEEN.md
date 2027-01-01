@@ -9,8 +9,6 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
   der Spielerwechsel läuft. Der Text sollte das unterscheiden.
 - Training: Einen angesagten Checkout nach der Anzahl der Darts fragen (wie im Turnier und im Fernduell).
   Heute wird der kürzeste Weg gebucht, der Average kann dadurch etwas zu hoch sein.
-- Training: Nach Spielende ist der Bildschirm fast leer. Ein Knopf „Nochmal spielen“ (gleiche Spieler, gleicher
-  Modus) würde helfen; heute geht es nur über das Menü.
 - Training auf sehr kleinen Handys (360×640) bei Bermuda und Checkout-Trainer: Die Zahlentasten sind dort noch etwas
   niedrig (rund 30 px), weil zusätzlich die Rundenleiste und der Hinweis Platz brauchen.
 - Cricket im Training: Die Tabelle „Cricket-Marken“ ist unten auf 90 px begrenzt, auf kleinen Handys sieht man nur die
@@ -18,6 +16,7 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
+- 2027-01-01: Training: Nach dem Spiel gibt es eine Rangliste und den Knopf „Nochmal spielen“ (PR #XX).
 - 2027-01-01: Liga-Spieltag: Korrektur im Scorer ändert auch das eingetragene Liga-Ergebnis (PR #6).
 - 2027-01-01: Training auf kleinen Handys: Zahlentasten wieder gut treffbar, Stream-Knopf verdeckt nichts mehr (PR #5).
 - 2027-01-01: Training: Knopf „Weiter“ zwischen zwei Aufnahmen ist wieder lesbar (PR #4).
