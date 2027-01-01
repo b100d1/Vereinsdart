@@ -61,6 +61,10 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
 0.77h: Training: Der Knopf „Weiter“ zwischen zwei Aufnahmen war dunkel auf dunkel und nicht lesbar. Er ist jetzt grün
    wie die anderen Hauptknöpfe, und die Knöpfe in dieser Reihe sind gleich hoch.
 
+0.77i: Training auf kleinen Handys (z. B. iPhone SE): Die Zahlentasten waren nur ein schmaler Streifen und sind jetzt
+   wieder gut zu treffen (6 statt 5 Tasten je Reihe, Anzeigen etwas kompakter). Der Knopf „Spiel streamen“ verdeckte die
+   19 und 20; er sitzt im Training jetzt als Symbol 📡 oben rechts. „Mikro bleibt an“ wird nicht mehr abgeschnitten.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
    Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,

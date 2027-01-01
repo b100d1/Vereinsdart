@@ -86,3 +86,29 @@ body.tr-playing #tr-arena>.tr-row:not(:first-child) #tr-next{background:linear-g
 .trd-quick button.trq-duel{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;background:linear-gradient(120deg,rgba(249,115,22,.28),rgba(18,24,32,.92) 70%);border-color:rgba(249,115,22,.45)}
 .trd-quick .trq-duel>span:first-child{font-size:1.7rem}.trq-duel .trq-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:inherit}
 .trq-duel .trq-t b{font-size:1rem;margin:0}.trq-duel .trq-t small{font-size:.72rem}.trq-duel>i{font-style:normal;font-size:1.6rem;color:#f9a15a}
+/* 0.77i: „Spiel streamen“ liegt im Training als rundes Symbol oben rechts statt über den Zahlentasten */
+body.tr-playing .dp-cast-btn{top:max(8px,env(safe-area-inset-top));right:max(10px,calc(50vw - 310px));bottom:auto;width:44px;height:40px;padding:0;border-radius:10px;border-color:#4a5d6a;font-size:0;box-shadow:none}
+body.tr-playing .dp-cast-btn::before{content:"📡";font-size:20px}
+body.tr-playing .dp-cast-btn.on::before{content:"📺"}
+/* 0.77i: „Mikro bleibt an“ wurde rechts abgeschnitten */
+body.tr-playing #tr-arena .vs-mic{min-width:0}
+/* 0.77i: niedrige Bildschirme (z. B. iPhone SE): Anzeigen kompakter, damit die Zahlentasten gut treffbar bleiben */
+@media(max-height:740px){
+body.tr-playing #tr-arena{gap:5px}
+body.tr-playing #tr-arena .tr-score b{font-size:26px!important;margin:2px 0!important}
+body.tr-playing #tr-arena .tr-score strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tr-playing #tr-arena .tr-slot{height:30px}
+body.tr-playing #tr-arena>.btn-sm{min-height:36px!important;padding:4px 12px!important}
+body.tr-playing #tr-arena #vs-bar.vs-bar{margin:0!important}
+body.tr-playing #tr-arena .vs-mic{min-height:40px!important;padding:2px 12px!important;line-height:1.15}
+body.tr-playing #tr-arena #tr-scene,body.tr-playing #tr-arena #tr-scene svg{max-height:56px}
+body.tr-playing #tr-arena #tr-scene svg{display:block}
+body.tr-playing #tr-arena .tr-keys{gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}
+body.tr-playing #tr-arena>.tr-row:not(:first-child) button{padding:4px 8px!important;font-size:14px;line-height:1.15}
+}
+@media(max-height:600px){
+/* sehr klein oder Querformat: Tasten behalten ihre Mindesthöhe, notfalls lässt sich die Seite schieben */
+body.tr-playing #tr-arena{overflow-y:auto}
+body.tr-playing #tr-arena:not(.local-camera-on) #tr-input{flex:1 0 auto!important}
+body.tr-playing #tr-arena .tr-keys{grid-auto-rows:minmax(36px,1fr)}
+}
