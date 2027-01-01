@@ -88,7 +88,7 @@ function visit(total,rest){
 }
 
 /* ---------- Ziele ---------- */
-const SOURCES=[['Fernduell',()=>window.dpRemoteDuel?.camera],['Training',()=>window.dartTrainingUI?.camera],['Bot-Spiel',()=>window.dartClassicBotCamera],['Einzeltraining',()=>window.dartGrowth?.camera],['Bermuda',()=>window.dartBermuda?.camera]];
+const SOURCES=[['Team-Duell',()=>window.dpTeamDuel?.camera],['Fernduell',()=>window.dpRemoteDuel?.camera],['Training',()=>window.dartTrainingUI?.camera],['Bot-Spiel',()=>window.dartClassicBotCamera],['Einzeltraining',()=>window.dartGrowth?.camera],['Bermuda',()=>window.dartBermuda?.camera]];
 function tourOpen(){const o=$('liveScorerOverlay');try{return !!o&&getComputedStyle(o).display!=='none'&&typeof activeMatch!=='undefined'&&!!activeMatch&&!activeMatch.isFinished;}catch(_){return false;}}
 function target(){
  if(tourOpen())return {kind:'tour'};
