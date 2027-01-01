@@ -65,6 +65,11 @@ VereinsDart Pro 0.77 – Ideenpaket 1 · 3 · 4 · 7 · 9 · 11
    wieder gut zu treffen (6 statt 5 Tasten je Reihe, Anzeigen etwas kompakter). Der Knopf „Spiel streamen“ verdeckte die
    19 und 20; er sitzt im Training jetzt als Symbol 📡 oben rechts. „Mikro bleibt an“ wird nicht mehr abgeschnitten.
 
+0.77j: Liga-Spieltag: Wer nach einem Einzel mit dem Scorer „Letzte Eingabe zurück“ tippt und korrigiert, ändert jetzt auch
+   das eingetragene Liga-Ergebnis (vorher blieb das falsche stehen). Am fertigen Spiel führt „Vertippt? Im Scorer
+   korrigieren“ zurück ins Spiel. Von Hand geänderte Legs haben Vorrang. Nach einem Neuladen der App mitten im Einzel
+   wird das Ergebnis trotzdem eingetragen.
+
 Server (supabase/077_streak_records.sql, supabase/functions/dartpro-push/index.ts):
    neue Mitglieder-Abfrage dartpro_streak() (nicht für Gäste), Trigger auf dart_club_audit und dart_club_results,
    Zeitplan dartpro-streak-reminder, Push-Arten „streak“, „record“ und „duel_invite“ (nur angemeldete Mitglieder,
