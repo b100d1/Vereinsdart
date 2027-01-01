@@ -1,0 +1,19 @@
+VereinsDart Pro 0.78 – Team-Duell
+=================================
+👥 Team-Duell (js/team-core.js, js/team-duel.js, css/team-duel.css)
+   Startseite → „Team-Duell“ oder Training → „Team-Duell“. Für 3 bis 12 Leute an einem Board.
+   1. Antippen, wer da ist (Mitglieder), Gäste einfach eintippen.
+   2. „Teams auslosen“: „Fair gemischt“ macht beide Teams nach Average möglichst gleich stark, „Zufall“ lost einfach aus.
+      Wer noch keinen Average hat, zählt dabei wie der Durchschnitt. Ein Tipp auf einen Namen wechselt das Team.
+   3. 301/501/701, Best of 1/3/5/7, Ende mit Doppel oder egal wie. Jedes Team hat einen gemeinsamen Punktestand,
+      geworfen wird abwechselnd und im Team der Reihe nach. Die App zeigt groß, wer dran ist und wer danach kommt.
+   Eingabe: einzelne Darts, ganze Aufnahme oder Ansagen. Beim Checkout fragt die App nach der Dart-Zahl.
+   „Zurück“ geht bis zu 40 Schritte, auch noch nach dem letzten Wurf („Vertippt“).
+   Am Ende: Average, beste Aufnahme, 180er und Finish für jeden, „Revanche“, „Neue Teams“ und „Ergebnis teilen“.
+   „Heute Abend“ zählt die Siege jedes Einzelnen, auch wenn die Teams ständig wechseln (neuer Abend ab 5 Uhr früh).
+   „Auf TV“ zeigt das Spiel wie gewohnt per Code auf dem Fernseher, der Caller spricht mit.
+
+Gut zu wissen: Alles bleibt auf dem Handy, auf dem gezählt wird. Das Spiel überlebt Schließen und Neuladen.
+Es zählt nicht für Rangliste, eigene Statistik, XP oder Coins.
+
+Kein Server-Teil, keine Migration.

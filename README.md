@@ -1,3 +1,7 @@
+# VereinsDart Pro 0.78 – Team-Duell: Teams auslosen und gemeinsam spielen
+
+Siehe docs/UPDATE-0.78.txt. Kein Server-Teil.
+
 # VereinsDart Pro 0.74 – Design-Update: Spielerkarte, Steckbrief, TV-Laufband, Pausenschleife
 
 # VereinsDart Pro 0.73 – Profi-Trainer, Tippspiel, Liga, TV-1880-Design
