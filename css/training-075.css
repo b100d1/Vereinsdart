@@ -68,6 +68,9 @@ body.tr-playing #tr-target{font-family:var(--font-h)!important;color:#9be894;let
 .tr-keys button.k-miss{background:#1a1214!important;border-color:#5a2a30!important;color:#e9a0a6!important}
 .tr-keys button:disabled{opacity:.3}
 body.tr-playing #tr-arena>.tr-row:not(:first-child) button{border-radius:12px!important;background:#141a22!important;border:1px solid #2a3340!important}
+/* 0.77h: „Weiter“ war dunkel auf dunkel; außerdem sind die Knöpfe der Reihe jetzt gleich hoch */
+body.tr-playing #tr-arena>.tr-row:not(:first-child){align-items:stretch}
+body.tr-playing #tr-arena>.tr-row:not(:first-child) #tr-next{background:linear-gradient(180deg,#72dc6a,#4cbf4f)!important;border-color:#62d35b!important;color:#0b1f0d!important}
 /* 0.76 Handicap */
 .tr-hc{margin:10px 0 4px;padding:12px 14px;border-radius:16px;background:rgba(98,211,91,.07);border:1px solid rgba(98,211,91,.25)}
 .tr-hc-toggle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;cursor:pointer}
