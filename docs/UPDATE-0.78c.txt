@@ -1,0 +1,11 @@
+VereinsDart Pro 0.78c – Cricket-Tafel und Karten ab 4 Spielern
+===============================================================
+Cricket im Training: Die Tabelle mit den Marken war am Handy unten abgeschnitten, man sah nur die Kopfzeile.
+Jetzt steht oben eine Tafel (training.js, css/training-075.css):
+   • Punkte und Marken aller Spieler auf einen Blick: / = 1 Marke, X = 2 Marken, X im Kreis = zu.
+   • Wer dran ist, ist grün. Zahlen, die alle geschlossen haben, sind durchgestrichen.
+   • Die Zahlentasten sind dadurch deutlich größer (2 Spieler: 63 statt etwa 39 px hoch).
+Alle Trainingsspiele: Ab 4 Spielern lagen die ersten Karten mit dem Spielstand übereinander. Jetzt liegen sie
+nebeneinander, und wer dran ist, rückt von selbst ins Bild.
+
+Kein Server-Teil, keine Migration.
