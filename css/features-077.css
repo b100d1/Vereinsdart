@@ -11,6 +11,14 @@
 .vs-chip[hidden]{display:none}
 .vs-chip.ok{border-color:#22c55e}.vs-chip.err{border-color:#ef4444}.vs-chip.ask{border-color:#f59e0b}
 .vs-chip button{all:unset;cursor:pointer;padding:4px 10px;border-radius:10px;background:#334155;font-weight:700}
+/* 0.78b: angesagter Checkout – Frage nach der Anzahl der Darts */
+.vs-chip.darts{flex-direction:column;gap:10px;width:min(92vw,420px);box-sizing:border-box;padding:14px;border:2px solid #62d35b;background:#14261a;text-align:center}
+.vs-chip.darts[hidden]{display:none}
+.vs-chip.darts>b{font:800 1.4rem/1.15 var(--font-h,system-ui)}
+.vs-chip.darts>div{display:flex;gap:10px;width:100%}
+.vs-chip.darts>div button{flex:1;box-sizing:border-box;min-height:60px;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid #62d35b;background:#2f9a3c;color:#fff;font:800 2rem/1 var(--font-h,system-ui)}
+.vs-chip.darts .vs-no{min-height:44px;box-sizing:border-box;display:grid;place-items:center;padding:4px 18px;background:none;color:#cfe6d2;font-weight:600}
+.vs-chip.darts button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #liveScorerOverlay .vs-bar{order:1}
 
 /* Auslosungs-Show */
