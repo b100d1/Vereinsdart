@@ -20,7 +20,7 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
-- 2027-01-02: Turnier-Scorer: Spielstand springt bei langsamem WLAN und bei 701/1001 nicht mehr zurück (PR #NR).
+- 2027-01-02: Turnier-Scorer: Spielstand springt bei langsamem WLAN und bei 701/1001 nicht mehr zurück (PR #11).
 - 2027-01-02: Spracheingabe: Angesagter Checkout fragt nach der Anzahl der Darts, Average stimmt wieder (PR #9).
 - 2027-01-01: Training: Nach dem Spiel gibt es eine Rangliste und den Knopf „Nochmal spielen“ (PR #8).
 - 2027-01-02: Training: Cricket-Tafel zeigt alle Marken, Karten ab 4 Spielern überlappen nicht mehr (PR #10).
