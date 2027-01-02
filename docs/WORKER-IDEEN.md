@@ -14,7 +14,7 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
-- 2027-01-02: Spracheingabe: Angesagter Checkout fragt nach der Anzahl der Darts, Average stimmt wieder (PR folgt).
+- 2027-01-02: Spracheingabe: Angesagter Checkout fragt nach der Anzahl der Darts, Average stimmt wieder (PR #9).
 - 2027-01-01: Training: Nach dem Spiel gibt es eine Rangliste und den Knopf „Nochmal spielen“ (PR #8).
 - 2027-01-01: Liga-Spieltag: Korrektur im Scorer ändert auch das eingetragene Liga-Ergebnis (PR #6).
 - 2027-01-01: Training auf kleinen Handys: Zahlentasten wieder gut treffbar, Stream-Knopf verdeckt nichts mehr (PR #5).
