@@ -182,7 +182,21 @@ window.dartRules=(()=>{
         }
     }
 
+    // Zuletzt bestätigte Spielstände dieses Geräts. Eine Abfrage, die vor dem Speichern gestartet wurde, kann danach
+    // noch mit dem alten Stand eintreffen. Der darf den neueren nicht wieder überschreiben.
+    const savedMatches = new Map();
+    window.dartMatchSaved = function(match) {
+        savedMatches.set(match.id, { at: performance.now(), match: { ...match } });
+        const index = tournamentMatches.findIndex(m => m.id === match.id);
+        if (index >= 0 && tournamentMatches[index].revision < match.revision) tournamentMatches[index] = match;
+    };
+    function newestMatch(match, readAt) {
+        const saved = savedMatches.get(match.id);
+        return saved && saved.at > readAt && saved.match.revision > match.revision ? { ...saved.match } : match;
+    }
+
     async function fetchMatchesFromDb() {
+        const readAt = performance.now();
         const { data, error } = await supabaseClient.from('matches').select('*');
         if (error) { window.dartTVSyncError=true; return; }
         // Fester Spielplan-Reihenfolge: Postgres liefert geänderte Zeilen sonst in wechselnder Reihenfolge,
@@ -207,7 +221,7 @@ window.dartRules=(()=>{
             let player1 = clubDatabase.find(p => p.id === m.p1_id) || { name: "Gelöschter Spieler", id: m.p1_id };
             let player2 = clubDatabase.find(p => p.id === m.p2_id) || { name: "Gelöschter Spieler", id: m.p2_id };
             return { id: m.id, revision:Number(m.revision||0), created_by:m.created_by, board_started:m.board_started===true, live_visit:m.live_visit||null, startScore:Number(m.start_score)||Number(String(m.id).match(/_x(\d+)_/)?.[1])||501, firstStarter:Number(m.first_starter)||1, bestOf: Number(String(m.id).match(/_bo(\d+)$/)?.[1]) || null, board: m.board, p1: player1, p2: player2, p1Score: m.p1Score, p2Score: m.p2Score, p1Legs: m.p1Legs, p2Legs: m.p2Legs, p1Darts: m.p1Darts || 0, p2Darts: m.p2Darts || 0, p1TotalScore: m.p1TotalScore || 0, p2TotalScore: m.p2TotalScore || 0, turn: m.turn || 1, isFinished: m.isFinished || false };
-        });
+        }).map(m => newestMatch(m, readAt));
         if (isAdmin && cancelBtn) cancelBtn.style.display = 'block';
         
         let boardAllocation = {};

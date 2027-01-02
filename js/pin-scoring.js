@@ -71,7 +71,7 @@ window.commitMatchStatsToDatabase=async function(){};
 window.syncMatchToSupabase=async function(){
  const m=activeMatch;if(!m||!window.dartCanScore())throw Error('Dieses Handy ist nicht zum Zählen freigegeben.');
  const score={};for(const key of ['p1Score','p2Score','p1Legs','p2Legs','p1Darts','p2Darts','p1TotalScore','p2TotalScore','turn','isFinished'])score[key]=m[key];
- try{const r=await window.dartMemberCall('score',{...payload(m.id,m.revision),score,visit:window.dartCorrection?null:window.dartVisit,reason:window.dartCorrection?'correction':'score'});m.revision=r.revision;
+ try{const r=await window.dartMemberCall('score',{...payload(m.id,m.revision),score,visit:window.dartCorrection?null:window.dartVisit,reason:window.dartCorrection?'correction':'score'});m.revision=r.revision;window.dartMatchSaved(m);
   if(m.isFinished){grants.delete(m.id);await fetchPlayersFromDb();}window.dartPinControls();
  }catch(e){if(e.locked)grants.delete(m.id);await fetchMatchesFromDb();const fresh=tournamentMatches.find(x=>x.id===m.id);if(fresh&&activeMatch?.id===m.id){activeMatch={...fresh,startScore:m.startScore};singleDartsThrown=[];manualInputBuffer='';matchUndoStack=[];updateScorerUI(activeMatch);}window.dartPinControls();alert('Spielstand nicht gespeichert: '+e.message);throw e;}
 };
