@@ -28,7 +28,7 @@ Nutzen: 1 (nett) bis 5 (bringt allen viel) · Aufwand: 1 (klein) bis 5 (sehr gro
 ## Gebaut
 
 - 2027-01-02 · 0.79 · **Checkout-Quiz** (Training · Nutzen 4 · Aufwand 2): Die App zeigt einen Rest, du tippst auf der Scheibe den
-  Weg zum Doppel. Mit Runde des Tages, freiem Üben und Karte zum Nachschlagen. Für alle, die zu Hause ohne Board lernen wollen. (PR #NR)
+  Weg zum Doppel. Mit Runde des Tages, freiem Üben und Karte zum Nachschlagen. Für alle, die zu Hause ohne Board lernen wollen. (PR #12)
 - 2027-01-01 · 0.78 · **Team-Duell** (Vereinsabend · Nutzen 5 · Aufwand 3): Teams fair auslosen und an einem Board gemeinsam
   gegeneinander spielen. Für den Donnerstag, wenn Anfänger und Starke zusammen spielen wollen. (PR #7)
 
