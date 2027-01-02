@@ -1,3 +1,7 @@
+# VereinsDart Pro 0.79 – Checkout-Quiz: Wege zum Doppel lernen, ganz ohne Board
+
+Siehe docs/UPDATE-0.79.txt. Kein Server-Teil.
+
 # VereinsDart Pro 0.78 – Team-Duell: Teams auslosen und gemeinsam spielen
 
 Siehe docs/UPDATE-0.78.txt. Kein Server-Teil.

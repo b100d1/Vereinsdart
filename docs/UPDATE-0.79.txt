@@ -1,0 +1,22 @@
+VereinsDart Pro 0.79 – Checkout-Quiz
+====================================
+🧠 Checkout-Quiz (js/checkout-quiz-core.js, js/checkout-quiz.js, css/checkout-quiz.css)
+   Startseite → „Checkout-Quiz“ oder Training → „Checkout-Quiz“. Lernen ganz ohne Board, zum Beispiel auf dem Sofa.
+   Die App zeigt einen Rest, du tippst auf der Scheibe den Weg zum Doppel. Den Finger kannst du vor dem Loslassen noch
+   schieben, so trifft man auch schmale Felder.
+   • Runde des Tages: zehn Zahlen, für alle im Verein dieselben, ein Versuch. Ergebnis als bunte Kästchen teilen
+     (zum Beispiel in die WhatsApp-Gruppe). Der Link darin (/#quiz) öffnet das Quiz direkt.
+   • Frei üben: Leicht (2–40), Mittel (41–80), Schwer (81–170). Was noch nicht sitzt, kommt öfter dran.
+   • Fehler wiederholen: nur die Zahlen, die noch nicht sitzen.
+   • Checkout-Karte: alle Zahlen von 2 bis 170. Was sitzt, wird grün. Ein Tipp zeigt den Weg, also auch zum Nachschlagen.
+   Grün (3 Punkte) = guter Weg, Gelb (2) = geht auf, es gibt aber einen besseren, Rot (0) = nicht aus.
+   „Tipp“ verrät den ersten Pfeil, dann gibt es höchstens Gelb. Vorsicht Falle: Sieben Zahlen gehen gar nicht,
+   dafür gibt es den Knopf „Geht nicht“.
+
+So wird bewertet: Die App rechnet mit geschätzten Trefferquoten für Hobbyspieler aus, wie viel Chance jeder Weg hat, auch
+   nach einem Fehlwurf. Gleich gute Wege zählen gleich. Der Weg, den die App im Spiel vorschlägt, ist immer grün.
+
+Gut zu wissen: Alles bleibt auf dem Handy. Eine angefangene Runde geht nach Schließen oder Neuladen weiter.
+   Das Quiz zählt nicht für Rangliste, Statistik, XP oder Coins.
+
+Kein Server-Teil, keine Migration.
