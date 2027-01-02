@@ -17,3 +17,6 @@ Alle Kameratests sind synthetisch. Reale Handy-/Browserprüfung noch ausstehend.
 0.56: camera-adapt.cjs (10 Fälle, Selbstlernen), camera-color.cjs (9 Fälle, Farbe/Schatten), phone-camera.cjs (37 Fälle).
 0.35: phone-camera.cjs (35 Fälle), camera-tracking.cjs (9 Fälle),
 camera-tip-perspective.cjs (5 Fälle), camera-canvas.cjs (zusätzlich @napi-rs/canvas).
+
+0.79: checkout-quiz.cjs (Checkout-Quiz: 12 Fälle Rechenlogik, dazu 7 Abläufe im Browser auf 390×844 und 360×640).
+Ohne Browser: node verification/checkout-quiz.cjs --logik. Der Browserteil nutzt mock.cjs und braucht Playwright.
