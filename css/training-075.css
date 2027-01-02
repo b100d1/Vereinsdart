@@ -127,3 +127,25 @@ body.tr-playing #tr-arena>#tr-end.many{flex:0 1 auto;min-height:190px}
 #tr-again b{font-family:var(--font-h);font-size:1.3rem;line-height:1.1;text-transform:uppercase;letter-spacing:.04em}
 #tr-again small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;color:#12300f}
 #tr-hub #tr-end-back{background:#141a22;border-color:#2a3340}
+
+/* 0.78c: ab 4 Spielern lagen die ersten Karten übereinander (zwei feste Spalten aus training.css) */
+body.tr-playing #tr-scores{grid-template-columns:none}
+body.tr-playing #tr-detail:empty{display:none}
+/* 0.78c: Cricket-Tafel: Punkte und Marken aller Spieler auf einen Blick */
+body.tr-playing #tr-scores.tr-cr{display:block;max-height:min(240px,34dvh);overflow:auto;border-radius:16px;background:linear-gradient(160deg,#18202a,#10151c);border:1px solid #262f3b}
+body.tr-playing #tr-arena.local-camera-on #tr-scores.tr-cr{max-height:22dvh}
+.tr-cr table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.tr-cr th,.tr-cr td{box-sizing:border-box;padding:0;height:38px;text-align:center;vertical-align:middle;border:0;border-bottom:1px solid #262f3b;background:none}
+.tr-cr tbody tr:last-child>*{border-bottom:0}
+.tr-cr thead th{position:sticky;top:0;z-index:1;height:30px;background:#1d2732;color:#9be894;font-family:var(--font-h);font-size:1.05rem;font-weight:800;letter-spacing:0;text-transform:none}
+.tr-cr thead th:nth-child(2){color:#9aa5ae;font-size:.85rem;width:13%}
+.tr-cr thead th:first-child{width:27%;color:#9aa5ae;font-size:.85rem}
+.tr-cr tr>th:first-child{text-align:left;padding-left:10px}
+.tr-cr tbody th span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700;line-height:1.2;color:#fff;text-transform:none;letter-spacing:0}
+.tr-cr tbody th small{display:block;font-size:10.5px;font-weight:400;line-height:1.2;color:rgba(255,255,255,.7);text-transform:none;letter-spacing:0}
+.tr-cr td.p{font-family:var(--font-h);font-size:1.35rem;font-weight:800;color:#fff}
+.tr-cr svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.tr-cr .m0 svg{stroke:#5d6875}.tr-cr .m3 svg{stroke:#62d35b}
+.tr-cr tr.active>*{background:#1f6a2a}.tr-cr tr.active .m0 svg{stroke:#a5cfa8}.tr-cr tr.active .m3 svg{stroke:#b8ffb0}
+.tr-cr thead .dead{color:#7d8894;text-decoration:line-through}.tr-cr td.dead svg{opacity:.45}
+@media(max-height:740px){body.tr-playing #tr-scores.tr-cr{max-height:max(108px,28dvh)}}
