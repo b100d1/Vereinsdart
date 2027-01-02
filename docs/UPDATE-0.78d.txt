@@ -1,0 +1,11 @@
+VereinsDart Pro 0.78d – Turnier-Scorer: Spielstand springt nicht mehr zurück
+=============================================================================
+Zwei Fälle, in denen der Spielstand im Turnier von selbst zurücksprang:
+   • Langsames WLAN: Die App fragt alle paar Sekunden den Spielstand ab. Kam eine alte Antwort erst nach dem Speichern
+     einer Aufnahme an, stand wieder der alte Rest da und der falsche Spieler war am Wurf. Die nächste Eingabe wurde dann
+     mit „Spielstand nicht gespeichert“ abgelehnt. Jetzt gilt immer der neuere Stand (js/match-rules.js, js/pin-scoring.js).
+   • 701 und 1001: Standen beide Spieler gleichzeitig auf 501, setzte die App beide zurück auf den Startwert.
+     Diese alte Sonderregel ist weg (js/helpers.js).
+
+Neuer Test: node verification/scorer-sync.cjs, mit gemeinsamer Attrappe verification/mock.cjs.
+Kein Server-Teil, keine Migration.
