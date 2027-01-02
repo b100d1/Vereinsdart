@@ -7,8 +7,6 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 - Spracheingabe beim Highscore-Training: Gesamtzahl annehmen (heute verlangt die App dort einzelne Pfeile).
 - Spracheingabe kurz nach einer Aufnahme: Die Meldung „Gerade ist der Bot am Zug“ erscheint auch, wenn nur
   der Spielerwechsel läuft. Der Text sollte das unterscheiden.
-- Training: Einen angesagten Checkout nach der Anzahl der Darts fragen (wie im Turnier und im Fernduell).
-  Heute wird der kürzeste Weg gebucht, der Average kann dadurch etwas zu hoch sein.
 - Training auf sehr kleinen Handys (360×640) bei Bermuda und Checkout-Trainer: Die Zahlentasten sind dort noch etwas
   niedrig (rund 30 px), weil zusätzlich die Rundenleiste und der Hinweis Platz brauchen.
 - Cricket im Training: Die Tabelle „Cricket-Marken“ ist unten auf 90 px begrenzt, auf kleinen Handys sieht man nur die
@@ -16,6 +14,7 @@ Pro Nacht wird genau eine kleine, abgeschlossene Aufgabe umgesetzt.
 
 ## Erledigt
 
+- 2027-01-02: Spracheingabe: Angesagter Checkout fragt nach der Anzahl der Darts, Average stimmt wieder (PR #9).
 - 2027-01-01: Training: Nach dem Spiel gibt es eine Rangliste und den Knopf „Nochmal spielen“ (PR #8).
 - 2027-01-01: Liga-Spieltag: Korrektur im Scorer ändert auch das eingetragene Liga-Ergebnis (PR #6).
 - 2027-01-01: Training auf kleinen Handys: Zahlentasten wieder gut treffbar, Stream-Knopf verdeckt nichts mehr (PR #5).

@@ -78,6 +78,12 @@ function split(total,finishDouble,rest){
  return null;
 }
 const MISSED={base:0,mult:1};
+/* Checkout mit genau n Darts: kürzester Weg, davor Fehlwürfe (40 mit 3 Darts = Fehlwurf · Fehlwurf · D20). */
+function checkout(total,finishDouble,n){
+ let way=null;
+ if(finishDouble)way=split(total,true,total);else for(let k=1;k<=3&&!way;k++)way=prefix(total,k);
+ return !way||way.length>n?null:[...Array.from({length:n-way.length},()=>({...MISSED})),...way];
+}
 function visit(total,rest){
  // zuerst ohne Fehlwurf (60 = 20 · 20 · 20), erst danach mit (1 = 1 · Fehlwurf · Fehlwurf)
  for(const list of [ALL,[...ALL,MISSED]])for(const a of list)for(const b of list){
@@ -109,8 +115,9 @@ function applyTour(r){
  for(const d of r.darts){window.setMultiplier(d.base===25?(d.mult===2?2:1):d.mult);window.pressSingleDartKey(d.base===25?25:d.base);}
  return {ok:r.darts.map(label).join(' · ')+' = '+r.darts.reduce((n,d)=>n+value(d),0)};
 }
-function applyCam(t,r){
- const {m,g}=t;
+const dartsText=n=>n===1?'1 Dart':n+' Darts';
+function applyCam(t,r,used){
+ const {m,g}=t;let out=false;
  if(m.ready&&!m.ready())return {err:'Gerade ist der Bot am Zug.'};
  let darts=r.darts;
  if(r.total!=null){
@@ -118,24 +125,32 @@ function applyCam(t,r){
   if(IMPOSSIBLE.has(r.total)||r.total>180)return {err:`${r.total} kann man mit 3 Pfeilen nicht werfen.`};
   if(m.hasDraft&&m.hasDraft())return {err:'In dieser Aufnahme sind schon Pfeile eingetragen. Bitte die restlichen Pfeile einzeln ansagen.'};
   const rest=Number(g.players[g.turn].score);const fin=g.finish==='double'||g.finish==null&&g.mode==='x01'&&g.finish!=='straight';
-  darts=split(r.total,r.total===rest&&fin,rest);
-  if(!darts)return {err:`${r.total} lässt sich so nicht auschecken.`};
+  out=r.total===rest;
+  if(out){
+   const can=[1,2,3].filter(n=>checkout(rest,fin,n));
+   if(!can.length)return {err:`${rest} lässt sich so nicht auschecken.`};
+   if(used==null&&can.length>1)return {ask:can,total:rest}; // erst fragen, damit Average und Statistik stimmen
+   used=used??can[0];if(!can.includes(used))return {err:`${rest} geht nicht mit ${dartsText(used)}.`};
+   darts=checkout(rest,fin,used);
+  }else darts=split(r.total,false,rest);
+  if(!darts)return {err:`${r.total} konnte nicht eingetragen werden.`};
  }
  const C=window.dartTrainingCore;const hits=darts.map(d=>{const h=C?C.hit(d.base,d.base===25?(d.mult===2?2:1):d.mult):{...d};if(h.value==null)h.value=value(d);return h;});
  // nur so viele Pfeile, wie die Aufnahme braucht (z. B. Checkout nach 2 Pfeilen)
  let use=hits;
  if(m.complete){for(let i=1;i<=hits.length;i++){if(m.complete(hits.slice(0,i))){use=hits.slice(0,i);break;}}}
  m.submit(use);
- return {ok:r.total!=null?r.total+' eingetragen':darts.slice(0,use.length).map(label).join(' · ')};
+ return {ok:out?`Checkout ${r.total} mit ${dartsText(use.length)}`:r.total!=null?r.total+' eingetragen':darts.slice(0,use.length).map(label).join(' · ')};
 }
 
 /* ---------- Oberfläche ---------- */
-let rec=null,listening=false,wantOn=false,timer=null,pending=null;
+let rec=null,listening=false,wantOn=false,timer=null,pending=null,asked=null;
 const bar=document.createElement('div');bar.className='vs-bar';bar.id='vs-bar';
 bar.innerHTML=`<button type="button" class="vs-mic" id="vs-mic" aria-label="Punkte ansagen"><span class="vs-ico">🎤</span><span class="vs-txt"><b>Ansagen</b><small>„hundertvierzig“ · „Triple 20, 5, Double 16“</small></span></button>
 <label class="vs-keep" title="Mikrofon bleibt nach jeder Aufnahme an"><input type="checkbox" id="vs-keep"${conf.keep?' checked':''}><span>Mikro<br>bleibt an</span></label>`;
 const chip=document.createElement('div');chip.className='vs-chip';chip.id='vs-chip';chip.hidden=true;document.body.append(chip);
 function place(){
+ if(asked&&!stillAsked())closeAsk();
  if(!SR){bar.remove();return;}
  const t=target();let anchor=null;
  if(t?.kind==='tour'){const o=$('liveScorerOverlay');anchor=o&&o.querySelector('.scorer-input-section');}
@@ -145,9 +160,26 @@ function place(){
  else if(bar.parentNode!==anchor||anchor.firstElementChild!==bar)anchor.prepend(bar);
 }
 function status(on,text){const b=$('vs-mic');if(!b)return;b.classList.toggle('on',on);b.querySelector('b').textContent=on?'Ich höre zu …':'Ansagen';if(text!=null)b.querySelector('small').textContent=text;}
-function say(msg,kind){chip.textContent=msg;chip.className='vs-chip '+(kind||'');chip.hidden=false;clearTimeout(chip._t);chip._t=setTimeout(()=>{chip.hidden=true;},kind==='err'?3800:2200);}
+function say(msg,kind){asked=null;chip.textContent=msg;chip.className='vs-chip '+(kind||'');chip.hidden=false;clearTimeout(chip._t);chip._t=setTimeout(()=>{chip.hidden=true;},kind==='err'?3800:2200);}
+/* Checkout angesagt: „Mit wie vielen Darts?“ – Antwort per Knopf oder Stimme („zwei“). */
+const stamp=t=>JSON.stringify([t.name,t.g.turn,t.g.leg,t.g.players.map(p=>[p.score,p.darts,p.legs]),t.m.hasDraft?!!t.m.hasDraft():false]);
+function askDarts(t,r,can){
+ clearTimeout(chip._t);asked={r,can,stamp:stamp(t)};
+ chip.innerHTML=`<b>Checkout ${r.total}! Mit wie vielen Darts?</b><div>${can.map(n=>`<button type="button" data-vs-darts="${n}" aria-label="${dartsText(n)}">${n}</button>`).join('')}</div><button type="button" class="vs-no" data-vs="no">Abbrechen</button>`;
+ chip.className='vs-chip ask darts';chip.hidden=false;
+}
+function stillAsked(){const t=target();return !!asked&&t?.kind==='cam'&&stamp(t)===asked.stamp;}
+function closeAsk(){asked=null;chip.hidden=true;}
+function answer(n){
+ if(!asked)return;
+ if(!stillAsked()){say('Der Spielstand hat sich geändert. Bitte noch einmal ansagen.','err');return;}
+ const r=asked.r;let res;try{res=applyCam(target(),r,n);}catch(e){res={err:'Konnte nicht eintragen: '+(e.message||e)};}
+ if(res.err)say(res.err,'err');else say('✓ '+res.ok,'ok');
+}
 function confirmThen(r,heard){
  const t=target();if(!t){say('Gerade läuft kein Spiel.','err');return;}
+ if(asked&&r.total>=1&&r.total<=3){if(asked.can.includes(r.total)||!stillAsked())answer(r.total);return;} // unmögliche Anzahl: Frage bleibt stehen
+ asked=null;
  const preview=r.total!=null?`${r.total}`:r.darts.map(label).join(' · ')+' = '+r.darts.reduce((n,d)=>n+value(d),0);
  pending={r,t};
  chip.innerHTML=`<span>🎤 „${String(heard).replace(/[<>&]/g,'')}“ → <b>${preview}</b></span><button type="button" data-vs="no">✕</button>`;
@@ -158,9 +190,9 @@ function commit(){
  const p=pending;pending=null;if(!p)return;
  const t=target();if(!t){say('Gerade läuft kein Spiel.','err');return;}
  let res;try{res=t.kind==='tour'?applyTour(p.r):applyCam(t,p.r);}catch(e){res={err:'Konnte nicht eintragen: '+(e.message||e)};}
- if(res.err)say(res.err,'err');else say('✓ '+res.ok,'ok');
+ if(res.ask)askDarts(t,p.r,res.ask);else if(res.err)say(res.err,'err');else say('✓ '+res.ok,'ok');
 }
-chip.addEventListener('click',e=>{if(e.target.closest('[data-vs="no"]')){clearTimeout(timer);pending=null;say('Verworfen','');}});
+chip.addEventListener('click',e=>{const d=e.target.closest('[data-vs-darts]');if(d){answer(+d.dataset.vsDarts);return;}if(e.target.closest('[data-vs="no"]')){clearTimeout(timer);pending=null;say('Verworfen','');}});
 function start(){
  if(!SR)return;
  if(listening){wantOn=false;try{rec.stop();}catch(_){}return;}
@@ -172,7 +204,8 @@ function start(){
   status(true,res[0].transcript);
   if(!res.isFinal)return;
   for(const alt of res){const r=parse(alt.transcript);if(r){got=true;confirmThen(r,alt.transcript);return;}}
-  got=true;say(`„${res[0].transcript}“ nicht verstanden. Sag z. B. „hundertvierzig“ oder „Triple 20, 5, Double 16“.`,'err');
+  got=true;if(asked)return; // Nebengeräusche schließen die Checkout-Frage nicht
+  say(`„${res[0].transcript}“ nicht verstanden. Sag z. B. „hundertvierzig“ oder „Triple 20, 5, Double 16“.`,'err');
  };
  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){wantOn=false;say('Bitte das Mikrofon für die App erlauben.','err');}};
  rec.onend=()=>{listening=false;status(false,'„hundertvierzig“ · „Triple 20, 5, Double 16“');
@@ -183,5 +216,5 @@ bar.addEventListener('click',e=>{if(e.target.closest('#vs-mic'))start();});
 bar.addEventListener('change',e=>{if(e.target.id==='vs-keep'){conf.keep=e.target.checked;save();if(!conf.keep)wantOn=listening;}});
 setInterval(place,1200);document.addEventListener('visibilitychange',()=>{if(document.hidden&&listening){wantOn=false;try{rec.stop();}catch(_){}}});
 
-window.dpVoiceScore={parse,split,label,value,apply:r=>{const t=target();if(!t)return {err:'kein Spiel'};return t.kind==='tour'?applyTour(r):applyCam(t,r);},target,place};
+window.dpVoiceScore={parse,split,label,value,checkout,apply:(r,darts)=>{const t=target();if(!t)return {err:'kein Spiel'};return t.kind==='tour'?applyTour(r):applyCam(t,r,darts);},target,place};
 })();

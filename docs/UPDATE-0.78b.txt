@@ -1,0 +1,12 @@
+VereinsDart Pro 0.78b – Angesagter Checkout: „Mit wie vielen Darts?“
+====================================================================
+Wer im Training seinen ganzen Rest angesagt hat (z. B. „vierzig“ bei Rest 40), bekam immer die kleinstmögliche
+Dartzahl gutgeschrieben, hier also 1 Dart. Average, Statistik und Bestleistung konnten dadurch zu gut ausfallen.
+Jetzt fragt die App kurz nach (js/voice-score.js, css/features-077.css):
+   • Zur Auswahl stehen nur mögliche Zahlen (41 geht z. B. nicht mit einem Dart). Ist nur eine möglich, entfällt die Frage.
+   • Antworten geht per Knopf oder mit der Stimme („zwei“).
+   • Nebengeräusche schließen die Frage nicht. Wer stattdessen normal weitertippt, lässt sie einfach verschwinden.
+Gilt auch für Bot-Spiel, Team-Duell und Fernduell. Die übrigen Darts werden als Fehlwürfe vor dem Checkout eingetragen.
+Einzeln angesagte Pfeile und der Turnier-Scorer sind unverändert.
+
+Kein Server-Teil, keine Migration.
